@@ -1,26 +1,29 @@
 ﻿using Phantom.Agent.Services.Instances.State;
 using Phantom.Common.Data;
 using Phantom.Common.Data.Agent.Instance;
+using Phantom.Common.Data.Agent.Instance.Backups;
 using Phantom.Common.Data.Instance;
 
 namespace Phantom.Agent.Services.Instances.Launch;
 
 sealed class InstanceLaunchProcedure {
-	public static Task<InstanceRunningState?> Run(InstanceContext context, InstanceInfo info, InstanceLauncher launcher, InstanceRestartTracker? restartTracker, InstanceTicketManager ticketManager, InstanceTicketManager.Ticket ticket, Action<IInstanceStatus> reportStatus, CancellationToken cancellationToken) {
-		return new InstanceLaunchProcedure(context, info, launcher, restartTracker, ticketManager, ticket, reportStatus).Run(cancellationToken);
+	public static Task<InstanceRunningState?> Run(InstanceContext context, InstanceInfo info, InstanceBackupConfiguration? backupConfiguration, InstanceLauncher launcher, InstanceRestartTracker? restartTracker, InstanceTicketManager ticketManager, InstanceTicketManager.Ticket ticket, Action<IInstanceStatus> reportStatus, CancellationToken cancellationToken) {
+		return new InstanceLaunchProcedure(context, info, backupConfiguration, launcher, restartTracker, ticketManager, ticket, reportStatus).Run(cancellationToken);
 	}
 	
 	private readonly InstanceContext context;
 	private readonly InstanceInfo info;
+	private readonly InstanceBackupConfiguration? backupConfiguration;
 	private readonly InstanceLauncher launcher;
 	private readonly InstanceRestartTracker? restartTracker;
 	private readonly InstanceTicketManager ticketManager;
 	private readonly InstanceTicketManager.Ticket ticket;
 	private readonly Action<IInstanceStatus> reportStatus;
 	
-	private InstanceLaunchProcedure(InstanceContext context, InstanceInfo info, InstanceLauncher launcher, InstanceRestartTracker? restartTracker, InstanceTicketManager ticketManager, InstanceTicketManager.Ticket ticket, Action<IInstanceStatus> reportStatus) {
+	private InstanceLaunchProcedure(InstanceContext context, InstanceInfo info, InstanceBackupConfiguration? backupConfiguration, InstanceLauncher launcher, InstanceRestartTracker? restartTracker, InstanceTicketManager ticketManager, InstanceTicketManager.Ticket ticket, Action<IInstanceStatus> reportStatus) {
 		this.context = context;
 		this.info = info;
+		this.backupConfiguration = backupConfiguration;
 		this.launcher = launcher;
 		this.restartTracker = restartTracker;
 		this.ticketManager = ticketManager;
@@ -49,7 +52,7 @@ sealed class InstanceLaunchProcedure {
 		
 		reportStatus(InstanceStatus.Running);
 		context.ReportEvent(InstanceEvent.LaunchSucceeded);
-		return new InstanceRunningState(context, info, launcher, restartTracker, ticket, result.Value, cancellationToken);
+		return new InstanceRunningState(context, info, backupConfiguration, launcher, restartTracker, ticket, result.Value, cancellationToken);
 	}
 	
 	private void OnFailed(InstanceLaunchFailReason reason) {

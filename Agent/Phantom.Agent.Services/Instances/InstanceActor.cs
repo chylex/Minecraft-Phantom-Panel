@@ -3,6 +3,7 @@ using Phantom.Agent.Services.Instances.Launch;
 using Phantom.Agent.Services.Instances.State;
 using Phantom.Agent.Services.Rpc;
 using Phantom.Common.Data.Agent.Instance;
+using Phantom.Common.Data.Agent.Instance.Backups;
 using Phantom.Common.Data.Agent.Instance.Stop;
 using Phantom.Common.Data.Backups;
 using Phantom.Common.Data.Instance;
@@ -83,7 +84,7 @@ sealed class InstanceActor : ReceiveActor<InstanceActor.ICommand> {
 	
 	public sealed record ReportInstanceStatusCommand : ICommand;
 	
-	public sealed record LaunchInstanceCommand(InstanceInfo Info, InstanceLauncher Launcher, InstanceTicketManager.Ticket Ticket, InstanceRestartTracker? RestartTracker) : ICommand;
+	public sealed record LaunchInstanceCommand(InstanceInfo Info, InstanceBackupConfiguration? BackupConfiguration, InstanceLauncher Launcher, InstanceTicketManager.Ticket Ticket, InstanceRestartTracker? RestartTracker) : ICommand;
 	
 	public sealed record StopInstanceCommand(InstanceStopRecipe StopRecipe) : ICommand;
 	
@@ -107,7 +108,7 @@ sealed class InstanceActor : ReceiveActor<InstanceActor.ICommand> {
 			
 			InstanceRunningState? newState;
 			try {
-				newState = await InstanceLaunchProcedure.Run(context, command.Info, command.Launcher, command.RestartTracker, instanceTicketManager, command.Ticket, SetAndReportStatus, shutdownCancellationToken);
+				newState = await InstanceLaunchProcedure.Run(context, command.Info, command.BackupConfiguration, command.Launcher, command.RestartTracker, instanceTicketManager, command.Ticket, SetAndReportStatus, shutdownCancellationToken);
 			} catch (OperationCanceledException) {
 				SetAndReportStatus(InstanceStatus.NotRunning);
 				newState = null;
