@@ -1,9 +1,9 @@
 {
   "dependencies": {
-    "bootstrap": "^5.2.2"
+    "bootstrap": "^5.3.9"
   },
   "devDependencies": {
-    "sass": "^1.55.0"
+    "sass": "^1.108.2"
   },
   "scripts": {
     "compile": "sass --style=compressed ./src/bootstrap.scss ../Phantom.Web/wwwroot/lib/bootstrap/bootstrap.min.css"
