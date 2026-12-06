@@ -83,7 +83,7 @@ sealed class InstanceActor : ReceiveActor<InstanceActor.ICommand> {
 	
 	public sealed record ReportInstanceStatusCommand : ICommand;
 	
-	public sealed record LaunchInstanceCommand(InstanceInfo Info, InstanceLauncher Launcher, InstanceTicketManager.Ticket Ticket, bool IsRestarting) : ICommand;
+	public sealed record LaunchInstanceCommand(InstanceInfo Info, InstanceLauncher Launcher, InstanceTicketManager.Ticket Ticket, InstanceRestartTracker? RestartTracker) : ICommand;
 	
 	public sealed record StopInstanceCommand(InstanceStopRecipe StopRecipe) : ICommand;
 	
@@ -100,15 +100,19 @@ sealed class InstanceActor : ReceiveActor<InstanceActor.ICommand> {
 	}
 	
 	private async Task LaunchInstance(LaunchInstanceCommand command) {
-		if (command.IsRestarting || runningState is null) {
-			var defaultLaunchStatus = command.IsRestarting ? InstanceStatus.Restarting : InstanceStatus.Launching;
-			SetAndReportStatus(defaultLaunchStatus);
+		bool isRestarting = command.RestartTracker != null;
+		
+		if (isRestarting || runningState is null) {
+			SetAndReportStatus(isRestarting ? InstanceStatus.Restarting : InstanceStatus.Launching);
 			
-			void UpdateStatus(IInstanceStatus? newStatus) {
-				SetAndReportStatus(newStatus ?? defaultLaunchStatus);
+			InstanceRunningState? newState;
+			try {
+				newState = await InstanceLaunchProcedure.Run(context, command.Info, command.Launcher, command.RestartTracker, instanceTicketManager, command.Ticket, SetAndReportStatus, shutdownCancellationToken);
+			} catch (OperationCanceledException) {
+				SetAndReportStatus(InstanceStatus.NotRunning);
+				newState = null;
 			}
 			
-			var newState = await InstanceLaunchProcedure.Run(context, command.Info, command.Launcher, instanceTicketManager, command.Ticket, UpdateStatus, shutdownCancellationToken);
 			if (newState is null) {
 				instanceTicketManager.Release(command.Ticket);
 			}

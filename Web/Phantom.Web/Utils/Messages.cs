@@ -67,10 +67,11 @@ static class Messages {
 	
 	public static string ToSentence(this InstanceLaunchFailReason reason) {
 		return reason switch {
-			InstanceLaunchFailReason.CouldNotPrepareServerInstance => "Could not prepare server instance.",
-			InstanceLaunchFailReason.CouldNotFindServerExecutable  => "Could not find server executable.",
-			InstanceLaunchFailReason.CouldNotStartServerExecutable => "Could not start server executable.",
-			_                                                      => "Unknown error.",
+			InstanceLaunchFailReason.CouldNotPrepareServerInstance         => "Could not prepare server instance.",
+			InstanceLaunchFailReason.CouldNotFindServerExecutable          => "Could not find server executable.",
+			InstanceLaunchFailReason.CouldNotStartServerExecutable         => "Could not start server executable.",
+			InstanceLaunchFailReason.ServerStoppedUnexpectedlyTooManyTimes => "Server stopped unexpectedly too many times.",
+			_                                                              => "Unknown error.",
 		};
 	}
 	

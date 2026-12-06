@@ -5,44 +5,81 @@ using Phantom.Common.Data.Instance;
 
 namespace Phantom.Agent.Services.Instances.Launch;
 
-static class InstanceLaunchProcedure {
-	public static async Task<InstanceRunningState?> Run(InstanceContext context, InstanceInfo info, InstanceLauncher launcher, InstanceTicketManager ticketManager, InstanceTicketManager.Ticket ticket, Action<IInstanceStatus?> reportStatus, CancellationToken cancellationToken) {
-		context.Logger.Information("Session starting...");
-		
-		Result<InstanceProcess, InstanceLaunchFailReason> result;
-		
-		if (ticketManager.IsValid(ticket)) {
-			try {
-				result = await LaunchInstance(context, launcher, reportStatus, cancellationToken);
-			} catch (OperationCanceledException) {
-				reportStatus(InstanceStatus.NotRunning);
+sealed class InstanceLaunchProcedure {
+	public static Task<InstanceRunningState?> Run(InstanceContext context, InstanceInfo info, InstanceLauncher launcher, InstanceRestartTracker? restartTracker, InstanceTicketManager ticketManager, InstanceTicketManager.Ticket ticket, Action<IInstanceStatus> reportStatus, CancellationToken cancellationToken) {
+		return new InstanceLaunchProcedure(context, info, launcher, restartTracker, ticketManager, ticket, reportStatus).Run(cancellationToken);
+	}
+	
+	private readonly InstanceContext context;
+	private readonly InstanceInfo info;
+	private readonly InstanceLauncher launcher;
+	private readonly InstanceRestartTracker? restartTracker;
+	private readonly InstanceTicketManager ticketManager;
+	private readonly InstanceTicketManager.Ticket ticket;
+	private readonly Action<IInstanceStatus> reportStatus;
+	
+	private InstanceLaunchProcedure(InstanceContext context, InstanceInfo info, InstanceLauncher launcher, InstanceRestartTracker? restartTracker, InstanceTicketManager ticketManager, InstanceTicketManager.Ticket ticket, Action<IInstanceStatus> reportStatus) {
+		this.context = context;
+		this.info = info;
+		this.launcher = launcher;
+		this.restartTracker = restartTracker;
+		this.ticketManager = ticketManager;
+		this.ticket = ticket;
+		this.reportStatus = reportStatus;
+	}
+	
+	private async Task<InstanceRunningState?> Run(CancellationToken cancellationToken) {
+		if (restartTracker == null) {
+			context.Logger.Information("Session starting...");
+		}
+		else {
+			if (restartTracker.TooManyRestarts) {
+				OnFailed(InstanceLaunchFailReason.ServerStoppedUnexpectedlyTooManyTimes);
 				return null;
-			} catch (Exception e) {
-				context.Logger.Error(e, "Caught exception while launching instance.");
-				result = InstanceLaunchFailReason.UnknownError;
 			}
-		}
-		else {
-			context.Logger.Error("Attempted to launch instance with an invalid ticket!");
-			result = InstanceLaunchFailReason.UnknownError;
+			
+			context.Logger.Information("Session restarting...");
 		}
 		
-		if (result) {
-			reportStatus(InstanceStatus.Running);
-			context.ReportEvent(InstanceEvent.LaunchSucceeded);
-			return new InstanceRunningState(context, info, launcher, ticket, result.Value, cancellationToken);
-		}
-		else {
-			reportStatus(InstanceStatus.Failed(result.Error));
-			context.ReportEvent(new InstanceLaunchFailedEvent(result.Error));
+		var result = await LaunchInstanceIfValid(cancellationToken);
+		if (!result) {
+			OnFailed(result.Error);
 			return null;
+		}
+		
+		reportStatus(InstanceStatus.Running);
+		context.ReportEvent(InstanceEvent.LaunchSucceeded);
+		return new InstanceRunningState(context, info, launcher, restartTracker, ticket, result.Value, cancellationToken);
+	}
+	
+	private void OnFailed(InstanceLaunchFailReason reason) {
+		reportStatus(InstanceStatus.Failed(reason));
+		context.ReportEvent(new InstanceLaunchFailedEvent(reason));
+	}
+	
+	private async Task<Result<InstanceProcess, InstanceLaunchFailReason>> LaunchInstanceIfValid(CancellationToken cancellationToken) {
+		if (!ticketManager.IsValid(ticket)) {
+			context.Logger.Error("Attempted to launch instance with an invalid ticket!");
+			return InstanceLaunchFailReason.UnknownError;
+		}
+		
+		try {
+			return await LaunchInstance(cancellationToken);
+		} catch (OperationCanceledException) {
+			throw;
+		} catch (Exception e) {
+			context.Logger.Error(e, "Caught exception while launching instance.");
+			return InstanceLaunchFailReason.UnknownError;
 		}
 	}
 	
-	private static async Task<Result<InstanceProcess, InstanceLaunchFailReason>> LaunchInstance(InstanceContext context, InstanceLauncher launcher, Action<IInstanceStatus?> reportStatus, CancellationToken cancellationToken) {
+	private async Task<Result<InstanceProcess, InstanceLaunchFailReason>> LaunchInstance(CancellationToken cancellationToken) {
 		cancellationToken.ThrowIfCancellationRequested();
 		
-		switch (await launcher.Launch(context.Logger, reportStatus, cancellationToken)) {
+		bool isRestarting = restartTracker != null;
+		IInstanceStatus defaultLaunchStatus = isRestarting ? InstanceStatus.Restarting : InstanceStatus.Launching;
+		
+		switch (await launcher.Launch(context.Logger, newStatus => reportStatus(newStatus ?? defaultLaunchStatus), cancellationToken)) {
 			case InstanceLaunchResult.Success launchSuccess:
 				return launchSuccess.Process;
 			
