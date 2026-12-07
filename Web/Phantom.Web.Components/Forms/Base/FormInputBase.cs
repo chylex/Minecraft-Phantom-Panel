@@ -7,11 +7,11 @@ public abstract class FormInputBase<TValue> : ComponentBase {
 	[Parameter, EditorRequired]
 	public string Id { get; set; } = null!;
 	
-	[Parameter]
-	public string? Label { get; set; }
+	[Parameter, EditorRequired]
+	public string Label { get; set; }
 	
 	[Parameter]
-	public RenderFragment? LabelFragment { get; set; }
+	public RenderFragment? AfterLabelFragment { get; set; }
 	
 	[Parameter]
 	public TValue? Value { get; set; }

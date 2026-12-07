@@ -1,6 +1,6 @@
-﻿@using System.ComponentModel.DataAnnotations
-@using Phantom.Common.Data.Web.Users
+﻿@using Phantom.Common.Data.Web.Users
 @using Phantom.Utils.Result
+@using Phantom.Web.Components.Forms.Model
 @using Phantom.Web.Services.Users
 @inherits PhantomComponent
 @inject IJSRuntime Js;
@@ -42,11 +42,16 @@
   private readonly AddUserFormModel form = new ();
 
   private sealed class AddUserFormModel : FormModel {
-    [Required]
     public string Username { get; set; } = string.Empty;
-
-    [Required]
     public string Password { get; set; } = string.Empty;
+
+    public AddUserFormModel() {
+      Field(() => Username)
+        .NotBlank("Username is required.");
+
+      Field(() => Password)
+        .NotBlank("Password is required.");
+    }
   }
 
   private async Task AddUser(EditContext context) {

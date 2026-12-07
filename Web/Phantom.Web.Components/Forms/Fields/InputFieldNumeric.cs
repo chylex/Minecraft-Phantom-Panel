@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Numerics;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Rendering;
@@ -8,7 +9,7 @@ using Phantom.Web.Components.Forms.Base;
 
 namespace Phantom.Web.Components.Forms.Fields;
 
-public sealed class InputFieldNumeric<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue> : InputBase<TValue>, ICustomFormField {
+public sealed class InputFieldNumeric<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue> : InputBase<TValue>, ICustomFormField where TValue : INumber<TValue> {
 	[Parameter]
 	public FormNumberInputType Type { get; set; }
 	
@@ -19,7 +20,7 @@ public sealed class InputFieldNumeric<[DynamicallyAccessedMembers(DynamicallyAcc
 	public EventCallback<FocusEventArgs> OnBlur { get; set; }
 	
 	[Parameter]
-	public string ParsingErrorMessage { get; set; } = "The {0} field must be a number.";
+	public string ParsingErrorMessage { get; set; } = "{0} is not valid.";
 	
 	public bool TwoWayValueBinding { get; set; } = true;
 	
@@ -47,14 +48,18 @@ public sealed class InputFieldNumeric<[DynamicallyAccessedMembers(DynamicallyAcc
 	}
 	
 	protected override bool TryParseValueFromString(string? value, [MaybeNullWhen(false)] out TValue result, [NotNullWhen(false)] out string? validationErrorMessage) {
-		if (BindConverter.TryConvertTo(value, CultureInfo.InvariantCulture, out result)) {
-			validationErrorMessage = null;
-			return true;
+		try {
+			if (BindConverter.TryConvertTo(value, CultureInfo.InvariantCulture, out result)) {
+				validationErrorMessage = null;
+				return true;
+			}
+		} catch (Exception) {
+			// Ignore.
 		}
-		else {
-			validationErrorMessage = string.Format(CultureInfo.InvariantCulture, ParsingErrorMessage, DisplayName ?? FieldIdentifier.FieldName);
-			return false;
-		}
+		
+		validationErrorMessage = string.Format(CultureInfo.InvariantCulture, ParsingErrorMessage, DisplayName ?? FieldIdentifier.FieldName);
+		result = default;
+		return false;
 	}
 	
 	protected override string? FormatValueAsString(TValue? value) {

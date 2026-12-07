@@ -2,7 +2,7 @@
 @using System.Diagnostics.CodeAnalysis
 @inherits FormInputBase<TValue>
 
-<FormLabel Id="@Id" Label="@Label" LabelFragment="@LabelFragment" />
+<FormLabel Id="@Id" Label="@Label" AfterLabelFragment="@AfterLabelFragment" />
 
 @if (GroupContent == null) {
   <InputSelect Value="@Value" ValueChanged="@ValueChanged" ValueExpression="@ValueExpression" AdditionalAttributes="@GetAttributes("form-select")">

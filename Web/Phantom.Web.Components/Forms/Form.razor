@@ -1,7 +1,7 @@
-﻿@implements IDisposable
+﻿@using Phantom.Web.Components.Forms.Model
+@implements IDisposable
 
 <EditForm EditContext="Model.EditContext" OnSubmit="Submit">
-  <DataAnnotationsValidator />
   <CascadingValue Value="this">
     @ChildContent
   </CascadingValue>

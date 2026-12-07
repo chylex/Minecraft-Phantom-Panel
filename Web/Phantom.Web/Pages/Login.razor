@@ -1,5 +1,5 @@
 ﻿@page "/login"
-@using System.ComponentModel.DataAnnotations
+@using Phantom.Web.Components.Forms.Model
 @using Phantom.Web.Services
 @using Phantom.Web.Services.Authentication
 @attribute [AllowAnonymous]
@@ -33,11 +33,16 @@
   private readonly LoginFormModel form = new ();
 
   private sealed class LoginFormModel : FormModel {
-    [Required]
     public string Username { get; set; } = string.Empty;
-
-    [Required]
     public string Password { get; set; } = string.Empty;
+
+    public LoginFormModel() {
+      Field(() => Username)
+        .NotBlank("Username is required.");
+
+      Field(() => Password)
+        .NotBlank("Password is required.");
+    }
   }
 
   protected override void OnInitialized() {

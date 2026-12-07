@@ -1,7 +1,7 @@
-﻿@using System.ComponentModel.DataAnnotations
-@using Phantom.Common.Data.Web.Agent
+﻿@using Phantom.Common.Data.Web.Agent
 @using Phantom.Common.Data.Web.Users
 @using Phantom.Utils.Result
+@using Phantom.Web.Components.Forms.Model
 @using Phantom.Web.Services
 @using Phantom.Web.Services.Agents
 @inherits PhantomComponent
@@ -27,9 +27,13 @@
   private ConfigureAgentFormModel form = null!;
 
   private sealed class ConfigureAgentFormModel : FormModel {
-    [Required(ErrorMessage = "Agent name is required.")]
-    [StringLength(100, ErrorMessage = "Agent name must be at most 100 characters.")]
     public string AgentName { get; set; } = string.Empty;
+
+    public ConfigureAgentFormModel() {
+      Field(() => AgentName)
+        .NotBlank("Agent Name is required.")
+        .MaxLength(maxLength: 100, "Agent Name must be at most 100 characters.");
+    }
   }
 
   protected override void OnInitialized() {

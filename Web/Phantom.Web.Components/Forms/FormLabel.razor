@@ -1,24 +1,20 @@
-﻿@using Phantom.Web.Components.Utils
-@if (Label != null) {
-  <label for="@Id" class="form-label">@Label</label>
-}
-else if (LabelFragment != null) {
-  <label for="@Id" class="form-label">@LabelFragment</label>
-}
+﻿<label for="@Id" class="form-label">
+  @Label
+  @if (AfterLabelFragment != null) {
+    @(" ")
+    @AfterLabelFragment
+  }
+</label>
 
 @code {
 
   [Parameter, EditorRequired]
   public string Id { get; set; } = null!;
 
-  [Parameter]
-  public string? Label { get; set; }
+  [Parameter, EditorRequired]
+  public string Label { get; set; }
 
   [Parameter]
-  public RenderFragment? LabelFragment { get; set; }
-
-  protected override void OnParametersSet() {
-    BlazorUtils.RequireEitherParameterIsSet(Label, LabelFragment);
-  }
+  public RenderFragment? AfterLabelFragment { get; set; }
 
 }
