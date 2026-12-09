@@ -13,6 +13,7 @@
   <PropertyGroup>
     <UserSecretsId>aspnet-Phantom.Web-DF4010C9-78FB-43F0-89AE-24296A3DAEF7</UserSecretsId>
     <NoDefaultLaunchSettingsFile>true</NoDefaultLaunchSettingsFile>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
   </PropertyGroup>
   
   <ItemGroup>

@@ -1,22 +1,27 @@
-﻿@using Phantom.Web.Errors
-@using Phantom.Web.Services
+﻿@using Phantom.Web.Services
 @inject Navigation Navigation
 
-<CascadingAuthenticationState>
-  <Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(NotFound)">
-    <Found Context="routeData">
-      <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
-        <NotAuthorized>
-          @if (context.User.Identity is { IsAuthenticated: true }) {
-            <h1>Forbidden</h1>
-            <p role="alert">You do not have permission to visit this page.</p>
-          }
-          else {
-            _ = Navigation.NavigateTo("login" + QueryString.Create("return", Navigation.CreateReturnUrl()), forceLoad: true);
-          }
-        </NotAuthorized>
-      </AuthorizeRouteView>
-      <FocusOnNavigate RouteData="@routeData" Selector="h1" />
-    </Found>
-  </Router>
-</CascadingAuthenticationState>
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <base href="@Navigation.BasePath" />
+    <ResourcePreloader />
+    <link rel="stylesheet" href="@Assets["css/site.css"]" />
+    <link rel="stylesheet" href="@Assets["Phantom.Web.styles.css"]" />
+    <ImportMap />
+    <title>Phantom Panel</title>
+  </head>
+
+  <body>
+    <Routes @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+    <ReconnectModal />
+
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script src="@Assets["lib/bootstrap/bootstrap.bundle.min.js"]"></script>
+    <script src="@Assets["js/site.js?v=2"]"></script>
+  </body>
+
+</html>

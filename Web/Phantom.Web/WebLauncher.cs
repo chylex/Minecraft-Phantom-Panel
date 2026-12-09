@@ -36,9 +36,7 @@ static class WebLauncher {
 		builder.Services.AddScoped(Navigation.Create(config.BasePath));
 		
 		builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(config.DataProtectionKeyDirectoryPath));
-		
-		builder.Services.AddRazorPages(static options => options.RootDirectory = "/Layout");
-		builder.Services.AddServerSideBlazor();
+		builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 		
 		return builder.Build();
 	}
@@ -50,16 +48,13 @@ static class WebLauncher {
 		application.UsePathBase(config.BasePath);
 		
 		if (!application.Environment.IsDevelopment()) {
-			application.UseExceptionHandler("/_Error");
+			application.UseExceptionHandler("/error", createScopeForErrors: true);
 		}
 		
-		application.UseRouting();
-		application.UsePhantomServices();
+		application.UseStatusCodePagesWithReExecute("/error/404", createScopeForStatusCodePages: true);
 		
 		application.MapStaticAssets();
-		application.MapControllers();
-		application.MapBlazorHub();
-		application.MapFallbackToPage("/_Host");
+		application.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 		
 		logger.Information("Starting Web server on port {Port}...", config.Port);
 		return application.StartAsync(config.CancellationToken);

@@ -33,12 +33,13 @@ public static class PhantomWebServices {
 		services.AddScoped<CustomAuthenticationStateProvider>();
 		services.AddScoped<AuthenticationStateProvider>(static services => services.GetRequiredService<CustomAuthenticationStateProvider>());
 		
-		services.AddAuthorization(ConfigureAuthorization);
+		services.AddAuthorizationCore(ConfigureAuthorization);
+		services.AddSingleton<IAuthorizationMiddlewareResultHandler, EmptyAuthorizationResultHandler>();
 		services.AddScoped<IAuthorizationHandler, PermissionBasedPolicyHandler>();
-	}
-	
-	public static void UsePhantomServices(this IApplicationBuilder application) {
-		application.UseAuthorization();
+		
+		services.Configure<RouteOptions>(static options => {
+			options.SuppressCheckForUnhandledSecurityMetadata = true;
+		});
 	}
 	
 	private static void ConfigureAuthorization(AuthorizationOptions o) {

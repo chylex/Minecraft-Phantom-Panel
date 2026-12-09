@@ -1,6 +1,5 @@
 ﻿@import url('../lib/bootstrap/bootstrap.min.css');
 @import url('../lib/openiconic/css/open-iconic-bootstrap.min.css');
-@import url('./blazor.css');
 
 :root {
   --range-split: 100%;

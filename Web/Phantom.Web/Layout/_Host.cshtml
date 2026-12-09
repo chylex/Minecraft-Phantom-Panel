@@ -1,9 +1,0 @@
-﻿@page "/"
-@namespace Phantom.Web.Layout
-@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
-@{
-  Layout = "~/Layout/_Layout.cshtml";
-  Response.Headers["Cache-Control"] = "no-store";
-}
-
-<component type="typeof(App)" render-mode="ServerPrerendered" />
