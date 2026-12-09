@@ -5,7 +5,7 @@ using Phantom.Web.Components;
 using Phantom.Web.Components.Forms;
 using Phantom.Web.Services.Authentication;
 
-namespace Phantom.Web.Shared;
+namespace Phantom.Web.Content.Components;
 
 public abstract class UserEditDialogBase : PhantomComponent {
 	[Inject]
