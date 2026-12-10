@@ -12,44 +12,46 @@
 @inject InstanceManager InstanceManager
 @inject UserManager UserManager
 
-<h1>Audit Log</h1>
+<Content Title="Audit Log">
 
-@if (loadError is {} error) {
-  <p role="alert">@error</p>
-  return;
-}
+  @if (loadError is {} error) {
+    <p role="alert">@error</p>
+    return;
+  }
 
-<Table TItem="AuditLogItem" Items="logItems">
-  <HeaderRow>
-    <Column Class="text-end" MinWidth="200px">Time</Column>
-    <Column>User</Column>
-    <Column>Event Type</Column>
-    <Column>Subject</Column>
-    <Column Width="100%">Data</Column>
-  </HeaderRow>
-  <ItemRow Context="logItem">
-    <Cell class="text-end">
-      <TimeWithOffset Time="logItem.UtcTime.ToLocalTime()" />
-    </Cell>
-    <Cell>
-      <p class="fw-semibold">@(logItem.UserName ?? "-")</p>
-      <small class="font-monospace text-uppercase">@logItem.UserGuid.ToString()</small>
-    </Cell>
-    <Cell>
-      <p>@logItem.EventType.ToNiceString()</p>
-    </Cell>
-    <Cell>
-      <p class="fw-semibold">@(logItem.SubjectId is {} subjectId && GetSubjectName(logItem.SubjectType, subjectId) is {} subjectName ? subjectName : "-")</p>
-      <small class="font-monospace text-uppercase">@(logItem.SubjectId ?? "-")</small>
-    </Cell>
-    <Cell>
-      <code>@logItem.JsonData</code>
-    </Cell>
-  </ItemRow>
-  <NoItemsRow>
-    No audit log entries found.
-  </NoItemsRow>
-</Table>
+  <Table TItem="AuditLogItem" Items="logItems">
+    <HeaderRow>
+      <Column Class="text-end" MinWidth="200px">Time</Column>
+      <Column>User</Column>
+      <Column>Event Type</Column>
+      <Column>Subject</Column>
+      <Column Width="100%">Data</Column>
+    </HeaderRow>
+    <ItemRow Context="logItem">
+      <Cell class="text-end">
+        <TimeWithOffset Time="logItem.UtcTime.ToLocalTime()" />
+      </Cell>
+      <Cell>
+        <p class="fw-semibold">@(logItem.UserName ?? "-")</p>
+        <small class="font-monospace text-uppercase">@logItem.UserGuid.ToString()</small>
+      </Cell>
+      <Cell>
+        <p>@logItem.EventType.ToNiceString()</p>
+      </Cell>
+      <Cell>
+        <p class="fw-semibold">@(logItem.SubjectId is {} subjectId && GetSubjectName(logItem.SubjectType, subjectId) is {} subjectName ? subjectName : "-")</p>
+        <small class="font-monospace text-uppercase">@(logItem.SubjectId ?? "-")</small>
+      </Cell>
+      <Cell>
+        <code>@logItem.JsonData</code>
+      </Cell>
+    </ItemRow>
+    <NoItemsRow>
+      No audit log entries found.
+    </NoItemsRow>
+  </Table>
+  
+</Content>
 
 @code {
 

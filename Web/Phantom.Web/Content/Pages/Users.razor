@@ -10,53 +10,55 @@
 @inject RoleManager RoleManager
 @inject UserRoleManager UserRoleManager
 
-<h1>Users</h1>
+<Content Title="Users">
 
-<PermissionView Permission="Permission.EditUsers">
-  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#add-user">Add User...</button>
-</PermissionView>
+  <PermissionView Permission="Permission.EditUsers">
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#add-user">Add User...</button>
+  </PermissionView>
 
-<AuthorizeView>
-  <Authorized>
-    @{ var canEdit = context.CheckPermission(Permission.EditUsers); }
-    <Table TItem="UserInfo" Items="allUsers">
-      <HeaderRow>
-        <Column>Username</Column>
-        <Column Width="100%">Roles</Column>
-        @if (canEdit) {
-          <Column MinWidth="175px">Actions</Column>
-        }
-      </HeaderRow>
-      <ItemRow Context="user">
-        @{ var isMe = me == user.Guid; }
-        <Cell>
-          <p class="fw-semibold">@user.Name</p>
-          <small class="font-monospace text-uppercase">@user.Guid.ToString()</small>
-        </Cell>
-        <Cell>
-          @(userGuidToRoleDescription.TryGetValue(user.Guid, out var roles) ? roles : "?")
-        </Cell>
-        @if (canEdit) {
+  <AuthorizeView>
+    <Authorized>
+      @{ var canEdit = context.CheckPermission(Permission.EditUsers); }
+      <Table TItem="UserInfo" Items="allUsers">
+        <HeaderRow>
+          <Column>Username</Column>
+          <Column Width="100%">Roles</Column>
+          @if (canEdit) {
+            <Column MinWidth="175px">Actions</Column>
+          }
+        </HeaderRow>
+        <ItemRow Context="user">
+          @{ var isMe = me == user.Guid; }
           <Cell>
-            @if (!isMe) {
-              <button class="btn btn-primary btn-sm" @onclick="() => userRolesDialog.Show(user)">Edit Roles</button>
-              <button class="btn btn-danger btn-sm" @onclick="() => userDeleteDialog.Show(user)">Delete...</button>
-            }
+            <p class="fw-semibold">@user.Name</p>
+            <small class="font-monospace text-uppercase">@user.Guid.ToString()</small>
           </Cell>
-        }
-      </ItemRow>
-      <NoItemsRow>
-        No users found.
-      </NoItemsRow>
-    </Table>
-  </Authorized>
-</AuthorizeView>
+          <Cell>
+            @(userGuidToRoleDescription.TryGetValue(user.Guid, out var roles) ? roles : "?")
+          </Cell>
+          @if (canEdit) {
+            <Cell>
+              @if (!isMe) {
+                <button class="btn btn-primary btn-sm" @onclick="() => userRolesDialog.Show(user)">Edit Roles</button>
+                <button class="btn btn-danger btn-sm" @onclick="() => userDeleteDialog.Show(user)">Delete...</button>
+              }
+            </Cell>
+          }
+        </ItemRow>
+        <NoItemsRow>
+          No users found.
+        </NoItemsRow>
+      </Table>
+    </Authorized>
+  </AuthorizeView>
 
-<PermissionView Permission="Permission.EditUsers">
-  <UserAddDialog ModalId="add-user" UserAdded="OnUserAdded" />
-  <UserRolesDialog @ref="userRolesDialog" ModalId="manage-user-roles" UserModified="OnUserRolesChanged" />
-  <UserDeleteDialog @ref="userDeleteDialog" ModalId="delete-user" UserModified="OnUserDeleted" />
-</PermissionView>
+  <PermissionView Permission="Permission.EditUsers">
+    <UserAddDialog ModalId="add-user" UserAdded="OnUserAdded" />
+    <UserRolesDialog @ref="userRolesDialog" ModalId="manage-user-roles" UserModified="OnUserRolesChanged" />
+    <UserDeleteDialog @ref="userDeleteDialog" ModalId="delete-user" UserModified="OnUserDeleted" />
+  </PermissionView>
+
+</Content>
 
 @code {
 

@@ -14,33 +14,35 @@
 @inject UserLoginManager LoginManager
 @inject ControllerConnection ControllerConnection
 
-<h1>Administrator Setup</h1>
+<Content Title="Administrator Setup">
 
-<Form Model="form" OnSubmit="DoLogin">
-  <div style="max-width: 400px;">
-    <div class="row">
-      <div class="mb-3">
-        <FormTextInput Id="account-username" Label="Username" @bind-Value="form.Username" autocomplete="off" />
+  <Form Model="form" OnSubmit="DoLogin">
+    <div style="max-width: 400px;">
+      <div class="row">
+        <div class="mb-3">
+          <FormTextInput Id="account-username" Label="Username" @bind-Value="form.Username" autocomplete="off" />
+        </div>
       </div>
+
+      <div class="row">
+        <div class="mb-3">
+          <FormTextInput Id="account-password" Label="Password" Type="FormTextInputType.Password" @bind-Value="form.Password" autocomplete="new-password" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="mb-3">
+          <FormTextInput Id="administration-token" Label="Administration Token" Type="FormTextInputType.Password" @bind-Value="form.AdministrationToken" autocomplete="off" />
+        </div>
+      </div>
+
+      <FormButtonSubmit Label="Continue" class="btn btn-primary" />
     </div>
 
-    <div class="row">
-      <div class="mb-3">
-        <FormTextInput Id="account-password" Label="Password" Type="FormTextInputType.Password" @bind-Value="form.Password" autocomplete="new-password" />
-      </div>
-    </div>
-
-    <div class="row">
-      <div class="mb-3">
-        <FormTextInput Id="administration-token" Label="Administration Token" Type="FormTextInputType.Password" @bind-Value="form.AdministrationToken" autocomplete="off" />
-      </div>
-    </div>
-
-    <FormButtonSubmit Label="Continue" class="btn btn-primary" />
-  </div>
-
-  <FormSubmitError />
-</Form>
+    <FormSubmitError />
+  </Form>
+  
+</Content>
 
 @code {
 

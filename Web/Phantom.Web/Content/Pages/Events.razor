@@ -11,47 +11,49 @@
 @inject EventLogManager EventLogManager
 @inject InstanceManager InstanceManager
 
-<h1>Event Log</h1>
+<Content Title="Event Log">
 
-@if (loadError is {} error) {
-  <p role="alert">@error</p>
-  return;
-}
+  @if (loadError is {} error) {
+    <p role="alert">@error</p>
+    return;
+  }
 
-<Table TItem="EventLogItem" Items="logItems">
-  <HeaderRow>
-    <Column Class="text-end" MinWidth="200px">Time</Column>
-    <Column>Agent</Column>
-    <Column>Event Type</Column>
-    <Column>Subject</Column>
-    <Column Width="100%">Data</Column>
-  </HeaderRow>
-  <ItemRow Context="logItem">
-    <Cell class="text-end">
-      <TimeWithOffset Time="logItem.UtcTime.ToLocalTime()" />
-    </Cell>
-    <Cell>
-      @if (logItem.AgentGuid is {} agentGuid) {
-        <p class="fw-semibold">@(GetAgentName(agentGuid))</p>
-        <small class="font-monospace text-uppercase">@agentGuid.ToString()</small>
-      }
-      else {
-        <text>-</text>
-      }
-    </Cell>
-    <Cell>@logItem.EventType.ToNiceString()</Cell>
-    <Cell>
-      <p class="fw-semibold">@(GetSubjectName(logItem.SubjectType, logItem.SubjectId) ?? "-")</p>
-      <small class="font-monospace text-uppercase">@(logItem.SubjectId)</small>
-    </Cell>
-    <Cell>
-      <code>@logItem.JsonData</code>
-    </Cell>
-  </ItemRow>
-  <NoItemsRow>
-    No event log entries found.
-  </NoItemsRow>
-</Table>
+  <Table TItem="EventLogItem" Items="logItems">
+    <HeaderRow>
+      <Column Class="text-end" MinWidth="200px">Time</Column>
+      <Column>Agent</Column>
+      <Column>Event Type</Column>
+      <Column>Subject</Column>
+      <Column Width="100%">Data</Column>
+    </HeaderRow>
+    <ItemRow Context="logItem">
+      <Cell class="text-end">
+        <TimeWithOffset Time="logItem.UtcTime.ToLocalTime()" />
+      </Cell>
+      <Cell>
+        @if (logItem.AgentGuid is {} agentGuid) {
+          <p class="fw-semibold">@(GetAgentName(agentGuid))</p>
+          <small class="font-monospace text-uppercase">@agentGuid.ToString()</small>
+        }
+        else {
+          <text>-</text>
+        }
+      </Cell>
+      <Cell>@logItem.EventType.ToNiceString()</Cell>
+      <Cell>
+        <p class="fw-semibold">@(GetSubjectName(logItem.SubjectType, logItem.SubjectId) ?? "-")</p>
+        <small class="font-monospace text-uppercase">@(logItem.SubjectId)</small>
+      </Cell>
+      <Cell>
+        <code>@logItem.JsonData</code>
+      </Cell>
+    </ItemRow>
+    <NoItemsRow>
+      No event log entries found.
+    </NoItemsRow>
+  </Table>
+
+</Content>
 
 @code {
 

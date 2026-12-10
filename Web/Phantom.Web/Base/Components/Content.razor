@@ -1,0 +1,18 @@
+﻿@if (!string.IsNullOrEmpty(Title)) {
+  <h1 class="title">@Title</h1>
+}
+@Header
+@ChildContent
+
+@code {
+
+  [Parameter, EditorRequired]
+  public string Title { get; set; } = "";
+
+  [Parameter]
+  public RenderFragment? Header { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+}

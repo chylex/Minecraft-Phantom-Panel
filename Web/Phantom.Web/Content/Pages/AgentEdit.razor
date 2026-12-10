@@ -7,19 +7,22 @@
 @inject AgentManager AgentManager
 
 @if (isLoading) {
-  <h1>Edit Agent</h1>
-  <p>Loading...</p>
+  <Content Title="Edit Agent">
+    <p>Loading...</p>
+  </Content>
   return;
 }
 
 @if (Agent == null) {
-  <h1>Agent Not Found</h1>
-  <p>Return to <a href="agents">all agents</a>.</p>
+  <Content Title="Agent Not Found">
+    <p>Return to <a href="agents">all agents</a>.</p>
+  </Content>
   return;
 }
 
-<h1>Edit Agent: @Agent.Configuration.AgentName</h1>
-<AgentAddOrEditForm EditedAgent="Agent" />
+<Content Title="@("Edit Agent: " + Agent.Configuration.AgentName)">
+  <AgentAddOrEditForm EditedAgent="Agent" />
+</Content>
 
 @code {
 

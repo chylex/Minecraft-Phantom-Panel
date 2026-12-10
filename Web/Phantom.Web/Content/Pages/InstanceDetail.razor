@@ -11,49 +11,61 @@
 @inject InstanceManager InstanceManager
 
 @if (isLoading) {
-  <h1>Instance</h1>
-  <p>Loading...</p>
+  <Content Title="Instance">
+    <p>Loading...</p>
+  </Content>
   return;
 }
 
 @if (Instance == null) {
-  <h1>Instance Not Found</h1>
-  <p>Return to <a href="instances">all instances</a>.</p>
+  <Content Title="Instance Not Found">
+    <p>Return to <a href="instances">all instances</a>.</p>
+  </Content>
   return;
 }
 
-<div class="d-flex flex-row align-items-center gap-3 mb-3">
-  <h1 class="mb-0">Instance: @Instance.Configuration.InstanceName</h1>
-  <span class="fs-4 text-muted">//</span>
-  <div class="mt-2">
-    <InstanceStatusText Status="Instance.Status" />
-  </div>
-</div>
-<div class="d-flex flex-row align-items-center gap-2">
-  <PermissionView Permission="Permission.ControlInstances">
-    <button type="button" class="btn btn-success" @onclick="LaunchInstance" disabled="@(isLaunchingInstance || !Instance.Status.CanLaunch())">Launch</button>
-    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#stop-instance" disabled="@(!Instance.Status.CanStop())">Stop...</button>
-    <span><!-- extra spacing --></span>
-  </PermissionView>
-  <PermissionView Permission="Permission.CreateInstances">
-    <a href="instances/@InstanceGuid/edit" class="btn btn-warning ms-auto">Edit Configuration</a>
-  </PermissionView>
-</div>
-@if (lastError != null) {
-  <p class="text-danger mt-2" role="alert">@lastError</p>
-}
+<Content Title="">
 
-<PermissionView Permission="Permission.ViewInstanceLogs">
-  <InstanceLog InstanceGuid="InstanceGuid" />
-</PermissionView>
+  <Header>
+    <div class="d-flex flex-row align-items-center gap-3 mb-3">
+      <h1 class="mb-0">Instance: @Instance.Configuration.InstanceName</h1>
+      <span class="fs-4 text-muted">//</span>
+      <div class="mt-2">
+        <InstanceStatusText Status="Instance.Status" />
+      </div>
+    </div>
+  </Header>
+  <ChildContent>
 
-<PermissionView Permission="Permission.ControlInstances">
-  <div class="my-3">
-    <InstanceCommandInput AgentGuid="Instance.Configuration.AgentGuid" InstanceGuid="InstanceGuid" Disabled="@(!Instance.Status.CanSendCommand())" />
-  </div>
+    <div class="d-flex flex-row align-items-center gap-2">
+      <PermissionView Permission="Permission.ControlInstances">
+        <button type="button" class="btn btn-success" @onclick="LaunchInstance" disabled="@(isLaunchingInstance || !Instance.Status.CanLaunch())">Launch</button>
+        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#stop-instance" disabled="@(!Instance.Status.CanStop())">Stop...</button>
+        <span><!-- extra spacing --></span>
+      </PermissionView>
+      <PermissionView Permission="Permission.CreateInstances">
+        <a href="instances/@InstanceGuid/edit" class="btn btn-warning ms-auto">Edit Configuration</a>
+      </PermissionView>
+    </div>
+    @if (lastError != null) {
+      <p class="text-danger mt-2" role="alert">@lastError</p>
+    }
 
-  <InstanceStopDialog AgentGuid="Instance.Configuration.AgentGuid" InstanceGuid="InstanceGuid" ModalId="stop-instance" Disabled="@(!Instance.Status.CanStop())" />
-</PermissionView>
+    <PermissionView Permission="Permission.ViewInstanceLogs">
+      <InstanceLog InstanceGuid="InstanceGuid" />
+    </PermissionView>
+
+    <PermissionView Permission="Permission.ControlInstances">
+      <div class="my-3">
+        <InstanceCommandInput AgentGuid="Instance.Configuration.AgentGuid" InstanceGuid="InstanceGuid" Disabled="@(!Instance.Status.CanSendCommand())" />
+      </div>
+
+      <InstanceStopDialog AgentGuid="Instance.Configuration.AgentGuid" InstanceGuid="InstanceGuid" ModalId="stop-instance" Disabled="@(!Instance.Status.CanStop())" />
+    </PermissionView>
+
+  </ChildContent>
+
+</Content>
 
 @code {
 
