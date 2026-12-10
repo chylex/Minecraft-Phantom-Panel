@@ -7,7 +7,7 @@
 @inject IJSRuntime Js;
 @inject InstanceLogManager InstanceLogManager;
 
-<div id="log" class="font-monospace mb-3">
+<div id="log" class="monospace mb-3">
   @foreach (var line in instanceLogs.EnumerateLast(uint.MaxValue)) {
     <p>@(new MarkupString(line))</p>
   }

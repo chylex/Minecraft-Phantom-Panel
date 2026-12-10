@@ -13,7 +13,7 @@
 <Content Title="Users">
 
   <PermissionView Permission="Permission.EditUsers">
-    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#add-user">Add User...</button>
+    <button type="button" class="button" commandfor="add-user" command="show-modal">Add User...</button>
   </PermissionView>
 
   <AuthorizeView>
@@ -30,18 +30,20 @@
         <ItemRow Context="user">
           @{ var isMe = me == user.Guid; }
           <Cell>
-            <p class="fw-semibold">@user.Name</p>
-            <small class="font-monospace text-uppercase">@user.Guid.ToString()</small>
+            <p class="semibold">@user.Name</p>
+            <small class="monospace uppercase">@user.Guid.ToString()</small>
           </Cell>
           <Cell>
             @(userGuidToRoleDescription.TryGetValue(user.Guid, out var roles) ? roles : "?")
           </Cell>
           @if (canEdit) {
             <Cell>
-              @if (!isMe) {
-                <button class="btn btn-primary btn-sm" @onclick="() => userRolesDialog.Show(user)">Edit Roles</button>
-                <button class="btn btn-danger btn-sm" @onclick="() => userDeleteDialog.Show(user)">Delete...</button>
-              }
+              <div class="group">
+                @if (!isMe) {
+                  <button class="button" @onclick="() => userRolesDialog.Show(user)">Edit Roles</button>
+                  <button class="button danger" @onclick="() => userDeleteDialog.Show(user)">Delete...</button>
+                }
+              </div>
             </Cell>
           }
         </ItemRow>

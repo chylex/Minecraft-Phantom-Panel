@@ -14,7 +14,7 @@
 <Content Title="Instances">
 
   <PermissionView Permission="Permission.CreateInstances">
-    <a href="instances/create" class="btn btn-primary" role="button">New Instance</a>
+    <a href="instances/create" class="button" role="button">New Instance</a>
   </PermissionView>
 
   <Table TItem="Instance" Items="instances" ItemUrl="@(static instance => "instances/" + instance.InstanceGuid)">
@@ -22,46 +22,46 @@
       <Column Width="40%">Agent</Column>
       <Column Width="40%">Name</Column>
       <Column MinWidth="215px">Status</Column>
-      <Column Class="text-center" MinWidth="120px">Players</Column>
+      <Column Class="center" MinWidth="120px">Players</Column>
       <Column Width="20%">Version</Column>
-      <Column Class="text-center" MinWidth="110px">Server Port</Column>
-      <Column Class="text-center" MinWidth="110px">Rcon Port</Column>
-      <Column Class="text-end" MinWidth="90px">Memory</Column>
+      <Column Class="center" MinWidth="110px">Server Port</Column>
+      <Column Class="center" MinWidth="110px">Rcon Port</Column>
+      <Column Class="right" MinWidth="90px">Memory</Column>
       <Column MinWidth="75px">Actions</Column>
     </HeaderRow>
     <ItemRow Context="instance">
       @{ var configuration = instance.Configuration; }
       <Cell>
         <p class="fw-semibold">@(agentNamesByGuid.TryGetValue(configuration.AgentGuid, out var name) ? name : string.Empty)</p>
-        <small class="font-monospace text-uppercase">@configuration.AgentGuid.ToString()</small>
+        <small class="monospace uppercase">@configuration.AgentGuid.ToString()</small>
       </Cell>
       <Cell>
         <p class="fw-semibold">@configuration.InstanceName</p>
-        <small class="font-monospace text-uppercase">@instance.InstanceGuid.ToString()</small>
+        <small class="monospace uppercase">@instance.InstanceGuid.ToString()</small>
       </Cell>
       <Cell>
         <InstanceStatusText Status="instance.Status" />
       </Cell>
-      <Cell class="text-center">
+      <Cell class="center">
         @if (instance.PlayerCounts is var (online, maximum)) {
-          <p class="font-monospace">@online.ToString() / @maximum.ToString()</p>
+          <p class="monospace">@online.ToString() / @maximum.ToString()</p>
         }
         else {
-          <p class="font-monospace">-</p>
+          <p class="monospace">-</p>
         }
       </Cell>
       <Cell>@configuration.MinecraftServerKind @configuration.MinecraftVersion</Cell>
-      <Cell class="text-center">
-        <p class="font-monospace">@configuration.ServerPort.ToString()</p>
+      <Cell class="center">
+        <p class="monospace">@configuration.ServerPort.ToString()</p>
       </Cell>
-      <Cell class="text-center">
-        <p class="font-monospace">@configuration.RconPort.ToString()</p>
+      <Cell class="center">
+        <p class="monospace">@configuration.RconPort.ToString()</p>
       </Cell>
-      <Cell class="text-end">
-        <p class="font-monospace">@configuration.MemoryAllocation.InMegabytes.ToString() MB</p>
+      <Cell class="right">
+        <p class="monospace">@configuration.MemoryAllocation.InMegabytes.ToString() MB</p>
       </Cell>
       <Cell>
-        <a href="instances/@instance.InstanceGuid.ToString()" class="btn btn-info btn-sm">Detail</a>
+        <a href="instances/@instance.InstanceGuid.ToString()" class="button info">Detail</a>
       </Cell>
     </ItemRow>
     <NoItemsRow>

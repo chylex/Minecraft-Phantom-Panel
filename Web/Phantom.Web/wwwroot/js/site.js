@@ -1,11 +1,11 @@
 ﻿// noinspection JSUnusedGlobalSymbols
 
 function showModal(id) {
-	bootstrap.Modal.getOrCreateInstance(document.getElementById(id)).show();
+	document.getElementById(id).showModal();
 }
 
 function closeModal(id) {
-	bootstrap.Modal.getInstance(document.getElementById(id)).hide();
+	document.getElementById(id).close();
 }
 
 /**

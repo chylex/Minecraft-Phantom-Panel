@@ -12,17 +12,17 @@
 <Content Title="Agents">
 
   <PermissionView Permission="Permission.ManageAllAgents">
-    <a href="agents/create" class="btn btn-primary" role="button">New Agent</a>
+    <a href="agents/create" class="button" role="button">New Agent</a>
   </PermissionView>
 
-  <Table Items="agentTable">
+  <Table Items="agentTable" ItemUrl="@(static agent => "agents/" + agent.AgentGuid)">
     <HeaderRow>
       <Column Width="50%">Name</Column>
-      <Column Class="text-end" Width="24%" MinWidth="90px">Instances</Column>
-      <Column Class="text-end" Width="26%" MinWidth="145px">Memory</Column>
+      <Column Class="right" Width="24%" MinWidth="90px">Instances</Column>
+      <Column Class="right" Width="26%" MinWidth="145px">Memory</Column>
       <Column>Version</Column>
-      <Column Class="text-center">Status</Column>
-      <Column Class="text-end" MinWidth="200px">Last Ping</Column>
+      <Column Class="center">Status</Column>
+      <Column Class="right" MinWidth="200px">Last Ping</Column>
       <Column>Actions</Column>
     </HeaderRow>
     <ItemRow Context="agent">
@@ -33,10 +33,10 @@
         var usedMemory = agent.Stats?.RunningInstanceMemory.InMegabytes;
       }
       <Cell>
-        <p class="fw-semibold">@agent.Configuration.AgentName</p>
-        <small class="font-monospace text-uppercase">@agent.AgentGuid.ToString()</small>
+        <p class="semibold">@agent.Configuration.AgentName</p>
+        <small class="monospace uppercase">@agent.AgentGuid.ToString()</small>
       </Cell>
-      <Cell class="text-end">
+      <Cell class="right">
         <ProgressBar Value="@(usedInstances ?? 0)" Maximum="@(runtimeInfo.MaxInstances ?? 0)">
           @if (runtimeInfo.MaxInstances is {} maxInstances) {
             <text>@(usedInstances?.ToString() ?? "?") / @maxInstances.ToString()</text>
@@ -46,7 +46,7 @@
           }
         </ProgressBar>
       </Cell>
-      <Cell class="text-end">
+      <Cell class="right">
         <ProgressBar Value="@(usedMemory ?? 0)" Maximum="@(runtimeInfo.MaxMemory?.InMegabytes ?? 0)">
           @if (runtimeInfo.MaxMemory is {} maxMemory) {
             <text>@(usedMemory?.ToString() ?? "?") / @maxMemory.InMegabytes MB</text>
@@ -58,9 +58,10 @@
       </Cell>
       @if (runtimeInfo.VersionInfo is {} versionInfo) {
         <Cell class="text-condensed">
-          Build: <span class="font-monospace">@versionInfo.BuildVersion</span>
-          <br>
-          Protocol: <span class="font-monospace">v@(versionInfo.ProtocolVersion.ToString())</span>
+          <div class="column">
+          <span>Build: <span class="monospace">@versionInfo.BuildVersion</span></span>
+          <span>Protocol: <span class="monospace">v@(versionInfo.ProtocolVersion.ToString())</span></span>
+          </div>
         </Cell>
       }
       else {
@@ -70,30 +71,32 @@
       }
       @switch (agent.ConnectionStatus) {
         case AgentIsOnline:
-          <Cell class="fw-semibold text-center text-success">Online</Cell>
-          <Cell class="text-end">-</Cell>
+          <Cell class="semibold center success">Online</Cell>
+          <Cell class="right">-</Cell>
           break;
 
         case AgentIsOffline:
-          <Cell class="fw-semibold text-center">Offline</Cell>
-          <Cell class="text-end">N/A</Cell>
+          <Cell class="semibold center">Offline</Cell>
+          <Cell class="right">N/A</Cell>
           break;
 
         case AgentIsDisconnected status:
-          <Cell class="fw-semibold text-center">Offline</Cell>
-          <Cell class="text-end">
+          <Cell class="semibold center">Offline</Cell>
+          <Cell class="right">
             <TimeWithOffset Time="status.LastPingTime" />
           </Cell>
           break;
 
         default:
-          <Cell class="fw-semibold text-center">N/A</Cell>
+          <Cell class="semibold center">N/A</Cell>
           break;
       }
       <Cell>
         <PermissionView Permission="Permission.ManageAllAgents">
-          <a href="agents/@agent.AgentGuid/edit" type="button" class="btn btn-primary btn-sm">Edit Agent</a>
-          <button type="button" class="btn btn-warning btn-sm" data-clipboard="@connectionKey" onclick="copyToClipboard(this);">Copy Agent Key</button>
+          <div class="group">
+            <a href="agents/@agent.AgentGuid" type="button" class="button">Edit Agent</a>
+            <button type="button" class="button warning" data-clipboard="@connectionKey" onclick="copyToClipboard(this);">Copy Agent Key</button>
+          </div>
         </PermissionView>
       </Cell>
     </ItemRow>

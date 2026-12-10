@@ -1,17 +1,19 @@
-﻿@if (!string.IsNullOrEmpty(Title)) {
+<header>
   <h1 class="title">@Title</h1>
-}
-@Header
-@ChildContent
+  @Header
+</header>
+<main>
+  @ChildContent
+</main>
 
 @code {
 
   [Parameter, EditorRequired]
   public string Title { get; set; } = "";
-
+  
   [Parameter]
   public RenderFragment? Header { get; set; }
-
+  
   [Parameter]
   public RenderFragment? ChildContent { get; set; }
 

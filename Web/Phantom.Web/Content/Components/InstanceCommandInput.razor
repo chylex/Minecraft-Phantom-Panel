@@ -11,7 +11,7 @@
   <div class="input-group flex-nowrap">
     <span class="input-group-text" style="padding-top: 0.3rem;">/</span>
     <input id="command-input" class="form-control" type="text" placeholder="command" @bind="form.Command" @bind:event="oninput" disabled="@(Disabled || form.SubmitModel.IsSubmitting)" @ref="commandInputElement" />
-    <FormButtonSubmit Label="Execute" class="btn btn-primary" disabled="@(Disabled || string.IsNullOrWhiteSpace(form.Command))" />
+    <FormButtonSubmit Label="Execute" class="button" disabled="@(Disabled || string.IsNullOrWhiteSpace(form.Command))" />
   </div>
   <FormSubmitError />
 </Form>

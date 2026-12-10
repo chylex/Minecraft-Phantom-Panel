@@ -1,13 +1,12 @@
 ﻿@inherits LayoutComponentBase
 
-<div class="body">
-  <div class="sidebar">
+<div id="container">
+  <div id="sidebar">
     <NavMenu />
   </div>
-
-  <main>
+  <div id="content">
     @Body
-  </main>
+  </div>
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>

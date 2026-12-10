@@ -6,13 +6,15 @@
 
 <Modal Id="@ModalId" TitleText="Delete User">
   <Body>
-    You are about to delete the user <strong class="fw-semibold">@EditedUserName</strong>.<br>
+    You are about to delete the user <strong class="semibold">@EditedUserName</strong>.<br>
     This action cannot be undone.
   </Body>
   <Footer>
     <FormSubmitError Model="SubmitModel" />
-    <FormButtonSubmit Model="SubmitModel" Label="Delete User" type="button" class="btn btn-danger" @onclick="Submit" />
-    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="OnClosed">Cancel</button>
+    <div class="group">
+      <FormButtonSubmit Model="SubmitModel" Label="Delete User" type="button" class="button danger" @onclick="Submit" />
+      <button type="button" class="button secondary" commandfor="@ModalId" command="close" @onclick="OnClosed">Cancel</button>
+    </div>
   </Footer>
 </Modal>
 

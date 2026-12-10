@@ -2,59 +2,59 @@
 <nobr>
   @switch (Status) {
     case InstanceIsOffline:
-      <span class="fw-semibold">Offline</span>
+      <span class="semibold">Offline</span>
       break;
 
     case InstanceIsInvalid invalid:
-      <span class="fw-semibold text-danger">Invalid <sup title="@invalid.Reason">[?]</sup></span>
+      <span class="semibold error">Invalid <sup title="@invalid.Reason">[?]</sup></span>
       break;
 
     case InstanceIsNotRunning:
-      <span class="fw-semibold">Not Running</span>
+      <span class="semibold">Not Running</span>
       break;
 
     case InstanceIsDownloading downloading:
       if (downloading.Progress is {} progress) {
         <ProgressBar Value="@progress" Maximum="100">
-          <span class="fw-semibold">Downloading</span> (@downloading.Progress%)
+          <span class="semibold">Downloading</span> (@downloading.Progress%)
         </ProgressBar>
       }
       else {
-        <span class="fw-semibold">Downloading</span>
+        <span class="semibold">Downloading</span>
       }
 
       break;
 
     case InstanceIsLaunching:
       <div class="spinner-border" role="status"></div>
-      <span class="fw-semibold">&nbsp;Launching</span>
+      <span class="semibold">&nbsp;Launching</span>
       break;
 
     case InstanceIsRunning:
-      <span class="fw-semibold text-success">Running</span>
+      <span class="semibold success">Running</span>
       break;
 
     case InstanceIsBackingUp:
       <div class="spinner-border" role="status"></div>
-      <span class="fw-semibold">&nbsp;Backing Up</span>
+      <span class="semibold">&nbsp;Backing Up</span>
       break;
 
     case InstanceIsRestarting:
       <div class="spinner-border" role="status"></div>
-      <span class="fw-semibold">&nbsp;Restarting</span>
+      <span class="semibold">&nbsp;Restarting</span>
       break;
 
     case InstanceIsStopping:
       <div class="spinner-border" role="status"></div>
-      <span class="fw-semibold">&nbsp;Stopping</span>
+      <span class="semibold">&nbsp;Stopping</span>
       break;
 
     case InstanceIsFailed failed:
-      <span class="fw-semibold text-danger">Failed <sup title="@failed.Reason.ToSentence()">[?]</sup></span>
+      <span class="semibold error">Failed <sup title="@failed.Reason.ToSentence()">[?]</sup></span>
       break;
 
     default:
-      <span class="fw-semibold">Unknown</span>
+      <span class="semibold">Unknown</span>
       break;
   }
 </nobr>

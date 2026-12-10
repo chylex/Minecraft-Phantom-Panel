@@ -1,14 +1,13 @@
-﻿@using Phantom.Web.Components.Utils
-@if (Url == null) {
-  <td @attributes="AdditionalAttributes">
+﻿<td @attributes="AdditionalAttributes">
+  @if (Url == null) {
     @ChildContent
-  </td>
-}
-else {
-  <td @attributes="AdditionalAttributes" class="@(BlazorUtils.CombineClassNames(AdditionalAttributes, "p-0"))">
-    <a class="table-link" href="@Url">@ChildContent</a>
-  </td>
-}
+  }
+  else {
+    <a href="@Url">
+      @ChildContent
+    </a>
+  }
+</td>
 
 @code {
 

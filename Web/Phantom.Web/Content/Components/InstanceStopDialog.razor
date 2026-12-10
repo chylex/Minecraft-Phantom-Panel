@@ -24,8 +24,10 @@
     </Body>
     <Footer>
       <FormSubmitError />
-      <FormButtonSubmit Label="Stop Instance" class="btn btn-danger" disabled="@Disabled" />
-      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+      <div class="group">
+        <FormButtonSubmit Label="Stop Instance" class="button danger" disabled="@Disabled" />
+        <button type="button" class="button secondary" commandfor="@ModalId" command="close">Cancel</button>
+      </div>
     </Footer>
   </Modal>
 </Form>

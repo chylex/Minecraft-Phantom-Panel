@@ -1,26 +1,24 @@
 ﻿@using Phantom.Web.Components.Utils
-<div id="@Id" class="modal fade" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">
-          @if (TitleText != null) {
-            <text>@TitleText</text>
-          }
-          else {
-            @Title
-          }
-        </h5>
-      </div>
-      <div class="modal-body">
-        @Body
-      </div>
-      <div class="modal-footer">
-        @Footer
-      </div>
-    </div>
-  </div>
-</div>
+<dialog id="@Id">
+  <header>
+    <h2>
+      @if (TitleText != null) {
+        @TitleText
+      }
+      else {
+        @Title
+      }
+    </h2>
+  </header>
+  <main>
+    @Body
+  </main>
+  @if (Footer != null) {
+    <footer>
+      @Footer
+    </footer>
+  }
+</dialog>
 
 @code {
 

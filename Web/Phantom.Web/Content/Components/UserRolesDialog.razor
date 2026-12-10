@@ -8,7 +8,7 @@
 
 <Modal Id="@ModalId" TitleText="Manage User Roles">
   <Body>
-    Roles for user: <strong class="fw-semibold">@EditedUserName</strong><br>
+    Roles for user: <strong class="semibold">@EditedUserName</strong><br>
     @for (var index = 0; index < items.Count; index++) {
       var item = items[index];
       <div class="mt-1">
@@ -19,8 +19,10 @@
   </Body>
   <Footer>
     <FormSubmitError Model="SubmitModel" />
-    <FormButtonSubmit Model="SubmitModel" Label="Save Roles" type="button" class="btn btn-success" @onclick="Submit" />
-    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="OnClosed">Cancel</button>
+    <div class="group">
+      <FormButtonSubmit Model="SubmitModel" Label="Save Roles" type="button" class="button success" @onclick="Submit" />
+      <button type="button" class="button secondary" commandfor="@ModalId" command="close" @onclick="OnClosed">Cancel</button>
+    </div>
   </Footer>
 </Modal>
 

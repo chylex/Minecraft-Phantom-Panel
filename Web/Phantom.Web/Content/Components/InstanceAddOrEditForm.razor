@@ -83,7 +83,7 @@
           }
         </ChildContent>
         <GroupContent>
-          <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">@minecraftVersionType.ToNiceNamePlural()</button>
+          <button class="button secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">@minecraftVersionType.ToNiceNamePlural()</button>
           <ul class="dropdown-menu dropdown-menu-end">
             @foreach (var versionType in MinecraftVersionTypes.WithServerJars) {
               <li>
@@ -157,7 +157,7 @@
     </div>
   </div>
 
-  <FormButtonSubmit Label="@(EditedInstance == null ? "Create Instance" : "Edit Instance")" class="btn btn-primary" disabled="@(!IsSubmittable)" />
+  <FormButtonSubmit Label="@(EditedInstance == null ? "Create Instance" : "Edit Instance")" class="button" disabled="@(!IsSubmittable)" />
   <FormSubmitError />
 </Form>
 

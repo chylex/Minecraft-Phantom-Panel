@@ -21,26 +21,26 @@
 
   <Table TItem="AuditLogItem" Items="logItems">
     <HeaderRow>
-      <Column Class="text-end" MinWidth="200px">Time</Column>
+      <Column Class="right" MinWidth="200px">Time</Column>
       <Column>User</Column>
       <Column>Event Type</Column>
       <Column>Subject</Column>
       <Column Width="100%">Data</Column>
     </HeaderRow>
     <ItemRow Context="logItem">
-      <Cell class="text-end">
+      <Cell class="right">
         <TimeWithOffset Time="logItem.UtcTime.ToLocalTime()" />
       </Cell>
       <Cell>
-        <p class="fw-semibold">@(logItem.UserName ?? "-")</p>
-        <small class="font-monospace text-uppercase">@logItem.UserGuid.ToString()</small>
+        <p class="semibold">@(logItem.UserName ?? "-")</p>
+        <small class="monospace uppercase">@logItem.UserGuid.ToString()</small>
       </Cell>
       <Cell>
         <p>@logItem.EventType.ToNiceString()</p>
       </Cell>
       <Cell>
-        <p class="fw-semibold">@(logItem.SubjectId is {} subjectId && GetSubjectName(logItem.SubjectType, subjectId) is {} subjectName ? subjectName : "-")</p>
-        <small class="font-monospace text-uppercase">@(logItem.SubjectId ?? "-")</small>
+        <p class="semibold">@(logItem.SubjectId is {} subjectId && GetSubjectName(logItem.SubjectType, subjectId) is {} subjectName ? subjectName : "-")</p>
+        <small class="monospace uppercase">@(logItem.SubjectId ?? "-")</small>
       </Cell>
       <Cell>
         <code>@logItem.JsonData</code>

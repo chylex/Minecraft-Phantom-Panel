@@ -1,11 +1,11 @@
-﻿<div class="nav-item">
-  <NavLink class="nav-link" href="@Href" Match="@Match">
+﻿<li>
+  <NavLink class="link" href="@Href" Match="@Match">
     @if (Icon != null) {
       <span class="oi oi-@Icon" aria-hidden="true"></span>
     }
-    <span class="nav-label">@Label</span>
+    <span>@Label</span>
   </NavLink>
-</div>
+</li>
 
 @code {
 
