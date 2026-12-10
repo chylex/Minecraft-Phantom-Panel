@@ -38,13 +38,16 @@ public sealed class InputFieldText : InputBase<string?>, ICustomFormField {
 			builder.AddAttribute(sequence: 3, "class", CssClass);
 		}
 		
+		builder.AddAttribute(sequence: 4, "name", NameAttributeValue);
+		
 		if (TwoWayValueBinding) {
-			builder.AddAttribute(sequence: 4, "value", BindConverter.FormatValue(CurrentValue));
+			builder.AddAttribute(sequence: 5, "value", BindConverter.FormatValue(CurrentValue));
+			builder.SetUpdatesAttributeName("value");
 		}
 		
-		builder.AddAttribute(sequence: 5, "onchange", OnChange);
-		builder.AddAttribute(sequence: 6, "oninput", OnChange);
-		builder.AddAttribute(sequence: 7, "onblur", OnBlur);
+		builder.AddAttribute(sequence: 6, "onchange", OnChange);
+		builder.AddAttribute(sequence: 7, "oninput", OnChange);
+		builder.AddAttribute(sequence: 8, "onblur", OnBlur);
 		builder.CloseElement();
 	}
 	

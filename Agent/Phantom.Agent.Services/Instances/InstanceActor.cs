@@ -156,7 +156,7 @@ sealed class InstanceActor : ReceiveActor<InstanceActor.ICommand> {
 			try {
 				return await command.BackupManager.CreateBackup(context.ShortName, runningState.Process, shutdownCancellationToken);
 			} finally {
-				SetAndReportStatus(InstanceStatus.Running);
+				SetAndReportStatus(InstanceStatus.Running(runningState.Ticket.MemoryAllocation));
 			}
 		}
 	}

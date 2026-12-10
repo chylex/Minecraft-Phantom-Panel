@@ -1,0 +1,32 @@
+﻿@using Phantom.Web.Components.Utils
+<fieldset @attributes="AdditionalAttributes">
+  <legend>
+    @if (Legend != null) {
+	    @Legend
+    }
+    else {
+	    @LegendFragment
+    }
+  </legend>
+  @ChildContent
+</fieldset>
+
+@code {
+
+  [Parameter]
+  public string? Legend { get; set; }
+
+  [Parameter]
+  public RenderFragment? LegendFragment { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+  [Parameter(CaptureUnmatchedValues = true)]
+  public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+  
+	protected override void OnParametersSet() {
+		BlazorUtils.RequireEitherParameterIsSet(Legend, LegendFragment);
+	}
+
+}

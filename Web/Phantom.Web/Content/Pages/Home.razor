@@ -1,11 +1,13 @@
 ﻿@page "/"
 @inherits PhantomComponent
 
-<h1>Home</h1>
+<Content Title="Home">
 
-@if (username != null) {
-  <p>Welcome back, @username!</p>
-}
+  @if (username != null) {
+    <p>Welcome back, @username!</p>
+  }
+  
+</Content>
 
 @code {
 

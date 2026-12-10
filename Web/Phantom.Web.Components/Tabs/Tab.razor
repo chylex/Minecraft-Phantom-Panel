@@ -1,0 +1,24 @@
+﻿@using Microsoft.AspNetCore.Components.Routing
+<NavLink href="@(TabbedContainer.BaseUrl + "/" + Path)" role="tab" class="@(TabbedContainer.ActiveTab == this ? "active" : "")" ActiveClass="">
+  @Title
+</NavLink>
+
+@code {
+
+  [CascadingParameter]
+  private TabPanel TabbedContainer { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public string Title { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Path { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+  protected override void OnInitialized() {
+    TabbedContainer.AddTab(this);
+  }
+
+}

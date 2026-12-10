@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
 using Phantom.Web.Components.Utils;
 
@@ -11,10 +10,7 @@ public abstract class FormInputBaseDebounced<TValue> : FormInputBase<TValue>, ID
 	protected abstract ICustomFormField FormField { get; set; }
 	
 	[CascadingParameter]
-	public EditContext EditContext { get; set; } = null!;
-	
-	[CascadingParameter]
-	public Form? Form { get; set; }
+	private Form? Form { get; set; }
 	
 	[Parameter]
 	public bool DisableTwoWayBinding { get; set; }

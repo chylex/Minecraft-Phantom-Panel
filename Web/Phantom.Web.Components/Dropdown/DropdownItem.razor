@@ -1,0 +1,33 @@
+﻿@using Microsoft.JSInterop
+@inject IJSRuntime Js;
+
+<button type="button" class="button item" role="option" @ref="button" @onclick="HandleOnClick" @attributes="AdditionalAttributes">
+  <span>@Label</span>
+  <Icon Name="@(Checked ? "check" : null)" />
+</button>
+
+@code {
+
+  [Parameter, EditorRequired]
+  public string Label { get; set; }
+
+  [Parameter]
+  public bool Checked { get; set; }
+
+  [Parameter]
+  public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+  [Parameter(CaptureUnmatchedValues = true)]
+  public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+  private ElementReference button;
+
+  private async Task HandleOnClick(MouseEventArgs args) {
+    if (OnClick.HasDelegate) {
+      await OnClick.InvokeAsync(args);
+    }
+
+    await Js.InvokeVoidAsync("hidePopover", button);
+  }
+
+}

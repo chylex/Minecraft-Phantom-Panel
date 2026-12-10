@@ -1,11 +1,23 @@
 ﻿// noinspection JSUnusedGlobalSymbols
 
-function showModal(id) {
-	bootstrap.Modal.getOrCreateInstance(document.getElementById(id)).show();
+window.matchMedia("screen and (max-width: 1000px)").addEventListener("change", e => {
+	const menu = document.getElementById("sidebar-menu");
+	
+	if (!e.matches && menu && menu.matches(":popover-open")) {
+		menu.hidePopover();
+	}
+});
+
+function showModal(element) {
+	element.showModal();
 }
 
-function closeModal(id) {
-	bootstrap.Modal.getInstance(document.getElementById(id)).hide();
+function closeModal(element) {
+	element.close();
+}
+
+function hidePopover(element) {
+	element.closest("[popover]")?.hidePopover();
 }
 
 /**
@@ -42,3 +54,14 @@ async function copyToClipboard(button) {
 		button.removeAttribute("data-clipboard-copying");
 	}
 }
+
+document.addEventListener("input", e => {
+	const target = e.target;
+	
+	if (target.tagName !== "INPUT" || target.getAttribute("type") !== "range") {
+		return;
+	}
+	
+	const valueRatio = (target.value - target.min) / (target.max - target.min);
+	target.style.setProperty("--value-ratio", valueRatio);
+}, { passive: true });

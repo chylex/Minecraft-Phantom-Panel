@@ -1,0 +1,26 @@
+﻿@using Microsoft.JSInterop
+@inject IJSRuntime Js;
+
+<dialog @ref="DialogElement" @attributes="AdditionalAttributes" closedby="any">
+  @ChildContent
+</dialog>
+
+@code {
+
+  private ElementReference DialogElement { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+  
+	[Parameter(CaptureUnmatchedValues = true)]
+	public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+	
+  public async Task Show() {
+      await Js.InvokeVoidAsync("showModal", DialogElement);
+  }
+	
+  public async Task Close() {
+      await Js.InvokeVoidAsync("closeModal", DialogElement);
+  }
+
+}

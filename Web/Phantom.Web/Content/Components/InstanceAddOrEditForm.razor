@@ -1,6 +1,8 @@
 ﻿@using System.Collections.Immutable
 @using System.Diagnostics.CodeAnalysis
+@using System.Text
 @using Phantom.Common.Data
+@using Phantom.Common.Data.Instance
 @using Phantom.Common.Data.Java
 @using Phantom.Common.Data.Replies
 @using Phantom.Common.Data.Web.Agent
@@ -21,144 +23,144 @@
 @inject InstanceManager InstanceManager
 @inject Navigation Navigation
 
-<Form Model="form" OnSubmit="AddOrEditInstance">
+<Form Model="form" OnSubmit="@AddOrEditInstance">
   @{ var selectedAgent = form.SelectedAgent; }
-  <div class="row">
-    <div class="col-xl-7 mb-3">
-      @{
-        static RenderFragment GetAgentOption(Agent agent) {
-          var runtimeInfo = agent.RuntimeInfo;
-          return
-            @<option value="@agent.AgentGuid" disabled="@(agent.ConnectionStatus is not AgentIsOnline)">
-              @agent.Configuration.AgentName
-              @if (agent.ConnectionStatus is not AgentIsOnline) {
-                <text> &bullet; </text>
-                <text>Offline</text>
-              }
-              else if (runtimeInfo.MaxInstances is not null && runtimeInfo.MaxMemory is not null) {
-                <text> &bullet; </text>
-                <text>@(agent.Stats?.RunningInstanceCount.ToString() ?? "?")/@(runtimeInfo.MaxInstances) @(runtimeInfo.MaxInstances == 1 ? "Instance" : "Instances")</text>
-                <text> &bullet; </text>
-                <text>@(agent.Stats?.RunningInstanceMemory.InMegabytes.ToString() ?? "?")/@(runtimeInfo.MaxMemory.Value.InMegabytes) MB RAM</text>
-              }
-            </option>;
-        }
-      }
-      @if (EditedInstance == null) {
-        <FormSelectInput Id="instance-agent" Label="Agent" @bind-Value="form.SelectedAgentGuid">
-          <option value="" selected>Select which agent will run the instance...</option>
-          @foreach (var agent in allAgentsByGuid.Values.OrderBy(static agent => agent.Configuration.AgentName)) {
-            @GetAgentOption(agent)
-          }
-        </FormSelectInput>
-      }
-      else {
-        <FormSelectInput Id="instance-agent" Label="Agent" @bind-Value="form.SelectedAgentGuid" disabled="true">
-          @if (form.SelectedAgentGuid is {} guid && allAgentsByGuid.TryGetValue(guid, out var agent)) {
-            @GetAgentOption(agent)
-          }
-        </FormSelectInput>
-      }
-    </div>
 
-    <div class="col-xl-5 mb-3">
-      <FormTextInput Id="instance-name" Label="Instance Name" @bind-Value="form.InstanceName" />
-    </div>
-  </div>
+  <div class="form-field-sections">
+    <Section Title="Instance Settings">
 
-  <div class="row">
-    <div class="col-sm-6 col-xl-2 mb-3">
-      <FormSelectInput Id="instance-server-kind" Label="Server Software" @bind-Value="form.MinecraftServerKind">
-        @foreach (var kind in Enum.GetValues<MinecraftServerKind>()) {
-          <option value="@kind">@kind</option>
-        }
-      </FormSelectInput>
-    </div>
+      <FormField Label="Agent" @bind-Value="form.SelectedAgentGuid">
+        @{
+          var agentOptions = allAgentsByGuid.Values.OrderBy(static agent => agent.Configuration.AgentName, StringComparer.InvariantCulture).ToList();
 
-    <div class="col-sm-6 col-xl-3 mb-3">
-      <FormSelectInput Id="instance-minecraft-version" Label="Minecraft Version" @bind-Value="form.MinecraftVersion">
-        <ChildContent>
-          @foreach (var version in availableMinecraftVersions) {
-            <option value="@version.Id">@version.Id</option>
-          }
-        </ChildContent>
-        <GroupContent>
-          <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">@minecraftVersionType.ToNiceNamePlural()</button>
-          <ul class="dropdown-menu dropdown-menu-end">
-            @foreach (var versionType in MinecraftVersionTypes.WithServerJars) {
-              <li>
-                <button type="button" class="dropdown-item" @onclick="() => SetMinecraftVersionType(versionType)">@versionType.ToNiceNamePlural()</button>
-              </li>
+          static string GetAgentOptionText(Agent agent) {
+            var runtimeInfo = agent.RuntimeInfo;
+
+            var result = new StringBuilder();
+            result.Append(agent.Configuration.AgentName);
+            result.Append(" • ");
+
+            if (agent.ConnectionStatus is not AgentIsOnline) {
+              result.Append("Offline");
             }
-          </ul>
-        </GroupContent>
-      </FormSelectInput>
-    </div>
+            else if (runtimeInfo.MaxInstances is not null && runtimeInfo.MaxMemory is not null) {
+              result.Append(agent.Stats?.RunningInstanceCount.ToString() ?? "?");
+              result.Append('/');
+              result.Append(runtimeInfo.MaxInstances);
+              result.Append(' ');
+              result.Append(runtimeInfo.MaxInstances == 1 ? "Instance" : "Instances");
+              result.Append(" • ");
+              result.Append(agent.Stats?.RunningInstanceMemory.InMegabytes.ToString() ?? "?");
+              result.Append('/');
+              result.Append(runtimeInfo.MaxMemory.Value.InMegabytes);
+              result.Append(" MB RAM");
+            }
 
-    <div class="col-xl-3 mb-3">
-      <FormSelectInput Id="instance-java-runtime" Label="Java Runtime" @bind-Value="form.JavaRuntimeGuid" disabled="@(form.JavaRuntimesForSelectedAgent.IsEmpty)">
-        <option value="" selected>Select Java runtime...</option>
-        @foreach (var (guid, runtime) in form.JavaRuntimesForSelectedAgent) {
-          <option value="@guid">@runtime.DisplayName</option>
+            return result.ToString();
+          }
         }
-      </FormSelectInput>
-    </div>
+        <FormSelectInput Placeholder="Select which agent will run the instance..."
+                         Options="@agentOptions"
+                         OptionText="GetAgentOptionText"
+                         OptionValue="@(static agent => agent.AgentGuid)"
+                         OptionEnabled="@(static agent => agent.ConnectionStatus is AgentIsOnline)"
+                         disabled="@(EditedInstance != null)" />
+      </FormField>
 
-    @{
-      string? allowedServerPorts = selectedAgent?.RuntimeInfo.AllowedServerPorts?.ToString();
-      string? allowedRconPorts = selectedAgent?.RuntimeInfo.AllowedAdditionalPorts?.ToString();
-    }
-    <div class="col-sm-6 col-xl-2 mb-3">
-      <FormNumberInput Id="instance-server-port" Label="Server Port" @bind-Value="form.ServerPort" min="0" max="65535">
+      <FormField Label="Instance Name" @bind-Value="form.InstanceName">
+        <FormTextInput />
+      </FormField>
+
+    </Section>
+
+    <Section Title="Game Version">
+
+      <FormField Label="Server Software" @bind-Value="form.MinecraftServerKind">
+        <FormSelectInput Options="@(Enum.GetValues<MinecraftServerKind>())" OptionValue="@(static kind => kind)" />
+      </FormField>
+
+      <FormField Label="Minecraft Version" @bind-Value="form.MinecraftVersion">
+        <div class="form-field-group">
+          <FormSelectInput Options="availableMinecraftVersions" OptionValue="@(static version => version.Id)" />
+          <Dropdown Type="DropdownType.Button" Label="@minecraftVersionType.ToNiceNamePlural()">
+            @foreach (var versionType in MinecraftVersionTypes.WithServerJars) {
+              <DropdownItem Label="@versionType.ToNiceNamePlural()" Checked="@(minecraftVersionType == versionType)" OnClick="@(() => SetMinecraftVersionType(versionType))" />
+            }
+          </Dropdown>
+        </div>
+      </FormField>
+
+    </Section>
+
+    <Section Title="Game Server">
+
+      @{
+        string? allowedServerPorts = selectedAgent?.RuntimeInfo.AllowedServerPorts?.ToString();
+        string? allowedRconPorts = selectedAgent?.RuntimeInfo.AllowedAdditionalPorts?.ToString();
+      }
+      <FormField Label="Server Port" @bind-Value="form.ServerPort">
         <AfterLabelFragment>
           @if (!string.IsNullOrEmpty(allowedServerPorts)) {
             <sup title="Allowed: @allowedServerPorts">[?]</sup>
           }
         </AfterLabelFragment>
-      </FormNumberInput>
-    </div>
+        <ChildContent>
+          <FormNumberInput Min="0" Max="65535" />
+        </ChildContent>
+      </FormField>
 
-    <div class="col-sm-6 col-xl-2 mb-3">
-      <FormNumberInput Id="instance-rcon-port" Label="Rcon Port" @bind-Value="form.RconPort" min="0" max="65535">
+      <FormField Label="Rcon Port" @bind-Value="form.RconPort">
         <AfterLabelFragment>
           @if (!string.IsNullOrEmpty(allowedRconPorts)) {
             <sup title="Allowed: @allowedRconPorts">[?]</sup>
           }
         </AfterLabelFragment>
-      </FormNumberInput>
-    </div>
-  </div>
+        <ChildContent>
+          <FormNumberInput Min="0" Max="65535" />
+        </ChildContent>
+      </FormField>
 
-  <div class="row">
-    <div class="col-xl-12 mb-3">
       @{
         const ushort MinimumMemoryUnits = 2;
         ushort maximumMemoryUnits = form.MaximumMemoryUnits;
-        double availableMemoryRatio = maximumMemoryUnits <= MinimumMemoryUnits ? 100.0 : 100.0 * (form.AvailableMemoryUnits - MinimumMemoryUnits) / (maximumMemoryUnits - MinimumMemoryUnits);
-        string memoryInputSplitVar = FormattableString.Invariant($"--range-split: {Math.Round(availableMemoryRatio, digits: 2)}%");
+        ushort? softMaximumMemoryUnits = maximumMemoryUnits > MinimumMemoryUnits && form.AvailableMemoryUnits < maximumMemoryUnits ? form.AvailableMemoryUnits : null;
       }
-      <FormNumberInput Id="instance-memory" Type="FormNumberInputType.Range" Label="RAM" DebounceMillis="0" DisableTwoWayBinding="true" @bind-Value="form.MemoryUnits" min="@MinimumMemoryUnits" max="@maximumMemoryUnits" disabled="@(maximumMemoryUnits == 0)" class="form-range split-danger" style="@memoryInputSplitVar">
+      <FormField Label="RAM" @bind-Value="form.MemoryUnits">
         <AfterLabelFragment>
           @if (maximumMemoryUnits != 0 && selectedAgent?.RuntimeInfo.MaxMemory is {} maxMemory) {
-            <text>&bullet; <code>@(form.MemoryAllocation?.InMegabytes ?? 0) / @(maxMemory.InMegabytes) MB</code></text>
+            <text>&bullet; <span class="monospace">@(form.MemoryAllocation?.InMegabytes ?? 0) / @(maxMemory.InMegabytes) MB</span></text>
           }
         </AfterLabelFragment>
-      </FormNumberInput>
-    </div>
-  </div>
+        <ChildContent>
+          <FormNumberInput Type="FormNumberInputType.Range" Min="@MinimumMemoryUnits" Max="@maximumMemoryUnits" SoftMax="@softMaximumMemoryUnits" DebounceMillis="0" DisableTwoWayBinding="true" disabled="@(maximumMemoryUnits == 0)" />
+        </ChildContent>
+      </FormField>
 
-  <div class="row">
-    <div class="mb-3">
-      <FormTextInput Id="instance-jvm-arguments" Type="FormTextInputType.Textarea" Label="JVM Arguments" @bind-Value="form.JvmArguments" rows="4">
+    </Section>
+
+    <Section Title="Java Settings">
+
+      <FormField Label="Java Runtime" @bind-Value="form.JavaRuntimeGuid">
+        <FormSelectInput Placeholder="Select Java runtime..."
+                         Options="form.JavaRuntimesForSelectedAgent"
+                         OptionText="@(static option => option.Runtime.DisplayName)"
+                         OptionValue="@(static option => option.Guid)"
+                         disabled="@form.JavaRuntimesForSelectedAgent.IsEmpty" />
+      </FormField>
+
+      <FormField Label="JVM Arguments" @bind-Value="form.JvmArguments">
         <AfterLabelFragment>
-          <span class="text-black-50">(one per line)</span>
+          <span class="muted">(one per line)</span>
         </AfterLabelFragment>
-      </FormTextInput>
-    </div>
-  </div>
+        <ChildContent>
+          <FormTextInput Type="FormTextInputType.Textarea" style="height: 6.75rem;" />
+        </ChildContent>
+      </FormField>
 
-  <FormButtonSubmit Label="@(EditedInstance == null ? "Create Instance" : "Edit Instance")" class="btn btn-primary" disabled="@(!IsSubmittable)" />
-  <FormSubmitError />
+    </Section>
+
+  </div>
+  <FormButtonSubmit Label="@(EditedInstance == null ? "Create Instance" : "Edit Instance")" SuccessLabel="@(EditedInstance == null ? null : "Instance Saved")" disabled="@(!IsSubmittable)" />
 </Form>
 
 @code {
@@ -183,7 +185,7 @@
     public ImmutableArray<TaggedJavaRuntime> JavaRuntimesForSelectedAgent => TryGet(page.allAgentJavaRuntimes, SelectedAgentGuid, out var javaRuntimes) ? javaRuntimes : ImmutableArray<TaggedJavaRuntime>.Empty;
 
     public ushort MaximumMemoryUnits => SelectedAgent?.RuntimeInfo.MaxMemory?.RawValue ?? 0;
-    public ushort AvailableMemoryUnits => Math.Min((SelectedAgent?.AvailableMemory + editedInstanceRamAllocation)?.RawValue ?? MaximumMemoryUnits, MaximumMemoryUnits);
+    public ushort AvailableMemoryUnits => Math.Min((SelectedAgent?.AvailableMemory + ignoredRamAllocationForSoftMaximum)?.RawValue ?? MaximumMemoryUnits, MaximumMemoryUnits);
 
     public ushort MemoryUnits {
       get => Math.Min(field, MaximumMemoryUnits);
@@ -201,11 +203,11 @@
     public string JvmArguments { get; set; } = string.Empty;
 
     private readonly InstanceAddOrEditForm page;
-    private readonly RamAllocationUnits? editedInstanceRamAllocation;
+    private readonly RamAllocationUnits ignoredRamAllocationForSoftMaximum;
 
-    public ConfigureInstanceFormModel(InstanceAddOrEditForm page, RamAllocationUnits? editedInstanceRamAllocation) {
+    public ConfigureInstanceFormModel(InstanceAddOrEditForm page, RamAllocationUnits ignoredRamAllocationForSoftMaximum) {
       this.page = page;
-      this.editedInstanceRamAllocation = editedInstanceRamAllocation;
+      this.ignoredRamAllocationForSoftMaximum = ignoredRamAllocationForSoftMaximum;
 
       Field(() => SelectedAgentGuid)
         .NotNull("You must select an agent.");
@@ -260,7 +262,7 @@
   }
 
   protected override void OnInitialized() {
-    form = new ConfigureInstanceFormModel(this, EditedInstance?.Configuration.MemoryAllocation);
+    form = new ConfigureInstanceFormModel(this, EditedInstance is { Status: InstanceIsRunning running } ? running.MemoryAllocation : RamAllocationUnits.Zero);
   }
 
   protected override async Task OnInitializedAsync() {
@@ -324,7 +326,13 @@
 
     switch (result.Variant()) {
       case Ok<CreateOrUpdateInstanceResult>(CreateOrUpdateInstanceResult.Success):
-        await Navigation.NavigateTo("instances/" + instanceGuid);
+        if (EditedInstance == null) {
+          await Navigation.NavigateTo("instances/" + instanceGuid);
+        }
+        else {
+          form.SubmitModel.StopSubmitting();
+        }
+
         break;
 
       case Ok<CreateOrUpdateInstanceResult>(var createOrUpdateInstanceResult):

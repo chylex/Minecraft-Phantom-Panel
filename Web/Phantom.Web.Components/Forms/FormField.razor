@@ -1,0 +1,51 @@
+﻿@using System.Linq.Expressions
+@typeparam TValue
+@attribute [CascadingTypeParameter(nameof(TValue))]
+
+<div class="form-field @(FullWidth ? "full-width" : "")" role="group">
+  @if (AfterLabelFragment == null) {
+    <label for="@(LabelFor ?? Id)" class="form-field-label">@Label</label>
+  }
+  else {
+    <p class="form-field-label">
+      <label for="@(LabelFor ?? Id)">
+        @Label
+      </label>
+      @AfterLabelFragment
+    </p>
+  }
+  <CascadingValue Value="this">
+    @ChildContent
+  </CascadingValue>
+  <FormValidationMessage For="@ValueExpression" />
+</div>
+
+@code {
+
+  internal string Id { get; } = "form-" + Guid.NewGuid();
+
+  [Parameter, EditorRequired]
+  public string Label { get; set; }
+
+  [Parameter]
+  public string? LabelFor { get; set; }
+
+  [Parameter]
+  public RenderFragment? AfterLabelFragment { get; set; }
+
+  [Parameter]
+  public TValue? Value { get; set; }
+
+  [Parameter]
+  public EventCallback<TValue?> ValueChanged { get; set; }
+
+  [Parameter]
+  public Expression<Func<TValue?>>? ValueExpression { get; set; }
+
+  [Parameter]
+  public bool FullWidth { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+}

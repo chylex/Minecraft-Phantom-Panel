@@ -1,23 +1,22 @@
 ﻿using Microsoft.AspNetCore.Components;
-using Microsoft.JSInterop;
 using Phantom.Common.Data.Web.Users;
 using Phantom.Web.Components;
-using Phantom.Web.Components.Forms;
+using Phantom.Web.Components.Dialogs;
+using Phantom.Web.Components.Forms.Model;
 using Phantom.Web.Services.Authentication;
 
 namespace Phantom.Web.Content.Components;
 
 public abstract class UserEditDialogBase : PhantomComponent {
-	[Inject]
-	public IJSRuntime Js { get; set; } = null!;
+	protected abstract Dialog Dialog { get; set; }
 	
 	[Parameter, EditorRequired]
-	public string ModalId { get; set; } = string.Empty;
+	public string DialogId { get; set; } = string.Empty;
 	
 	[Parameter]
 	public EventCallback<UserInfo> UserModified { get; set; }
 	
-	protected readonly FormButtonSubmit.SubmitModel SubmitModel = new ();
+	protected abstract FormModel Form { get; }
 	
 	private UserInfo? EditedUser { get; set; } = null;
 	protected string EditedUserName { get; private set; } = string.Empty;
@@ -28,7 +27,7 @@ public abstract class UserEditDialogBase : PhantomComponent {
 		await BeforeShown(user);
 		
 		StateHasChanged();
-		await Js.InvokeVoidAsync("showModal", ModalId);
+		await Dialog.Show();
 	}
 	
 	protected virtual Task BeforeShown(UserInfo user) {
@@ -40,10 +39,10 @@ public abstract class UserEditDialogBase : PhantomComponent {
 	}
 	
 	protected async Task Submit() {
-		await SubmitModel.StartSubmitting();
+		await Form.SubmitModel.StartSubmitting();
 		
 		if (EditedUser == null) {
-			SubmitModel.StopSubmitting("Invalid user.");
+			Form.SubmitModel.StopSubmitting("Invalid user.");
 			return;
 		}
 		
@@ -52,11 +51,11 @@ public abstract class UserEditDialogBase : PhantomComponent {
 				break;
 			
 			case UserActionFailure.NotAuthorized:
-				SubmitModel.StopSubmitting("You do not have permission to edit users.");
+				Form.SubmitModel.StopSubmitting("You do not have permission to edit users.");
 				break;
 			
 			default:
-				SubmitModel.StopSubmitting("Unknown error.");
+				Form.SubmitModel.StopSubmitting("Unknown error.");
 				break;
 		}
 	}
@@ -65,12 +64,12 @@ public abstract class UserEditDialogBase : PhantomComponent {
 	
 	protected async Task OnEditSuccess() {
 		await UserModified.InvokeAsync(EditedUser);
-		await Js.InvokeVoidAsync("closeModal", ModalId);
-		SubmitModel.StopSubmitting();
+		await Dialog.Close();
+		Form.SubmitModel.StopSubmitting();
 		OnClosed();
 	}
 	
 	protected void OnEditFailure(string message) {
-		SubmitModel.StopSubmitting(message);
+		Form.SubmitModel.StopSubmitting(message);
 	}
 }

@@ -47,7 +47,7 @@ sealed class InstanceLaunchProcedure {
 			return null;
 		}
 		
-		reportStatus(InstanceStatus.Running);
+		reportStatus(InstanceStatus.Running(ticket.MemoryAllocation));
 		context.ReportEvent(InstanceEvent.LaunchSucceeded);
 		return new InstanceRunningState(context, info, launcher, restartTracker, ticket, result.Value, cancellationToken);
 	}

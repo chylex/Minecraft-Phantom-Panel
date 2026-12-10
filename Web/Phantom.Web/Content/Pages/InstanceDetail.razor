@@ -1,4 +1,5 @@
 ﻿@page "/instances/{InstanceGuid:guid}"
+@page "/instances/{InstanceGuid:guid}/{Tab}"
 @attribute [Authorize(Permission.ViewInstancesPolicy)]
 @using Phantom.Common.Data.Instance
 @using Phantom.Common.Data.Replies
@@ -11,59 +12,73 @@
 @inject InstanceManager InstanceManager
 
 @if (isLoading) {
-  <h1>Instance</h1>
-  <p>Loading...</p>
+  <Content Title="Instance">
+    <p>Loading...</p>
+  </Content>
   return;
 }
 
 @if (Instance == null) {
-  <h1>Instance Not Found</h1>
-  <p>Return to <a href="instances">all instances</a>.</p>
+  <Content Title="Instance Not Found">
+    <p>Return to <a href="instances">all instances</a>.</p>
+  </Content>
   return;
 }
 
-<div class="d-flex flex-row align-items-center gap-3 mb-3">
-  <h1 class="mb-0">Instance: @Instance.Configuration.InstanceName</h1>
-  <span class="fs-4 text-muted">//</span>
-  <div class="mt-2">
+<Header Title="@("Instance: " + Instance.Configuration.InstanceName)">
+  <PermissionView Permission="Permission.ControlInstances">
+    <div class="button-row" style="flex: 1;">
+      <button class="button success" @onclick="LaunchInstance" disabled="@(isLaunchingInstance || !Instance.Status.CanLaunch())">Launch</button>
+      <button class="button danger" commandfor="stop-instance" command="show-modal" disabled="@(!Instance.Status.CanStop())">Stop...</button>
+    </div>
+  </PermissionView>
+  <div class="right" style="flex: 50%;">
     <InstanceStatusText Status="Instance.Status" />
   </div>
-</div>
-<div class="d-flex flex-row align-items-center gap-2">
-  <PermissionView Permission="Permission.ControlInstances">
-    <button type="button" class="btn btn-success" @onclick="LaunchInstance" disabled="@(isLaunchingInstance || !Instance.Status.CanLaunch())">Launch</button>
-    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#stop-instance" disabled="@(!Instance.Status.CanStop())">Stop...</button>
-    <span><!-- extra spacing --></span>
-  </PermissionView>
+</Header>
+
+<TabPanel Title="@("Instance: " + Instance.Configuration.InstanceName)" ActiveTabPath="@Tab" BaseUrl="@("instances/" + InstanceGuid)" FullHeight="@(Tab is null or "console")">
+
+  <Tab Title="Console" Path="console">
+    <div class="column spaced">
+      <PermissionView Permission="Permission.ViewInstanceLogs">
+        <ChildContent>
+          <InstanceLog InstanceGuid="InstanceGuid" />
+        </ChildContent>
+        <NotAuthorized>
+          <p>You do not have permission to view instance logs.</p>
+        </NotAuthorized>
+      </PermissionView>
+      <PermissionView Permission="Permission.ControlInstances">
+        <InstanceCommandInput AgentGuid="Instance.Configuration.AgentGuid" InstanceGuid="InstanceGuid" Disabled="@(!Instance.Status.CanSendCommand())" />
+      </PermissionView>
+      <div class="full-height-spacer"></div>
+    </div>
+  </Tab>
+
   <PermissionView Permission="Permission.CreateInstances">
-    <a href="instances/@InstanceGuid/edit" class="btn btn-warning ms-auto">Edit Configuration</a>
+    <Tab Title="Configuration" Path="configuration">
+      <InstanceAddOrEditForm EditedInstance="Instance" />
+    </Tab>
   </PermissionView>
-</div>
-@if (lastError != null) {
-  <p class="text-danger mt-2" role="alert">@lastError</p>
-}
 
-<PermissionView Permission="Permission.ViewInstanceLogs">
-  <InstanceLog InstanceGuid="InstanceGuid" />
-</PermissionView>
+</TabPanel>
 
-<PermissionView Permission="Permission.ControlInstances">
-  <div class="my-3">
-    <InstanceCommandInput AgentGuid="Instance.Configuration.AgentGuid" InstanceGuid="InstanceGuid" Disabled="@(!Instance.Status.CanSendCommand())" />
-  </div>
-
-  <InstanceStopDialog AgentGuid="Instance.Configuration.AgentGuid" InstanceGuid="InstanceGuid" ModalId="stop-instance" Disabled="@(!Instance.Status.CanStop())" />
-</PermissionView>
+<InstanceStopDialog DialogId="stop-instance" AgentGuid="Instance.Configuration.AgentGuid" InstanceGuid="InstanceGuid" Disabled="@(!Instance.Status.CanStop())" />
+<ErrorDialog @ref="ErrorDialog" />
 
 @code {
 
   [Parameter]
   public Guid InstanceGuid { get; init; }
 
+  [Parameter]
+  public string? Tab { get; init; }
+
   private Instance? Instance { get; set; }
   private bool isLoading = true;
 
-  private string? lastError = null;
+  private ErrorDialog ErrorDialog { get; set; } = null!;
   private bool isLaunchingInstance = false;
 
   protected override async Task OnInitializedAsync() {
@@ -83,11 +98,10 @@
 
   private async Task LaunchInstance() {
     isLaunchingInstance = true;
-    lastError = null;
 
     try {
       if (Instance == null) {
-        lastError = "Instance not found.";
+        await ErrorDialog.Show("Instance not found.");
         return;
       }
 
@@ -98,19 +112,19 @@
           break;
 
         case Ok<LaunchInstanceResult>(var launchInstanceResult):
-          lastError = launchInstanceResult.ToSentence();
+          await ErrorDialog.Show(launchInstanceResult.ToSentence());
           break;
 
         case Err<UserInstanceActionFailure>(UserInstanceActionFailure.Instance(var failure)):
-          lastError = failure.ToSentence();
+          await ErrorDialog.Show(failure.ToSentence());
           break;
 
         case Err<UserInstanceActionFailure>(UserInstanceActionFailure.User(UserActionFailure.NotAuthorized)):
-          lastError = "You do not have permission to launch this instance.";
+          await ErrorDialog.Show("You do not have permission to launch this instance.");
           break;
 
         default:
-          lastError = "Unknown error.";
+          await ErrorDialog.Show("Unknown error.");
           break;
       }
     } finally {

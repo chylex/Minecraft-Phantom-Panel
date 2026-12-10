@@ -1,19 +1,18 @@
-﻿@using Phantom.Web.Components.Utils
-@if (Url == null) {
-  <td @attributes="AdditionalAttributes">
+﻿<td @attributes="AdditionalAttributes">
+  @if (Url == null) {
     @ChildContent
-  </td>
-}
-else {
-  <td @attributes="AdditionalAttributes" class="@(BlazorUtils.CombineClassNames(AdditionalAttributes, "p-0"))">
-    <a class="table-link" href="@Url">@ChildContent</a>
-  </td>
-}
+  }
+  else {
+    <a href="@Url" tabindex="-1">
+      @ChildContent
+    </a>
+  }
+</td>
 
 @code {
 
   [CascadingParameter(Name = "Url")]
-  public string? Url { get; set; }
+  private string? Url { get; set; }
 
   [Parameter]
   public RenderFragment? ChildContent { get; set; }

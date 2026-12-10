@@ -1,17 +1,13 @@
 #log {
-  min-height: 15rem;
-  height: 60vh;
-  margin: 1rem 0;
-  padding: 1rem;
-  border: 1px solid #666666;
-  border-radius: 0.25rem;
-  color: #282828;
-  background-color: #fafafa;
-  overflow-y: auto;
+  flex: 1;
+  min-block-size: 15rem;
+  overflow-block: auto;
+  padding-block: calc(var(--spacing) * 1.5);
+  padding-inline: calc(var(--spacing) * 2.5);
+  border: 2px solid var(--ui-border-muted);
+  border-radius: calc(var(--border-radius) * 1.5);
+  color: var(--ui-text);
+  background-color: var(--ui-bg);
   font-size: 0.8rem;
   word-break: break-all;
-}
-
-#log > p {
-  margin: 0;
 }
