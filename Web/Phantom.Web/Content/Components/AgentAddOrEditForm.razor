@@ -8,15 +8,16 @@
 @inject AgentManager AgentManager
 @inject Navigation Navigation
 
-<Form Model="form" OnSubmit="AddOrEditAgent">
+<Form Model="form" OnSubmit="@AddOrEditAgent">
   <div class="row">
-    <div class="col-xl-12 mb-3">
-      <FormTextInput Id="agent-name" Label="Agent Name" @bind-Value="form.AgentName" />
-    </div>
+    <FormField Label="Agent Name" @bind-Value="form.AgentName">
+      <FormTextInput />
+    </FormField>
   </div>
 
-  <FormButtonSubmit Label="@(EditedAgent == null ? "Create Agent" : "Edit Agent")" class="btn btn-primary" />
-  <FormSubmitError />
+  <div class="row">
+    <FormButtonSubmit Label="@(EditedAgent == null ? "Create Agent" : "Edit Agent")" />
+  </div>
 </Form>
 
 @code {

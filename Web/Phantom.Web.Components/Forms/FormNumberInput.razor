@@ -1,7 +1,6 @@
-﻿@typeparam TValue where TValue : System.Numerics.INumber<TValue>
+﻿@typeparam TValue where TValue : struct, System.Numerics.INumber<TValue>
+@typeparam TBoundary where TBoundary : struct, System.Numerics.INumber<TBoundary>
 @inherits FormInputBaseDebounced<TValue>
-
-<FormLabel Id="@Id" Label="@Label" AfterLabelFragment="@AfterLabelFragment" />
 
 <InputFieldNumeric @ref="FormField"
                    DisplayName="@Label"
@@ -9,15 +8,26 @@
                    Value="@Value"
                    ValueChanged="@ValueChanged"
                    ValueExpression="@ValueExpression"
+                   Min="@Min"
+                   Max="@Max"
+                   SoftMax="@SoftMax"
                    OnChange="@OnChangeDebounced"
                    OnBlur="@OnBlur"
-                   AdditionalAttributes="@GetAttributes(Type.GetBootstrapCssClass())" />
-<FormValidationMessage For="@ValueExpression" />
+                   AdditionalAttributes="@GetAttributes()" />
 
 @code {
 
   [Parameter]
   public FormNumberInputType Type { get; set; } = FormNumberInputType.Number;
+
+  [Parameter, EditorRequired]
+  public TBoundary Min { get; set; }
+
+  [Parameter, EditorRequired]
+  public TBoundary Max { get; set; }
+
+  [Parameter]
+  public TBoundary? SoftMax { get; set; }
 
   protected override ICustomFormField FormField { get; set; } = null!;
 

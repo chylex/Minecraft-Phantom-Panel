@@ -1,0 +1,8 @@
+﻿<span class="@("oi" + (Name == null ? "" : " oi-" + Name))" aria-hidden="true"></span>
+
+@code {
+
+  [Parameter, EditorRequired]
+  public string? Name { get; set; }
+
+}

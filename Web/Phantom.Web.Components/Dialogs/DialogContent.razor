@@ -1,0 +1,45 @@
+﻿@using Phantom.Web.Components.Utils
+<header>
+  <h2>
+    @if (TitleText != null) {
+      @TitleText
+    }
+    else {
+      @Title
+    }
+  </h2>
+</header>
+<main class="@BodyClass">
+  @Body
+</main>
+@if (Footer != null) {
+  <footer class="@FooterClass">
+    @Footer
+  </footer>
+}
+
+@code {
+
+  [Parameter]
+  public string? TitleText { get; set; }
+
+  [Parameter]
+  public RenderFragment? Title { get; set; }
+
+  [Parameter]
+  public string? BodyClass { get; set; }
+
+  [Parameter, EditorRequired]
+  public RenderFragment? Body { get; set; }
+
+  [Parameter]
+  public string? FooterClass { get; set; }
+
+  [Parameter, EditorRequired]
+  public RenderFragment? Footer { get; set; }
+
+  protected override void OnParametersSet() {
+    BlazorUtils.RequireEitherParameterIsSet(TitleText, Title);
+  }
+
+}

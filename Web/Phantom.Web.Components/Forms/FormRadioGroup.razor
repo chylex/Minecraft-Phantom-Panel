@@ -1,0 +1,47 @@
+﻿@using System.Linq.Expressions
+@using Phantom.Web.Components.Utils
+@typeparam TValue
+
+<fieldset @attributes="AdditionalAttributes">
+  <legend>
+    @if (Legend != null) {
+      @Legend
+    }
+    else {
+      @LegendFragment
+    }
+  </legend>
+  <InputRadioGroup Value="@Value" ValueChanged="@ValueChanged" ValueExpression="@ValueExpression">
+    @ChildContent
+  </InputRadioGroup>
+  <FormValidationMessage For="@ValueExpression" />
+</fieldset>
+
+@code {
+
+  [Parameter]
+  public string? Legend { get; set; }
+
+  [Parameter]
+  public RenderFragment? LegendFragment { get; set; }
+
+  [Parameter]
+  public TValue? Value { get; set; }
+
+  [Parameter]
+  public EventCallback<TValue?> ValueChanged { get; set; }
+
+  [Parameter]
+  public Expression<Func<TValue?>>? ValueExpression { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+  [Parameter(CaptureUnmatchedValues = true)]
+  public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+  protected override void OnParametersSet() {
+    BlazorUtils.RequireEitherParameterIsSet(Legend, LegendFragment);
+  }
+
+}

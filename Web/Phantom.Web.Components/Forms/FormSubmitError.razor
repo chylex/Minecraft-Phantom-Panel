@@ -1,11 +1,8 @@
 ﻿@using Phantom.Web.Components.Utils
 @if (messageLines.Length > 0) {
-  <div class="form-submit-errors text-danger" role="alert">
-    @for (int i = 0; i < messageLines.Length; i++) {
-      @messageLines[i]
-      if (i < messageLines.Length - 1) {
-        <br />
-      }
+  <div class="form-submit-errors" role="alert">
+    @foreach (string messageLine in messageLines) {
+      <span>@messageLine</span>
     }
   </div>
 }
@@ -19,16 +16,19 @@
   public FormButtonSubmit.SubmitModel? Model { get; set; }
 
   [Parameter]
-  public string? Message { get; set; }
+  public bool IsInternal { get; set; }
 
   private string[] messageLines = [];
 
   protected override void OnParametersSet() {
     BlazorUtils.RequireEitherParameterIsSet(Form, Model);
 
+    if (!IsInternal) {
+      Form?.SetSkipSubmitErrorComponent();
+    }
+
     var model = Form?.Model.SubmitModel ?? Model;
-    var message = model?.SubmitError ?? Message;
-    messageLines = message?.Split('\n') ?? [];
+    messageLines = model?.SubmitError?.Split('\n') ?? [];
   }
 
 }

@@ -4,32 +4,21 @@ using Microsoft.AspNetCore.Components;
 namespace Phantom.Web.Components.Forms.Base;
 
 public abstract class FormInputBase<TValue> : ComponentBase {
-	[Parameter, EditorRequired]
-	public string Id { get; set; } = null!;
+	[CascadingParameter]
+	public required FormField<TValue> Field { get; set; }
 	
-	[Parameter, EditorRequired]
-	public string Label { get; set; }
-	
-	[Parameter]
-	public RenderFragment? AfterLabelFragment { get; set; }
-	
-	[Parameter]
-	public TValue? Value { get; set; }
-	
-	[Parameter]
-	public EventCallback<TValue?> ValueChanged { get; set; }
-	
-	[Parameter]
-	public Expression<Func<TValue?>>? ValueExpression { get; set; }
+	protected string Id => Field.Id;
+	protected string Label => Field.Label;
+	protected TValue? Value => Field.Value;
+	protected EventCallback<TValue?> ValueChanged => Field.ValueChanged;
+	protected Expression<Func<TValue?>>? ValueExpression => Field.ValueExpression;
 	
 	[Parameter(CaptureUnmatchedValues = true)]
 	public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 	
-	protected IReadOnlyDictionary<string, object> GetAttributes(string cssClass) {
-		Dictionary<string, object> result = new (2 + (AdditionalAttributes?.Count ?? 0)) {
-			["id"] = Id,
-			["class"] = cssClass,
-		};
+	protected Dictionary<string, object> GetAttributes() {
+		var result = new Dictionary<string, object>();
+		result.Add("id", Id);
 		
 		if (AdditionalAttributes != null) {
 			foreach (var (key, value) in AdditionalAttributes) {

@@ -18,8 +18,8 @@ static partial class InstanceLogHtmlFilters {
 	
 	public static string Process(string line) {
 		line = WebUtility.HtmlEncode(line);
-		line = Ipv4().Replace(line, "<span class='text-redacted'>x.x.x.x</span>");
-		line = Ipv6().Replace(line, "<span class='text-redacted'>x::x</span>");
+		line = Ipv4().Replace(line, "<span class='muted'>x.x.x.x</span>");
+		line = Ipv6().Replace(line, "<span class='muted'>x::x</span>");
 		return line;
 	}
 }

@@ -1,0 +1,16 @@
+﻿<NavLink href="@(TabbedContainer.BaseUrl + "/" + Path)" role="tab" class="@(TabbedContainer.CurrentTab == null && TabbedContainer.DefaultTab == Path ? "active" : "")">
+  @ChildContent
+</NavLink>
+
+@code {
+
+  [CascadingParameter]
+  public TabbedContent TabbedContainer { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public string Path { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+}

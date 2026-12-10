@@ -3,38 +3,43 @@
 @using Phantom.Web.Components.Forms.Model
 @using Phantom.Web.Services.Users
 @inherits PhantomComponent
-@inject IJSRuntime Js;
 @inject UserManager UserManager;
 
-<Form Model="form" OnSubmit="AddUser">
-  <Modal Id="@ModalId" TitleText="Add User">
-    <Body>
+<Dialog Id="@DialogId" @ref="Dialog">
+  <Form Model="form" OnSubmit="@AddUser">
+    <DialogContent TitleText="Add User" BodyClass="column spaced" FooterClass="column spaced">
+      <Body>
 
-      <div class="row">
-        <div class="mb-3">
-          <FormTextInput Id="account-username" Label="Username" @bind-Value="form.Username" autocomplete="off" />
+        <div class="row">
+          <FormField Label="Username" @bind-Value="form.Username">
+            <FormTextInput autocomplete="off" />
+          </FormField>
         </div>
-      </div>
 
-      <div class="row">
-        <div class="mb-3">
-          <FormTextInput Id="account-password" Label="Password" Type="FormTextInputType.Password" autocomplete="new-password" @bind-Value="form.Password" />
+        <div class="row">
+          <FormField Label="Password" @bind-Value="form.Password">
+            <FormTextInput Type="FormTextInputType.Password" autocomplete="new-password" />
+          </FormField>
         </div>
-      </div>
 
-    </Body>
-    <Footer>
-      <FormSubmitError />
-      <FormButtonSubmit Label="Add User" class="btn btn-primary" />
-      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-    </Footer>
-  </Modal>
-</Form>
+      </Body>
+      <Footer>
+        <FormSubmitError />
+        <div class="row spaced">
+          <FormButtonSubmit Label="Add User" />
+          <DialogCloseButton Label="Cancel" />
+        </div>
+      </Footer>
+    </DialogContent>
+  </Form>
+</Dialog>
 
 @code {
 
+  private Dialog Dialog { get; set; } = null!;
+
   [Parameter, EditorRequired]
-  public string ModalId { get; set; } = string.Empty;
+  public string DialogId { get; set; } = string.Empty;
 
   [Parameter]
   public EventCallback<UserInfo> UserAdded { get; set; }
@@ -62,7 +67,7 @@
     switch (result.Variant()) {
       case Ok<CreateUserResult>(CreateUserResult.Success success):
         await UserAdded.InvokeAsync(success.User);
-        await Js.InvokeVoidAsync("closeModal", ModalId);
+        await Dialog.Close();
         form.SubmitModel.StopSubmitting();
         break;
 

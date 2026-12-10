@@ -1,15 +1,14 @@
 ﻿@inherits FormInputBaseDebounced<string>
 
-<FormLabel Id="@Id" Label="@Label" AfterLabelFragment="@AfterLabelFragment" />
 <InputFieldText @ref="FormField"
+                DisplayName="@Label"
                 Type="@Type"
                 Value="@Value"
                 ValueChanged="@ValueChanged"
                 ValueExpression="@ValueExpression"
                 OnChange="@OnChangeDebounced"
                 OnBlur="@OnBlur"
-                AdditionalAttributes="@GetAttributes("form-control")" />
-<FormValidationMessage For="@ValueExpression" />
+                AdditionalAttributes="@GetAttributes()" />
 
 @code {
 

@@ -1,0 +1,16 @@
+﻿@if (TabbedContainer.CurrentTab == Path || (TabbedContainer.CurrentTab == null && TabbedContainer.DefaultTab == Path)) {
+  @ChildContent
+}
+
+@code {
+
+  [CascadingParameter]
+  public TabbedContent TabbedContainer { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public string Path { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+}

@@ -1,0 +1,39 @@
+<Header Title="@Title">
+  @Header
+</Header>
+<CascadingValue Value="this" IsFixed="true">
+  <nav role="tablist">
+    @Menu
+  </nav>
+  <div role="tabpanel" class="@(FullHeight ? "full-height" : null)">
+    @Content
+  </div>
+</CascadingValue>
+
+@code {
+
+  [Parameter, EditorRequired]
+  public string Title { get; set; } = string.Empty;
+
+  [Parameter]
+  public RenderFragment? Header { get; set; }
+
+  [Parameter, EditorRequired]
+  public string? CurrentTab { get; set; }
+
+  [Parameter, EditorRequired]
+  public string? DefaultTab { get; set; }
+
+  [Parameter, EditorRequired]
+  public string BaseUrl { get; set; }
+
+  [Parameter]
+  public bool FullHeight { get; set; }
+
+  [Parameter]
+  public RenderFragment? Menu { get; set; }
+
+  [Parameter]
+  public RenderFragment? Content { get; set; }
+
+}
