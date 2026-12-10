@@ -1,0 +1,11 @@
+﻿<span class="@("oi" + (Name == null ? "" : " oi-" + Name))" aria-hidden="true" @attributes="AdditionalAttributes"></span>
+
+@code {
+
+  [Parameter, EditorRequired]
+  public string? Name { get; set; }
+
+  [Parameter(CaptureUnmatchedValues = true)]
+  public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+}

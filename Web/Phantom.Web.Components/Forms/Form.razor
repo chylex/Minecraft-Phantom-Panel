@@ -1,9 +1,13 @@
 ﻿@using Phantom.Web.Components.Forms.Model
 @implements IDisposable
 
-<EditForm EditContext="Model.EditContext" OnSubmit="Submit">
+<EditForm EditContext="Model.EditContext" OnSubmit="@Submit" @attributes="AdditionalAttributes">
   <CascadingValue Value="this">
     @ChildContent
+
+    @if (skipSubmitErrorComponent) {
+      <FormSubmitError IsInternal="true" />
+    }
   </CascadingValue>
 </EditForm>
 
@@ -18,17 +22,29 @@
   [Parameter]
   public RenderFragment? ChildContent { get; set; }
 
+  [Parameter(CaptureUnmatchedValues = true)]
+  public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
   public event EventHandler? BeforeSubmit;
+
+  private bool skipSubmitErrorComponent = true;
+
+  internal void SetSkipSubmitErrorComponent() {
+    if (skipSubmitErrorComponent) {
+      skipSubmitErrorComponent = false;
+      StateHasChanged();
+    }
+  }
 
   private async Task Submit(EditContext obj) {
     BeforeSubmit?.Invoke(this, EventArgs.Empty);
-    
+
     if (await obj.ValidateAsync()) {
       await OnSubmit.InvokeAsync(obj);
     }
   }
 
-  public void Dispose() {
+  void IDisposable.Dispose() {
     BeforeSubmit = null;
   }
 

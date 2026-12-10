@@ -194,9 +194,3 @@ After making a change to the database schema, run the `AddMigration` script to g
 
 * `AddMigration.bat <migration-name>`
 * `AddMigration.sh <migration-name>`
-
-## Bootstrap
-
-The project uses [Bootstrap 5](https://getbootstrap.com/docs/5.2) with a custom theme and several other customizations. The sources are in the `Phantom.Server.Web.Bootstrap` project.
-
-After making a change to the sources, run the `Compile Bootstrap` run configuration and restart the Web service. Compiling Bootstrap requires [Node](https://nodejs.org/en/) and [npm](https://www.npmjs.com/).

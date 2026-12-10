@@ -31,7 +31,7 @@ public sealed partial record InstanceIsDownloading([property: MemoryPackOrder(0)
 public sealed partial record InstanceIsLaunching : IInstanceStatus;
 
 [MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record InstanceIsRunning : IInstanceStatus;
+public sealed partial record InstanceIsRunning([property: MemoryPackOrder(0)] RamAllocationUnits MemoryAllocation) : IInstanceStatus;
 
 [MemoryPackable(GenerateType.VersionTolerant)]
 public sealed partial record InstanceIsBackingUp : IInstanceStatus;
@@ -49,12 +49,12 @@ public static class InstanceStatus {
 	public static readonly IInstanceStatus Offline = new InstanceIsOffline();
 	public static readonly IInstanceStatus NotRunning = new InstanceIsNotRunning();
 	public static readonly IInstanceStatus Launching = new InstanceIsLaunching();
-	public static readonly IInstanceStatus Running = new InstanceIsRunning();
 	public static readonly IInstanceStatus BackingUp = new InstanceIsBackingUp();
 	public static readonly IInstanceStatus Restarting = new InstanceIsRestarting();
 	public static readonly IInstanceStatus Stopping = new InstanceIsStopping();
 	
 	public static IInstanceStatus Invalid(string reason) => new InstanceIsInvalid(reason);
+	public static IInstanceStatus Running(RamAllocationUnits memoryAllocation) => new InstanceIsRunning(memoryAllocation);
 	public static IInstanceStatus Downloading(byte? progress) => new InstanceIsDownloading(progress);
 	public static IInstanceStatus Failed(InstanceLaunchFailReason reason) => new InstanceIsFailed(reason);
 	

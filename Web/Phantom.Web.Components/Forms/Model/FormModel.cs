@@ -2,19 +2,18 @@
 using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components.Forms;
 using Phantom.Utils.Collections;
-using Phantom.Web.Components.Utils;
 
 namespace Phantom.Web.Components.Forms.Model;
 
-public abstract class FormModel {
+public class FormModel {
 	public EditContext EditContext { get; }
 	public FormButtonSubmit.SubmitModel SubmitModel { get; } = new ();
 	
 	private readonly Dictionary<FieldIdentifier, FormField> fields = new ();
 	private readonly MultiDictionary<FieldIdentifier, FieldIdentifier> fieldDependencies = new ();
 	
-	protected FormModel() {
-		EditContext = BootstrapEditContext.Create(this);
+	public FormModel() {
+		EditContext = new EditContext(this);
 		FormValidation.Register(this);
 	}
 	

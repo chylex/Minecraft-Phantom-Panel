@@ -3,16 +3,27 @@
 @using Phantom.Web.Services.Authentication
 <AuthorizeView>
   <Authorized>
-    @if (ChildContent != null && context.CheckPermission(Permission)) {
-      @ChildContent(context)
+    @if (ChildContent != null) {
+      if (context.CheckPermission(Permission)) {
+        @ChildContent(context)
+      }
+      else {
+        @NotAuthorized
+      }
     }
   </Authorized>
+  <NotAuthorized>
+    @NotAuthorized
+  </NotAuthorized>
 </AuthorizeView>
 
 @code {
 
   [Parameter, EditorRequired]
   public Permission Permission { get; set; } = null!;
+
+  [Parameter]
+  public RenderFragment? NotAuthorized { get; set; }
 
   [Parameter]
   public RenderFragment<AuthenticationState>? ChildContent { get; set; }

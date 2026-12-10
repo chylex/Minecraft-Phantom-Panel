@@ -1,0 +1,25 @@
+﻿<a href="@(TabbedContainer.BaseUrl + "/" + Path)" role="tab" class="@(IsActive ? "active" : "")" aria-selected="@(IsActive ? "true" : "false")">
+  @Title
+</a>
+
+@code {
+
+  [CascadingParameter]
+  private TabPanel TabbedContainer { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public string Title { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Path { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+  private bool IsActive => TabbedContainer.ActiveTab == this;
+  
+  protected override void OnInitialized() {
+    TabbedContainer.AddTab(this);
+  }
+
+}

@@ -1,0 +1,27 @@
+﻿<Dialog @ref="Dialog" role="alertdialog">
+  <DialogContent TitleText="@Title">
+    <Body>
+      <p role="alert">@message</p>
+    </Body>
+    <Footer>
+      <DialogCloseButton />
+    </Footer>
+  </DialogContent>
+</Dialog>
+
+@code {
+
+  private Dialog Dialog { get; set; } = null!;
+
+  [Parameter]
+  public string Title { get; set; } = "Error";
+
+  private string message = "";
+
+  public async Task Show(string message) {
+    this.message = message;
+    StateHasChanged();
+    await Dialog.Show();
+  }
+
+}

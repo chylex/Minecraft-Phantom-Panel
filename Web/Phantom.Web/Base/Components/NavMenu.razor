@@ -2,21 +2,19 @@
 @using Phantom.Web.Services
 @using Phantom.Web.Services.Authentication
 @inject ApplicationProperties ApplicationProperties
+@inject IJSRuntime Js
 
-<div class="navbar navbar-dark">
-  <div class="container-fluid">
-    <div class="pt-1 pb-2">
-      <a class="navbar-brand" href="">Phantom Panel</a>
-      <small class="navbar-text">Version&nbsp;@ApplicationProperties.Version</small>
-    </div>
-    <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
-      <span class="navbar-toggler-icon"></span>
+<header>
+  <div class="group">
+    <button id="sidebar-toggle" class="icon" popovertarget="sidebar-menu" popovertargetaction="toggle">
+      <Icon Name="menu" />
     </button>
+    <a href="" class="title">Phantom Panel</a>
   </div>
-</div>
+</header>
 
-<div class="navbar-menu @NavMenuCssClass" @onclick="ToggleNavMenu">
-  <nav>
+<nav id="sidebar-menu" popover="auto" @ontoggle="SidebarMenuToggled">
+  <ul>
     <AuthorizeView>
       <NotAuthorized>
         <NavMenuItem Label="Login" Icon="account-login" Href="login" />
@@ -47,17 +45,17 @@
         <NavMenuItem Label="Logout" Icon="account-logout" Href="logout" />
       </Authorized>
     </AuthorizeView>
-  </nav>
-</div>
+  </ul>
+</nav>
+
+<footer>
+  <small>Version&nbsp;@ApplicationProperties.Version</small>
+</footer>
 
 @code {
 
-  private bool collapseNavMenu = true;
-
-  private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
-
-  private void ToggleNavMenu() {
-    collapseNavMenu = !collapseNavMenu;
+  private async Task SidebarMenuToggled() {
+	  await Js.InvokeVoidAsync("sidebarMenuToggled");
   }
 
 }

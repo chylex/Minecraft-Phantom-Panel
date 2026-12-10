@@ -1,0 +1,12 @@
+﻿@* ReSharper disable once Html.AttributeValueNotResolved *@
+<form method="dialog"><input type="submit" class="button secondary" value="@Label" @attributes="AdditionalAttributes"></form>
+
+@code {
+
+  [Parameter]
+  public string Label { get; set; } = "Close";
+
+  [Parameter(CaptureUnmatchedValues = true)]
+  public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+}

@@ -6,27 +6,21 @@
 @inject Navigation Navigation
 @inject UserLoginManager LoginManager
 
-<h1>Login</h1>
+<Content Title="Login">
 
-<Form Model="form" OnSubmit="DoLogin">
-  <div style="max-width: 400px;">
-    <div class="row">
-      <div class="mb-3">
-        <FormTextInput Id="account-username" Label="Username" @bind-Value="form.Username" />
-      </div>
-    </div>
+  <Form Model="form" OnSubmit="@DoLogin" style="max-width: 400px;">
+    <FormField Label="Username" @bind-Value="form.Username">
+      <FormTextInput />
+    </FormField>
 
-    <div class="row">
-      <div class="mb-3">
-        <FormTextInput Id="account-password" Label="Password" Type="FormTextInputType.Password" @bind-Value="form.Password" />
-      </div>
-    </div>
+    <FormField Label="Password" @bind-Value="form.Password">
+      <FormTextInput Type="FormTextInputType.Password" />
+    </FormField>
 
-    <FormButtonSubmit Label="Login" class="btn btn-primary" />
-  </div>
+    <FormButtonSubmit Label="Login" />
+  </Form>
 
-  <FormSubmitError />
-</Form>
+</Content>
 
 @code {
 

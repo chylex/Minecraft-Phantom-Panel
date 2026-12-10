@@ -1,0 +1,73 @@
+@using Microsoft.JSInterop
+@inject IJSRuntime Js
+
+<CascadingValue Value="this" IsFixed="true">
+  <nav @ref="tabListElement" role="tablist">
+    @ChildContent
+    <div class="tab-active-indicator-track"></div>
+    <div class="tab-active-indicator"></div>
+  </nav>
+  <div role="tabpanel" class="@(FullHeight ? "full-height" : null)">
+    @if (ActiveTab != null) {
+      @ActiveTab.ChildContent
+    }
+    else {
+      <p>Page not found.</p>
+    }
+  </div>
+</CascadingValue>
+
+@code {
+
+  [Parameter]
+  public RenderFragment? Header { get; set; }
+
+  [Parameter, EditorRequired]
+  public string BaseUrl { get; set; }
+
+  [Parameter, EditorRequired]
+  public string? ActiveTabPath { get; set; }
+
+  [Parameter]
+  public bool FullHeight { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+  private ElementReference tabListElement;
+
+  internal Tab? ActiveTab { get; private set; }
+
+  private Tab? defaultTab;
+  private readonly Dictionary<string, Tab> tabs = [];
+
+  protected override void OnParametersSet() {
+    if (ActiveTabPath == null) {
+      SetActiveTab(defaultTab);
+    }
+    else if (tabs.TryGetValue(ActiveTabPath, out var tab)) {
+      SetActiveTab(tab);
+    }
+  }
+
+  protected override async Task OnAfterRenderAsync(bool firstRender) {
+    await Js.InvokeVoidAsync("updateActiveTabIndicator", tabListElement, firstRender);
+  }
+
+  internal void AddTab(Tab tab) {
+    defaultTab ??= tab;
+    tabs.Add(tab.Path, tab);
+
+    if (ActiveTabPath == tab.Path || (ActiveTabPath == null && ActiveTab == null)) {
+      SetActiveTab(tab);
+    }
+  }
+
+  private void SetActiveTab(Tab? tab) {
+    if (ActiveTab != tab) {
+      ActiveTab = tab;
+      StateHasChanged();
+    }
+  }
+
+}

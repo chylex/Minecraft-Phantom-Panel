@@ -1,22 +1,31 @@
 ﻿@using Phantom.Common.Data.Web.Users
+@using Phantom.Web.Components.Forms.Model
 @using Phantom.Web.Services.Authentication
 @using Phantom.Web.Services.Users
 @inherits UserEditDialogBase
 @inject UserManager UserManager
 
-<Modal Id="@ModalId" TitleText="Delete User">
-  <Body>
-    You are about to delete the user <strong class="fw-semibold">@EditedUserName</strong>.<br>
-    This action cannot be undone.
-  </Body>
-  <Footer>
-    <FormSubmitError Model="SubmitModel" />
-    <FormButtonSubmit Model="SubmitModel" Label="Delete User" type="button" class="btn btn-danger" @onclick="Submit" />
-    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="OnClosed">Cancel</button>
-  </Footer>
-</Modal>
+<Dialog Id="@DialogId" @ref="Dialog" @onclose="@OnClosed">
+  <Form Model="Form" OnSubmit="@Submit">
+    <DialogContent TitleText="Delete User" FooterClass="column spaced">
+      <Body>
+        <p>You are about to delete user: <em>@EditedUserName</em><br>This action cannot be undone.</p>
+      </Body>
+      <Footer>
+        <div class="button-row">
+          <FormButtonSubmit Label="Delete User" class="danger" />
+          <DialogCloseButton Label="Cancel" autofocus />
+        </div>
+        <FormSubmitError />
+      </Footer>
+    </DialogContent>
+  </Form>
+</Dialog>
 
 @code {
+
+  protected override Dialog Dialog { get; set; } = null!;
+  protected override FormModel Form { get; } = new ();
 
   protected override async Task<UserActionFailure?> DoEdit(AuthenticatedUser? authenticatedUser, UserInfo editedUser) {
     var result = await UserManager.DeleteByGuid(authenticatedUser, editedUser.Guid, CancellationToken);

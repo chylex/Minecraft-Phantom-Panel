@@ -2,5 +2,6 @@
 @using Phantom.Common.Data.Web.Users
 @attribute [Authorize(Permission.CreateInstancesPolicy)]
 
-<h1>New Instance</h1>
-<InstanceAddOrEditForm EditedInstance="null" />
+<Content Title="New Instance">
+  <InstanceAddOrEditForm EditedInstance="null" />
+</Content>

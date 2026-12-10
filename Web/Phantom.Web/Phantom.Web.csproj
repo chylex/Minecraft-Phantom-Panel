@@ -27,6 +27,11 @@
     <ProjectReference Include="..\Phantom.Web.Services\Phantom.Web.Services.csproj" />
   </ItemGroup>
   
+  <ItemGroup>
+    <None Remove="Design\**" />
+    <Content Remove="Design\**" />
+  </ItemGroup>
+  
   <!-- Workaround for https://github.com/dotnet/aspnetcore/issues/70014 -->
   <Target Name="DisableHotReloadBrowserTools" BeforeTargets="ResolveWebAssemblyProjectReferences">
     <PropertyGroup>

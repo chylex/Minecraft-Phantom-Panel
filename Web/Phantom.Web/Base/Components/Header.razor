@@ -1,0 +1,14 @@
+﻿<header>
+  <h1 class="title">@Title</h1>
+  @ChildContent
+</header>
+
+@code {
+
+  [Parameter, EditorRequired]
+  public string Title { get; set; } = string.Empty;
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+}

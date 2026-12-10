@@ -1,0 +1,22 @@
+<Header Title="@Title">
+  @Header
+</Header>
+<main>
+  @ChildContent
+</main>
+
+@code {
+
+  [Parameter, EditorRequired]
+  public string Title { get; set; } = string.Empty;
+
+  [Parameter]
+  public RenderFragment? Header { get; set; }
+
+  [Parameter]
+  public RenderFragment? TabbedContainer { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+}
