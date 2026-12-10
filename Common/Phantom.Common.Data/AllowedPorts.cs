@@ -24,11 +24,11 @@ public sealed partial class AllowedPorts {
 		
 		foreach (var definition in allDefinitions) {
 			definition.ToString(builder);
-			builder.Append(',');
+			builder.Append(", ");
 		}
 		
-		if (builder.Length > 0) {
-			builder.Length--;
+		if (builder.Length > 1) {
+			builder.Length -= 2;
 		}
 		
 		return builder.ToString();

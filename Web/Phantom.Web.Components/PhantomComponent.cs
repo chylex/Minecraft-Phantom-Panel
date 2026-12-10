@@ -11,7 +11,7 @@ public abstract class PhantomComponent : ComponentBase, IDisposable {
 	private static readonly ILogger Logger = PhantomLogger.Create<PhantomComponent>();
 	
 	[CascadingParameter]
-	public Task<AuthenticationState> AuthenticationStateTask { get; set; } = null!;
+	private Task<AuthenticationState> AuthenticationStateTask { get; set; } = null!;
 	
 	private readonly CancellationTokenSource cancellationTokenSource = new ();
 	

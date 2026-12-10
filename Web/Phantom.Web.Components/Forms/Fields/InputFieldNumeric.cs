@@ -6,12 +6,22 @@ using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
 using Phantom.Web.Components.Forms.Base;
+using Phantom.Web.Components.Utils;
 
 namespace Phantom.Web.Components.Forms.Fields;
 
-public sealed class InputFieldNumeric<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue> : InputBase<TValue>, ICustomFormField where TValue : INumber<TValue> {
+public sealed class InputFieldNumeric<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue, TBoundary> : InputBase<TValue>, ICustomFormField where TValue : struct, INumber<TValue> where TBoundary : struct, INumber<TBoundary> {
 	[Parameter]
 	public FormNumberInputType Type { get; set; }
+	
+	[Parameter, EditorRequired]
+	public TBoundary Min { get; set; }
+	
+	[Parameter, EditorRequired]
+	public TBoundary Max { get; set; }
+	
+	[Parameter]
+	public TBoundary? SoftMax { get; set; }
 	
 	[Parameter]
 	public EventCallback<ChangeEventArgs> OnChange { get; set; }
@@ -28,26 +38,57 @@ public sealed class InputFieldNumeric<[DynamicallyAccessedMembers(DynamicallyAcc
 		CurrentValueAsString = value;
 	}
 	
+	[SuppressMessage("ReSharper", "NotAccessedPositionalProperty.Local")]
+	private sealed record Key(object? Type, TBoundary Min, TBoundary Max, object? Step);
+	
 	protected override void BuildRenderTree(RenderTreeBuilder builder) {
+		var type = Type.GetHtmlInputType();
+		var step = AdditionalAttributes?.GetValueOrDefault("step");
+		
 		builder.OpenElement(sequence: 0, "input");
+		builder.SetKey(new Key(type, Min, Max, step));
 		builder.AddMultipleAttributes(sequence: 1, AdditionalAttributes);
-		builder.AddAttribute(sequence: 2, "type", Type.GetHtmlInputType());
+		builder.AddAttribute(sequence: 2, "type", type);
 		
 		if (!string.IsNullOrEmpty(CssClass)) {
 			builder.AddAttribute(sequence: 3, "class", CssClass);
 		}
 		
+		builder.AddAttribute(sequence: 4, "name", NameAttributeValue);
+		
 		if (TwoWayValueBinding) {
-			builder.AddAttribute(sequence: 4, "value", BindConverter.FormatValue(CurrentValueAsString));
+			builder.AddAttribute(sequence: 5, "value", BindConverter.FormatValue(CurrentValueAsString));
+			builder.SetUpdatesAttributeName("value");
 		}
 		
-		builder.AddAttribute(sequence: 5, "onchange", OnChange);
-		builder.AddAttribute(sequence: 6, "oninput", OnChange);
-		builder.AddAttribute(sequence: 7, "onblur", OnBlur);
+		builder.AddAttribute(sequence: 6, "min", BlazorUtils.FormatValueAsString(Min));
+		builder.AddAttribute(sequence: 7, "max", BlazorUtils.FormatValueAsString(Max));
+		
+		builder.AddAttribute(sequence: 8, "onchange", OnChange);
+		builder.AddAttribute(sequence: 9, "oninput", OnChange);
+		builder.AddAttribute(sequence: 10, "onblur", OnBlur);
+		builder.AddAttribute(sequence: 11, "style", GetCssStyle());
 		builder.CloseElement();
 	}
 	
-	protected override bool TryParseValueFromString(string? value, [MaybeNullWhen(false)] out TValue result, [NotNullWhen(false)] out string? validationErrorMessage) {
+	private string GetCssStyle() {
+		string style = $"--value-ratio: {Ratio(double.CreateSaturating(Value))};";
+		
+		if (SoftMax is not null) {
+			style += $"--soft-maximum-ratio: {Ratio(double.CreateSaturating(SoftMax.Value))};";
+		}
+		
+		return style;
+	}
+	
+	private string Ratio(double value) {
+		double min = double.CreateSaturating(Min);
+		double max = double.CreateSaturating(Max);
+		double ratio = min > max ? 0.0 : (value - min) / (max - min);
+		return ratio.ToString("F4", CultureInfo.InvariantCulture);
+	}
+	
+	protected override bool TryParseValueFromString(string? value, out TValue result, [NotNullWhen(false)] out string? validationErrorMessage) {
 		try {
 			if (BindConverter.TryConvertTo(value, CultureInfo.InvariantCulture, out result)) {
 				validationErrorMessage = null;
@@ -62,18 +103,7 @@ public sealed class InputFieldNumeric<[DynamicallyAccessedMembers(DynamicallyAcc
 		return false;
 	}
 	
-	protected override string? FormatValueAsString(TValue? value) {
-		return value switch {
-			null      => null,
-			int v     => BindConverter.FormatValue(v, CultureInfo.InvariantCulture),
-			long v    => BindConverter.FormatValue(v, CultureInfo.InvariantCulture),
-			short v   => BindConverter.FormatValue(v, CultureInfo.InvariantCulture),
-			float v   => BindConverter.FormatValue(v, CultureInfo.InvariantCulture),
-			double v  => BindConverter.FormatValue(v, CultureInfo.InvariantCulture),
-			decimal v => BindConverter.FormatValue(v, CultureInfo.InvariantCulture),
-			ushort v  => BindConverter.FormatValue((int) v, CultureInfo.InvariantCulture),
-			uint v    => BindConverter.FormatValue((long) v, CultureInfo.InvariantCulture),
-			_         => throw new InvalidOperationException($"Unsupported value type {value.GetType()}"),
-		};
+	protected override string? FormatValueAsString(TValue value) {
+		return BlazorUtils.FormatValueAsString(value);
 	}
 }

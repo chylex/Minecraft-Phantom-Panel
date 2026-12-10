@@ -4,14 +4,14 @@
 @using Phantom.Utils.Events
 @using Phantom.Web.Services.Instances
 @inherits PhantomComponent
-@inject IJSRuntime Js;
-@inject InstanceLogManager InstanceLogManager;
+@inject IJSRuntime Js
+@inject InstanceLogManager InstanceLogManager
 
-<div id="log" class="font-monospace mb-3">
-  @foreach (var line in instanceLogs.EnumerateLast(uint.MaxValue)) {
-    <p>@(new MarkupString(line))</p>
+<pre id="log" class="monospace">
+  @foreach (var logLine in instanceLogs.EnumerateLast(uint.MaxValue)) {
+    <p class="@GetLogLevelClass(logLine.Level)">@(new MarkupString(logLine.Message))</p>
   }
-</div>
+</pre>
 
 @code {
 
@@ -20,8 +20,8 @@
 
   private IJSObjectReference? PageJs { get; set; }
 
-  private EventSubscribers<RingBuffer<string>> instanceLogsSubs = null!;
-  private RingBuffer<string> instanceLogs = null!;
+  private EventSubscribers<RingBuffer<InstanceLogLine>> instanceLogsSubs = null!;
+  private RingBuffer<InstanceLogLine> instanceLogs = null!;
 
   private readonly Stopwatch recheckPermissionsStopwatch = Stopwatch.StartNew();
 
@@ -61,8 +61,16 @@
     if (!await CheckPermission(Permission.ViewInstanceLogs)) {
       await Task.Yield();
       Dispose();
-      instanceLogs = new RingBuffer<string>(0);
+      instanceLogs = new RingBuffer<InstanceLogLine>(0);
     }
+  }
+  
+  private string? GetLogLevelClass(InstanceLogLevel level) {
+	  return level switch {
+		  InstanceLogLevel.Warning => "warning",
+		  InstanceLogLevel.Error   => "error",
+		  _                        => null,
+	  };
   }
 
   protected override void OnDisposed() {

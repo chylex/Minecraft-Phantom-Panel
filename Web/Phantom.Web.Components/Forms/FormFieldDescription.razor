@@ -1,0 +1,28 @@
+﻿@using Phantom.Web.Components.Utils
+@if (Visible && (Text != null || TextFragment != null)) {
+  <p class="form-field-description">
+    @if (Text != null) {
+      @Text
+    }
+    else {
+      @TextFragment
+    }
+  </p>
+}
+
+@code {
+
+  [Parameter]
+  public bool Visible { get; set; } = true;
+
+  [Parameter]
+  public string? Text { get; set; }
+
+  [Parameter]
+  public RenderFragment? TextFragment { get; set; }
+
+  protected override void OnParametersSet() {
+    BlazorUtils.RequireNotBothParametersSet(Text, TextFragment);
+  }
+
+}

@@ -1,0 +1,31 @@
+﻿@typeparam TValue
+
+<div class="form-field horizontal" role="group">
+  <label>
+    <InputRadio Value="@Value" @attributes="AdditionalAttributes" />
+    @(Label ?? Value?.ToString())
+  </label>
+  <FormFieldDescription Visible="@ShowDescription" Text="@Description" TextFragment="@DescriptionFragment" />
+</div>
+
+@code {
+
+  [Parameter]
+  public string? Label { get; set; }
+
+  [Parameter]
+  public bool ShowDescription { get; set; } = true;
+
+  [Parameter]
+  public string? Description { get; set; }
+  
+  [Parameter]
+  public RenderFragment? DescriptionFragment { get; set; }
+
+  [Parameter, EditorRequired]
+  public TValue? Value { get; set; }
+
+  [Parameter(CaptureUnmatchedValues = true)]
+  public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+}

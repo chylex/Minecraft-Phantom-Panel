@@ -1,40 +1,54 @@
 ﻿@using System.Collections.Immutable
 @using Phantom.Common.Data.Web.Users
+@using Phantom.Web.Components.Forms.Model
 @using Phantom.Web.Services.Authentication
 @using Phantom.Web.Services.Users
 @inherits UserEditDialogBase
 @inject RoleManager RoleManager
 @inject UserRoleManager UserRoleManager
 
-<Modal Id="@ModalId" TitleText="Manage User Roles">
-  <Body>
-    Roles for user: <strong class="fw-semibold">@EditedUserName</strong><br>
-    @for (var index = 0; index < items.Count; index++) {
-      var item = items[index];
-      <div class="mt-1">
-        <input id="role-@index" type="checkbox" class="form-check-input" @bind="@item.Checked" />
-        <label for="role-@index" class="form-check-label">@item.Role.Name</label>
-      </div>
-    }
-  </Body>
-  <Footer>
-    <FormSubmitError Model="SubmitModel" />
-    <FormButtonSubmit Model="SubmitModel" Label="Save Roles" type="button" class="btn btn-success" @onclick="Submit" />
-    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="OnClosed">Cancel</button>
-  </Footer>
-</Modal>
+<Dialog Id="@DialogId" @ref="Dialog" @onclose="@OnClosed">
+  <Form Model="Form" OnSubmit="@Submit">
+    <DialogContent TitleText="Manage User Roles" FooterClass="column spaced">
+      <Body>
+        <FormCheckboxGroup>
+          <LegendFragment>Roles for user: <em>@EditedUserName</em></LegendFragment>
+          <ChildContent>
+            @foreach (var item in Form.RoleItems) {
+              string inputName = "role-" + item.Role.Guid;
+              <FormCheckbox name="@inputName" Label="@item.Role.Name" @bind-Value="@item.Checked" />
+            }
+          </ChildContent>
+        </FormCheckboxGroup>
+      </Body>
+      <Footer>
+        <div class="button-row">
+          <FormButtonSubmit Label="Save Roles" class="success" />
+          <DialogCloseButton Label="Cancel" />
+        </div>
+        <FormSubmitError />
+      </Footer>
+    </DialogContent>
+  </Form>
+</Dialog>
 
 @code {
 
   private ImmutableDictionary<Guid, RoleInfo> allRolesByGuid = ImmutableDictionary<Guid, RoleInfo>.Empty;
-  private List<RoleItem> items = [];
+
+  protected override Dialog Dialog { get; set; } = null!;
+  protected override EditUserRolesFormModel Form { get; } = new ();
+
+  protected sealed class EditUserRolesFormModel : FormModel {
+    public List<RoleItem> RoleItems { get; set; } = [];
+  }
 
   protected override async Task BeforeShown(UserInfo user) {
     var allRoles = await RoleManager.GetAll(CancellationToken);
     this.allRolesByGuid = allRoles.ToImmutableDictionary(static role => role.Guid, static role => role);
 
     var currentRoleGuids = await UserRoleManager.GetUserRoles(user.Guid, CancellationToken);
-    this.items = allRoles.Select(role => new RoleItem(role, currentRoleGuids.Contains(role.Guid))).ToList();
+    Form.RoleItems = [.. allRoles.Select(role => new RoleItem(role, currentRoleGuids.Contains(role.Guid)))];
   }
 
   protected override async Task<UserActionFailure?> DoEdit(AuthenticatedUser? authenticatedUser, UserInfo editedUser) {
@@ -42,7 +56,7 @@
     var addToRoleGuids = ImmutableHashSet.CreateBuilder<Guid>();
     var removeFromRoleGuids = ImmutableHashSet.CreateBuilder<Guid>();
 
-    foreach (var item in items) {
+    foreach (var item in Form.RoleItems) {
       var roleGuid = item.Role.Guid;
       var shouldHaveRole = item.Checked;
       if (shouldHaveRole == currentRoleGuids.Contains(roleGuid)) {
@@ -92,14 +106,9 @@
     return allRolesByGuid.TryGetValue(roleGuid, out var role) ? role.Name : "?";
   }
 
-  private sealed class RoleItem {
-    public RoleInfo Role { get; }
-    public bool Checked { get; set; }
-
-    public RoleItem(RoleInfo role, bool @checked) {
-      this.Role = role;
-      this.Checked = @checked;
-    }
+  protected sealed class RoleItem(RoleInfo role, bool @checked) {
+    public RoleInfo Role { get; } = role;
+    public bool Checked { get; set; } = @checked;
   }
 
 }

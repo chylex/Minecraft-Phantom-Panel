@@ -1,19 +1,18 @@
-﻿@using Phantom.Web.Components.Utils
-@if (Url == null) {
-  <td @attributes="AdditionalAttributes">
+﻿<td @attributes="AdditionalAttributes">
+  @if (url == null) {
     @ChildContent
-  </td>
-}
-else {
-  <td @attributes="AdditionalAttributes" class="@(BlazorUtils.CombineClassNames(AdditionalAttributes, "p-0"))">
-    <a class="table-link" href="@Url">@ChildContent</a>
-  </td>
-}
+  }
+  else {
+    <a href="@url" class="clickable-row">
+      @ChildContent
+    </a>
+  }
+</td>
 
 @code {
 
-  [CascadingParameter(Name = "Url")]
-  public string? Url { get; set; }
+  [CascadingParameter]
+  private TableClickableRowContext? ClickableRowContext { get; set; }
 
   [Parameter]
   public RenderFragment? ChildContent { get; set; }
@@ -21,4 +20,9 @@ else {
   [Parameter(CaptureUnmatchedValues = true)]
   public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
+  private string? url;
+  
+  protected override void OnParametersSet() {
+    url = ClickableRowContext?.GetUrlIfFirstCell();
+  }
 }

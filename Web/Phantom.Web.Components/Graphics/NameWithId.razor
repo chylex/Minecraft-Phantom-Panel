@@ -1,0 +1,22 @@
+﻿@using Phantom.Web.Components.Utils
+<div class="column">
+  <p class="semibold">@Name</p>
+  <p class="dimmed monospace uppercase"><small>@(Id ?? (Guid != null ? Guid.ToString() : "-"))</small></p>
+</div>
+
+@code {
+
+  [Parameter, EditorRequired]
+  public string Name { get; set; }
+
+  [Parameter]
+  public Guid? Guid { get; set; }
+
+  [Parameter]
+  public string? Id { get; set; }
+
+  protected override void OnParametersSet() {
+    BlazorUtils.RequireNotBothParametersSet(Guid, Id);
+  }
+
+}

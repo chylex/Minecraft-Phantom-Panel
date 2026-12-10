@@ -1,7 +1,7 @@
 ﻿@typeparam TItem
 
 <div class="horizontal-scroll">
-  <table class="@FullClass">
+  <table class="@Class">
 
     <thead>
       <tr>
@@ -12,7 +12,7 @@
     @if (Items is null) {
       <tbody>
         <tr>
-          <td colspan="1000" class="fw-semibold">
+          <td colspan="1000" class="semibold">
             Loading...
           </td>
         </tr>
@@ -21,8 +21,9 @@
     else if (Items.Count > 0) {
       <tbody>
         @foreach (var item in Items) {
-          <tr>
-            <CascadingValue Name="Url" Value="@ItemUrl?.Invoke(item)">
+          var clickableRowContext = ItemUrl == null ? null : new TableClickableRowContext(ItemUrl.Invoke(item));
+          <tr class="@(clickableRowContext == null ? null : "clickable")">
+            <CascadingValue Value="clickableRowContext">
               @ItemRow(item)
             </CascadingValue>
           </tr>
@@ -44,25 +45,6 @@
 
   [Parameter]
   public string Class { get; set; } = string.Empty;
-
-  private string FullClass {
-    get {
-      List<string> classes = new (4) {
-        "table",
-        "align-middle",
-      };
-
-      if (ItemUrl != null) {
-        classes.Add("table-hover");
-      }
-
-      if (Class.Length > 0) {
-        classes.Add(Class);
-      }
-
-      return string.Join(separator: ' ', classes);
-    }
-  }
 
   [Parameter, EditorRequired]
   public RenderFragment HeaderRow { get; set; } = null!;

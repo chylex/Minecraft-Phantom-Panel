@@ -20,14 +20,12 @@ public sealed class InstanceLogManager {
 		GetInstanceLogs(instanceGuid).Add(lines);
 	}
 	
-	public EventSubscribers<RingBuffer<string>> GetSubs(Guid instanceGuid) {
+	public EventSubscribers<RingBuffer<InstanceLogLine>> GetSubs(Guid instanceGuid) {
 		return GetInstanceLogs(instanceGuid).Subs;
 	}
 	
-	private sealed class ObservableInstanceLogs : ObservableState<RingBuffer<string>> {
-		private readonly RingBuffer<string> log = new (RetainedLines);
-		
-		public ObservableInstanceLogs(ILogger logger) : base(logger) {}
+	private sealed class ObservableInstanceLogs(ILogger logger) : ObservableState<RingBuffer<InstanceLogLine>>(logger) {
+		private readonly RingBuffer<InstanceLogLine> log = new (RetainedLines);
 		
 		public void Add(ImmutableArray<string> lines) {
 			foreach (var line in lines) {
@@ -37,7 +35,7 @@ public sealed class InstanceLogManager {
 			Update();
 		}
 		
-		protected override RingBuffer<string> GetData() {
+		protected override RingBuffer<InstanceLogLine> GetData() {
 			return log;
 		}
 	}

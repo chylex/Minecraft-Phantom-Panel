@@ -52,4 +52,3 @@ public sealed class FormField<TValue> : FormField {
 		return InvalidWhen(static value => value is null, errorMessage);
 	}
 }
-

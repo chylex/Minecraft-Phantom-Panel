@@ -1,0 +1,50 @@
+﻿<button type="button" class="dropdown @TypeClass @DropdownClass" role="@TypeRole" popovertarget="@Id" @attributes="AdditionalAttributes">
+  <span class="@LabelClass">@Label</span>
+  <Icon Name="chevron-bottom" />
+  <div popover id="@Id" role="listbox" tabindex="-1">
+    @ChildContent
+  </div>
+  @AtEndContent
+</button>
+
+@code {
+
+  private string Id { get; } = "dropdown-" + Guid.NewGuid();
+
+  [Parameter]
+  public string DropdownClass { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public string Label { get; set; }
+
+  [Parameter]
+  public string LabelClass { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public DropdownType Type { get; set; }
+
+  [Parameter]
+  public bool Disabled { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+  [Parameter]
+  public RenderFragment? AtEndContent { get; set; }
+
+  [Parameter(CaptureUnmatchedValues = true)]
+  public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+  private string TypeClass => Type switch {
+    DropdownType.Button => "button",
+    DropdownType.Select => "select",
+    _                   => throw new ArgumentOutOfRangeException(),
+  };
+
+  private string? TypeRole => Type switch {
+    DropdownType.Button => null,
+    DropdownType.Select => "combobox",
+    _                   => throw new ArgumentOutOfRangeException(),
+  };
+
+}

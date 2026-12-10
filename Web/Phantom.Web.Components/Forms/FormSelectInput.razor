@@ -1,32 +1,80 @@
-﻿@typeparam TValue
-@using System.Diagnostics.CodeAnalysis
+﻿@typeparam TOption
+@typeparam TValue where TValue : notnull
 @inherits FormInputBase<TValue>
 
-<FormLabel Id="@Id" Label="@Label" AfterLabelFragment="@AfterLabelFragment" />
-
-@if (GroupContent == null) {
-  <InputSelect Value="@Value" ValueChanged="@ValueChanged" ValueExpression="@ValueExpression" AdditionalAttributes="@GetAttributes("form-select")">
-    @ChildContent
-  </InputSelect>
-}
-else {
-  <div class="input-group">
-    <InputSelect Value="@Value" ValueChanged="@ValueChanged" ValueExpression="@ValueExpression" AdditionalAttributes="@GetAttributes("form-select")">
-      @ChildContent
-    </InputSelect>
-    @GroupContent
-  </div>
-}
-
-<FormValidationMessage For="@ValueExpression" />
+<Dropdown Type="DropdownType.Select" DropdownClass="@ValidationClass" Label="@CurrentLabel" LabelClass="@(IsPlaceholder ? "placeholder" : "")" AdditionalAttributes="@GetAdditionalAttributes()">
+  <ChildContent>
+    @foreach (var option in Options) {
+      var label = OptionText!(option);
+      var value = OptionValue(option);
+      <DropdownItem Label="@label" Checked="@(EqualityComparer<TValue>.Default.Equals(value, Value))" OnClick="@(() => SelectValue(value))" disabled="@(OptionEnabled != null && !OptionEnabled(option))" />
+    }
+  </ChildContent>
+  <AtEndContent>
+    <InputSelectField @ref="selectInputField" Value="@Value" ValueChanged="@ValueChanged" ValueExpression="@ValueExpression" style="display: none" />
+  </AtEndContent>
+</Dropdown>
 
 @code {
 
-  [Parameter]
-  [DisallowNull]
-  public RenderFragment? ChildContent { get; set; }
+  [CascadingParameter]
+  private EditContext? EditContext { get; set; } = null!;
 
   [Parameter]
-  public RenderFragment? GroupContent { get; set; }
+  public string Placeholder { get; set; } = string.Empty;
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<TOption> Options { get; set; }
+
+  [Parameter]
+  public Func<TOption, string>? OptionText { get; set; } = null;
+
+  [Parameter, EditorRequired]
+  public Func<TOption, TValue> OptionValue { get; set; }
+
+  [Parameter]
+  public Func<TOption, bool>? OptionEnabled { get; set; } = null;
+
+  private readonly Dictionary<TValue, string> textByValue = new ();
+
+  private InputSelectField<TValue>? selectInputField;
+
+  private string ValidationClass => selectInputField == null || EditContext == null ? "" : EditContext.FieldCssClass(selectInputField.FieldIdentifier);
+  private bool IsInvalid => selectInputField != null && EditContext != null && !EditContext.IsValid(selectInputField.FieldIdentifier);
+
+  private bool IsPlaceholder => GetCurrentValueText() == null;
+  private string CurrentLabel => GetCurrentValueText() ?? Placeholder;
+
+  protected override void OnParametersSet() {
+    OptionText ??= GetDefaultOptionText;
+
+    textByValue.Clear();
+
+    foreach (TOption option in Options) {
+      textByValue.Add(OptionValue(option), OptionText(option));
+    }
+  }
+
+  private string GetDefaultOptionText(TOption option) {
+    return OptionValue(option).ToString() ?? "";
+  }
+
+  private string? GetCurrentValueText() {
+    return Value is null || !textByValue.TryGetValue(Value, out string? text) ? null : text;
+  }
+
+  private Dictionary<string, object> GetAdditionalAttributes() {
+    var attributes = GetAttributes();
+
+    if (IsInvalid) {
+      attributes["aria-invalid"] = "true";
+    }
+
+    return attributes;
+  }
+
+  private void SelectValue(TValue value) {
+    selectInputField!.SetValue(value);
+  }
 
 }
