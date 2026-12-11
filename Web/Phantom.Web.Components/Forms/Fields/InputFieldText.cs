@@ -17,9 +17,6 @@ public sealed class InputFieldText : InputBase<string?>, ICustomFormField {
 	[Parameter]
 	public EventCallback<FocusEventArgs> OnBlur { get; set; }
 	
-	[Parameter]
-	public string ParsingErrorMessage { get; set; } = "The {0} field must be a number.";
-	
 	public bool TwoWayValueBinding { get; set; } = true;
 	
 	public void SetStringValue(string? value) {
