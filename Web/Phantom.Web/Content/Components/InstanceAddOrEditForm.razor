@@ -24,7 +24,7 @@
 <Form Model="form" OnSubmit="AddOrEditInstance">
   @{ var selectedAgent = form.SelectedAgent; }
   <div class="row">
-    <div class="col-xl-7 mb-3">
+    <div class="field">
       @{
         static RenderFragment GetAgentOption(Agent agent) {
           var runtimeInfo = agent.RuntimeInfo;
@@ -61,13 +61,13 @@
       }
     </div>
 
-    <div class="col-xl-5 mb-3">
+    <div class="field">
       <FormTextInput Id="instance-name" Label="Instance Name" @bind-Value="form.InstanceName" />
     </div>
   </div>
 
   <div class="row">
-    <div class="col-sm-6 col-xl-2 mb-3">
+    <div class="field">
       <FormSelectInput Id="instance-server-kind" Label="Server Software" @bind-Value="form.MinecraftServerKind">
         @foreach (var kind in Enum.GetValues<MinecraftServerKind>()) {
           <option value="@kind">@kind</option>
@@ -75,7 +75,7 @@
       </FormSelectInput>
     </div>
 
-    <div class="col-sm-6 col-xl-3 mb-3">
+    <div class="field">
       <FormSelectInput Id="instance-minecraft-version" Label="Minecraft Version" @bind-Value="form.MinecraftVersion">
         <ChildContent>
           @foreach (var version in availableMinecraftVersions) {
@@ -95,7 +95,7 @@
       </FormSelectInput>
     </div>
 
-    <div class="col-xl-3 mb-3">
+    <div class="field">
       <FormSelectInput Id="instance-java-runtime" Label="Java Runtime" @bind-Value="form.JavaRuntimeGuid" disabled="@(form.JavaRuntimesForSelectedAgent.IsEmpty)">
         <option value="" selected>Select Java runtime...</option>
         @foreach (var (guid, runtime) in form.JavaRuntimesForSelectedAgent) {
@@ -108,7 +108,7 @@
       string? allowedServerPorts = selectedAgent?.RuntimeInfo.AllowedServerPorts?.ToString();
       string? allowedRconPorts = selectedAgent?.RuntimeInfo.AllowedAdditionalPorts?.ToString();
     }
-    <div class="col-sm-6 col-xl-2 mb-3">
+    <div class="field">
       <FormNumberInput Id="instance-server-port" Label="Server Port" @bind-Value="form.ServerPort" min="0" max="65535">
         <AfterLabelFragment>
           @if (!string.IsNullOrEmpty(allowedServerPorts)) {
@@ -118,7 +118,7 @@
       </FormNumberInput>
     </div>
 
-    <div class="col-sm-6 col-xl-2 mb-3">
+    <div class="field">
       <FormNumberInput Id="instance-rcon-port" Label="Rcon Port" @bind-Value="form.RconPort" min="0" max="65535">
         <AfterLabelFragment>
           @if (!string.IsNullOrEmpty(allowedRconPorts)) {
@@ -130,7 +130,7 @@
   </div>
 
   <div class="row">
-    <div class="col-xl-12 mb-3">
+    <div class="field">
       @{
         const ushort MinimumMemoryUnits = 2;
         ushort maximumMemoryUnits = form.MaximumMemoryUnits;

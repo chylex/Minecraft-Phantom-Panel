@@ -196,6 +196,12 @@ code {
   gap: calc(var(--spacing) * 2.5);
 }
 
+.row {
+  display: flex;
+  flex-direction: row;
+  gap: var(--spacing);
+}
+
 .column {
   display: flex;
   flex-direction: column;
@@ -209,15 +215,13 @@ code {
   display: inline-block;
   padding-block: calc(var(--spacing) * 1.5);
   padding-inline: calc(var(--spacing) * 2.5);
-  border: none;
+  border: 2px solid color-mix(in oklab, var(--color) 40%, transparent);
   border-radius: calc(var(--ui-radius) * 1.5);
-  font-size: 0.925rem;
-  font-weight: 500;
-  transition: color, background-color var(--default-transition-duration) var(--default-transition-timing-function);
-  
   color: var(--color);
   background-color: color-mix(in oklab, var(--color) 3%, transparent);
-  outline: 2px solid color-mix(in oklab, var(--color) 24%, transparent);
+  font-size: 0.925rem;
+  font-weight: 500;
+  transition: color, background-color, border-color var(--default-transition-duration) var(--default-transition-timing-function);
   
   &.secondary {
     --color: var(--ui-secondary);
@@ -321,6 +325,50 @@ table {
       align-content: center;
     }
   }
+}
+
+form {
+  .row {
+    gap: calc(var(--spacing) * 3);
+    
+    & + .row {
+      margin-top: calc(var(--spacing) * 3);
+    }
+  }
+  
+  .field {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 2);
+    max-width: 400px;
+  }
+}
+
+label {
+  display: inline-block;
+}
+
+input[type="text"] {
+  appearance: none;
+  
+  padding-block: calc(var(--spacing) * 1.5);
+  padding-inline: calc(var(--spacing) * 2.5);
+  outline: 0;
+  border: 1px solid var(--ui-border-accented);
+  border-radius: calc(var(--ui-radius) * 1.5);
+  background-color: var(--ui-bg-muted);
+  font-size: 0.925rem;
+  transition: color, background-color, border-color var(--default-transition-duration) var(--default-transition-timing-function);
+  
+  &:focus {
+    border-color: var(--ui-primary);
+  }
+}
+
+input:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
 }
 
 .progress-bar {
