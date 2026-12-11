@@ -4,14 +4,11 @@ using Microsoft.AspNetCore.Components;
 namespace Phantom.Web.Components.Forms.Base;
 
 public abstract class FormInputBase<TValue> : ComponentBase {
-	[Parameter, EditorRequired]
-	public string Id { get; set; } = null!;
+	[CascadingParameter(Name = nameof(Id))]
+	public string Id { get; set; } = "";
 	
-	[Parameter, EditorRequired]
-	public string Label { get; set; }
-	
-	[Parameter]
-	public RenderFragment? AfterLabelFragment { get; set; }
+	[CascadingParameter(Name = nameof(Label))]
+	public string Label { get; set; } = "";
 	
 	[Parameter]
 	public TValue? Value { get; set; }

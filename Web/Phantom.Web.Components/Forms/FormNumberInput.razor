@@ -1,8 +1,6 @@
 ﻿@typeparam TValue where TValue : System.Numerics.INumber<TValue>
 @inherits FormInputBaseDebounced<TValue>
 
-<FormLabel Id="@Id" Label="@Label" AfterLabelFragment="@AfterLabelFragment" />
-
 <InputFieldNumeric @ref="FormField"
                    DisplayName="@Label"
                    Type="@Type"

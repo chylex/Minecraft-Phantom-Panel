@@ -24,7 +24,7 @@
 <Form Model="form" OnSubmit="AddOrEditInstance">
   @{ var selectedAgent = form.SelectedAgent; }
   <div class="row">
-    <div class="field">
+    <FormField Label="Agent">
       @{
         static RenderFragment GetAgentOption(Agent agent) {
           var runtimeInfo = agent.RuntimeInfo;
@@ -45,38 +45,38 @@
         }
       }
       @if (EditedInstance == null) {
-        <FormSelectInput Id="instance-agent" Label="Agent" @bind-Value="form.SelectedAgentGuid">
-          <option value="" selected>Select which agent will run the instance...</option>
+        <FormSelectInput @bind-Value="form.SelectedAgentGuid">
+          <option class="placeholder" value="" selected>Select which agent will run the instance...</option>
           @foreach (var agent in allAgentsByGuid.Values.OrderBy(static agent => agent.Configuration.AgentName)) {
             @GetAgentOption(agent)
           }
         </FormSelectInput>
       }
       else {
-        <FormSelectInput Id="instance-agent" Label="Agent" @bind-Value="form.SelectedAgentGuid" disabled="true">
+        <FormSelectInput @bind-Value="form.SelectedAgentGuid" disabled="true">
           @if (form.SelectedAgentGuid is {} guid && allAgentsByGuid.TryGetValue(guid, out var agent)) {
             @GetAgentOption(agent)
           }
         </FormSelectInput>
       }
-    </div>
+    </FormField>
 
-    <div class="field">
-      <FormTextInput Id="instance-name" Label="Instance Name" @bind-Value="form.InstanceName" />
-    </div>
+    <FormField Label="Instance Name">
+      <FormTextInput @bind-Value="form.InstanceName" />
+    </FormField>
   </div>
 
   <div class="row">
-    <div class="field">
-      <FormSelectInput Id="instance-server-kind" Label="Server Software" @bind-Value="form.MinecraftServerKind">
+    <FormField Label="Server Software">
+      <FormSelectInput @bind-Value="form.MinecraftServerKind">
         @foreach (var kind in Enum.GetValues<MinecraftServerKind>()) {
           <option value="@kind">@kind</option>
         }
       </FormSelectInput>
-    </div>
+    </FormField>
 
-    <div class="field">
-      <FormSelectInput Id="instance-minecraft-version" Label="Minecraft Version" @bind-Value="form.MinecraftVersion">
+    <FormField Label="Minecraft Version">
+      <FormSelectInput @bind-Value="form.MinecraftVersion">
         <ChildContent>
           @foreach (var version in availableMinecraftVersions) {
             <option value="@version.Id">@version.Id</option>
@@ -93,68 +93,72 @@
           </ul>
         </GroupContent>
       </FormSelectInput>
-    </div>
+    </FormField>
 
-    <div class="field">
-      <FormSelectInput Id="instance-java-runtime" Label="Java Runtime" @bind-Value="form.JavaRuntimeGuid" disabled="@(form.JavaRuntimesForSelectedAgent.IsEmpty)">
+    <FormField Label="Java Runtime">
+      <FormSelectInput @bind-Value="form.JavaRuntimeGuid" disabled="@(form.JavaRuntimesForSelectedAgent.IsEmpty)">
         <option value="" selected>Select Java runtime...</option>
         @foreach (var (guid, runtime) in form.JavaRuntimesForSelectedAgent) {
           <option value="@guid">@runtime.DisplayName</option>
         }
       </FormSelectInput>
-    </div>
+    </FormField>
 
     @{
       string? allowedServerPorts = selectedAgent?.RuntimeInfo.AllowedServerPorts?.ToString();
       string? allowedRconPorts = selectedAgent?.RuntimeInfo.AllowedAdditionalPorts?.ToString();
     }
-    <div class="field">
-      <FormNumberInput Id="instance-server-port" Label="Server Port" @bind-Value="form.ServerPort" min="0" max="65535">
-        <AfterLabelFragment>
-          @if (!string.IsNullOrEmpty(allowedServerPorts)) {
-            <sup title="Allowed: @allowedServerPorts">[?]</sup>
-          }
-        </AfterLabelFragment>
-      </FormNumberInput>
-    </div>
+    <FormField Label="Server Port">
+      <AfterLabelFragment>
+        @if (!string.IsNullOrEmpty(allowedServerPorts)) {
+          <sup title="Allowed: @allowedServerPorts">[?]</sup>
+        }
+      </AfterLabelFragment>
+      <ChildContent>
+        <FormNumberInput Id="instance-server-port" @bind-Value="form.ServerPort" min="0" max="65535" />
+      </ChildContent>
+    </FormField>
 
-    <div class="field">
-      <FormNumberInput Id="instance-rcon-port" Label="Rcon Port" @bind-Value="form.RconPort" min="0" max="65535">
-        <AfterLabelFragment>
-          @if (!string.IsNullOrEmpty(allowedRconPorts)) {
-            <sup title="Allowed: @allowedRconPorts">[?]</sup>
-          }
-        </AfterLabelFragment>
-      </FormNumberInput>
-    </div>
+    <FormField Label="Rcon Port">
+      <AfterLabelFragment>
+        @if (!string.IsNullOrEmpty(allowedRconPorts)) {
+          <sup title="Allowed: @allowedRconPorts">[?]</sup>
+        }
+      </AfterLabelFragment>
+      <ChildContent>
+        <FormNumberInput @bind-Value="form.RconPort" min="0" max="65535" />
+      </ChildContent>
+    </FormField>
   </div>
 
   <div class="row">
-    <div class="field">
-      @{
-        const ushort MinimumMemoryUnits = 2;
-        ushort maximumMemoryUnits = form.MaximumMemoryUnits;
-        double availableMemoryRatio = maximumMemoryUnits <= MinimumMemoryUnits ? 100.0 : 100.0 * (form.AvailableMemoryUnits - MinimumMemoryUnits) / (maximumMemoryUnits - MinimumMemoryUnits);
-        string memoryInputSplitVar = FormattableString.Invariant($"--range-split: {Math.Round(availableMemoryRatio, digits: 2)}%");
-      }
-      <FormNumberInput Id="instance-memory" Type="FormNumberInputType.Range" Label="RAM" DebounceMillis="0" DisableTwoWayBinding="true" @bind-Value="form.MemoryUnits" min="@MinimumMemoryUnits" max="@maximumMemoryUnits" disabled="@(maximumMemoryUnits == 0)" class="form-range split-danger" style="@memoryInputSplitVar">
-        <AfterLabelFragment>
-          @if (maximumMemoryUnits != 0 && selectedAgent?.RuntimeInfo.MaxMemory is {} maxMemory) {
-            <text>&bullet; <code>@(form.MemoryAllocation?.InMegabytes ?? 0) / @(maxMemory.InMegabytes) MB</code></text>
-          }
-        </AfterLabelFragment>
-      </FormNumberInput>
-    </div>
+    @{
+      const ushort MinimumMemoryUnits = 2;
+      ushort maximumMemoryUnits = form.MaximumMemoryUnits;
+      double availableMemoryRatio = maximumMemoryUnits <= MinimumMemoryUnits ? 100.0 : 100.0 * (form.AvailableMemoryUnits - MinimumMemoryUnits) / (maximumMemoryUnits - MinimumMemoryUnits);
+      string memoryInputSplitVar = FormattableString.Invariant($"--range-split: {Math.Round(availableMemoryRatio, digits: 2)}%");
+    }
+    <FormField Label="RAM">
+      <AfterLabelFragment>
+        @if (maximumMemoryUnits != 0 && selectedAgent?.RuntimeInfo.MaxMemory is {} maxMemory) {
+          <text>&bullet; <code>@(form.MemoryAllocation?.InMegabytes ?? 0) / @(maxMemory.InMegabytes) MB</code></text>
+        }
+      </AfterLabelFragment>
+      <ChildContent>
+        <FormNumberInput Id="instance-memory" Type="FormNumberInputType.Range" DebounceMillis="0" DisableTwoWayBinding="true" @bind-Value="form.MemoryUnits" min="@MinimumMemoryUnits" max="@maximumMemoryUnits" disabled="@(maximumMemoryUnits == 0)" class="form-range split-danger" style="@memoryInputSplitVar" />
+      </ChildContent>
+    </FormField>
   </div>
 
   <div class="row">
-    <div class="mb-3">
-      <FormTextInput Id="instance-jvm-arguments" Type="FormTextInputType.Textarea" Label="JVM Arguments" @bind-Value="form.JvmArguments" rows="4">
-        <AfterLabelFragment>
-          <span class="text-black-50">(one per line)</span>
-        </AfterLabelFragment>
-      </FormTextInput>
-    </div>
+    <FormField Label="JVM Arguments">
+      <AfterLabelFragment>
+        <span class="text-black-50">(one per line)</span>
+      </AfterLabelFragment>
+      <ChildContent>
+        <FormTextInput Id="instance-jvm-arguments" Type="FormTextInputType.Textarea" Label="JVM Arguments" @bind-Value="form.JvmArguments" rows="4" />
+      </ChildContent>
+    </FormField>
   </div>
 
   <FormButtonSubmit Label="@(EditedInstance == null ? "Create Instance" : "Edit Instance")" class="button" disabled="@(!IsSubmittable)" />

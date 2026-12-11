@@ -336,22 +336,32 @@ form {
     }
   }
   
-  .field {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    gap: calc(var(--spacing) * 2);
-    max-width: 400px;
+  .validation-error {
+    color: var(--ui-error);
   }
 }
 
-label {
-  display: inline-block;
+.form-field {
+  max-width: 400px;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing);
 }
 
-input[type="text"] {
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="number"],
+input[type="search"],
+input[type="tel"],
+input[type="time"],
+input[type="url"],
+textarea,
+select {
   appearance: none;
   
+  width: 100%;
   padding-block: calc(var(--spacing) * 1.5);
   padding-inline: calc(var(--spacing) * 2.5);
   outline: 0;
@@ -364,11 +374,18 @@ input[type="text"] {
   &:focus {
     border-color: var(--ui-primary);
   }
+  
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.75;
+  }
 }
 
-input:disabled {
-  cursor: not-allowed;
-  opacity: 0.75;
+select {
+  option.placeholder,
+  &:not(:open):has(option.placeholder:checked) {
+    color: var(--ui-text-dimmed);
+  }
 }
 
 .progress-bar {

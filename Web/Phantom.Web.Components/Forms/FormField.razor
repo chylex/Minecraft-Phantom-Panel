@@ -1,0 +1,28 @@
+﻿<div class="form-field">
+  <label for="@id">
+    @Label
+    @if (AfterLabelFragment != null) {
+      @(" ")
+      @AfterLabelFragment
+    }
+  </label>
+  <CascadingValue Name="Id" Value="@id">
+    <CascadingValue Name="Label" Value="Label">
+      @ChildContent
+    </CascadingValue>
+  </CascadingValue>
+</div>
+
+@code {
+
+  [Parameter, EditorRequired]
+  public string Label { get; set; }
+
+  [Parameter]
+  public RenderFragment? AfterLabelFragment { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+  private readonly string id = "form-" + Guid.NewGuid();
+}
