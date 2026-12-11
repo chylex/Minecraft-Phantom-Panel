@@ -2,7 +2,6 @@
 using Phantom.Common.Data;
 using Phantom.Common.Data.Web.Users;
 using Phantom.Controller.Database;
-using Phantom.Controller.Database.Entities;
 using Phantom.Controller.Database.Repositories;
 using Phantom.Controller.Services.Users.Sessions;
 using Phantom.Utils.Logging;
@@ -28,15 +27,7 @@ sealed class UserManager {
 		var userRepository = new UserRepository(db);
 		
 		var allUsers = await userRepository.GetAll();
-		return [..allUsers.Select(static user => user.ToUserInfo())];
-	}
-	
-	public async Task<UserEntity?> GetAuthenticated(string username, string password) {
-		await using var db = dbProvider.Lazy();
-		var userRepository = new UserRepository(db);
-		
-		var user = await userRepository.GetByName(username);
-		return user != null && UserPasswords.Verify(password, user.PasswordHash) ? user : null;
+		return [.. allUsers.Select(static user => user.ToUserInfo())];
 	}
 	
 	public async Task<CreateOrUpdateAdministratorUserResult> CreateOrUpdateAdministrator(string username, string password) {
