@@ -73,5 +73,9 @@ public abstract class FormInputBaseDebounced<TValue> : FormInputBase<TValue>, ID
 	
 	public void Dispose() {
 		debounceTimer.Dispose();
+		
+		if (Form != null) {
+			Form.BeforeSubmit -= OnBeforeFormSubmit;
+		}
 	}
 }

@@ -10,23 +10,18 @@ using ILogger = Serilog.ILogger;
 
 namespace Phantom.Web.Services.Authentication;
 
-public sealed class CustomAuthenticationStateProvider : ServerAuthenticationStateProvider, IAsyncDisposable {
+public sealed class CustomAuthenticationStateProvider(
+	UserSessionRefreshManager sessionRefreshManager,
+	UserSessionBrowserStorage sessionBrowserStorage,
+	ControllerConnection controllerConnection
+) : ServerAuthenticationStateProvider, IAsyncDisposable {
 	private static readonly ILogger Logger = PhantomLogger.Create<CustomAuthenticationStateProvider>();
-	
-	private readonly UserSessionRefreshManager sessionRefreshManager;
-	private readonly UserSessionBrowserStorage sessionBrowserStorage;
-	private readonly ControllerConnection controllerConnection;
 	
 	private readonly SemaphoreSlim loadSemaphore = new (1);
 	private bool isLoaded = false;
+	private bool isDisposed = false;
 	private CancellationTokenSource? loadCancellationTokenSource;
 	private UserSessionRefreshManager.EventHolder? userRefreshEventHolder;
-	
-	public CustomAuthenticationStateProvider(UserSessionRefreshManager sessionRefreshManager, UserSessionBrowserStorage sessionBrowserStorage, ControllerConnection controllerConnection) {
-		this.sessionRefreshManager = sessionRefreshManager;
-		this.sessionBrowserStorage = sessionBrowserStorage;
-		this.controllerConnection = controllerConnection;
-	}
 	
 	public override async Task<AuthenticationState> GetAuthenticationStateAsync() {
 		if (!isLoaded) {
@@ -59,7 +54,10 @@ public sealed class CustomAuthenticationStateProvider : ServerAuthenticationStat
 		} finally {
 			loadCancellationTokenSource.Dispose();
 			loadCancellationTokenSource = null;
-			loadSemaphore.Release();
+			
+			if (!isDisposed) {
+				loadSemaphore.Release();
+			}
 		}
 	}
 	
@@ -117,5 +115,6 @@ public sealed class CustomAuthenticationStateProvider : ServerAuthenticationStat
 		
 		await CancelCurrentLoad();
 		loadSemaphore.Dispose();
+		isDisposed = true;
 	}
 }
