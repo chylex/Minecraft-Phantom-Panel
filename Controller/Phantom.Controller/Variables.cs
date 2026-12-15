@@ -17,6 +17,7 @@ sealed record Variables(
 			Username = EnvironmentVariables.GetString("PG_USER").Require,
 			Password = EnvironmentVariables.GetString("PG_PASS").Require,
 			Database = EnvironmentVariables.GetString("PG_DATABASE").Require,
+			MinPoolSize = 1,
 		};
 		
 		EndPoint agentRpcServerHost = new IPEndPoint(
