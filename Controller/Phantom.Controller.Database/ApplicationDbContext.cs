@@ -7,21 +7,16 @@ using Phantom.Common.Data.Web.EventLog;
 using Phantom.Common.Data.Web.Minecraft;
 using Phantom.Controller.Database.Converters;
 using Phantom.Controller.Database.Entities;
-using Phantom.Controller.Database.Factories;
+using Phantom.Controller.Database.Helpers;
 using Phantom.Utils.Rpc;
 
 namespace Phantom.Controller.Database;
 
 [SuppressMessage("ReSharper", "AutoPropertyCanBeMadeGetOnly.Global")]
 public class ApplicationDbContext : DbContext {
-	public DbSet<UserEntity> Users { get; init; } = null!;
 	public DbSet<RoleEntity> Roles { get; init; } = null!;
 	public DbSet<PermissionEntity> Permissions { get; init; } = null!;
-	
-	public DbSet<UserRoleEntity> UserRoles { get; init; } = null!;
-	public DbSet<UserPermissionEntity> UserPermissions { get; init; } = null!;
-	public DbSet<RolePermissionEntity> RolePermissions { get; init; } = null!;
-	public DbSet<UserAgentAccessEntity> UserAgentAccess { get; init; } = null!;
+	public DbSet<UserEntity> Users { get; init; } = null!;
 	
 	public DbSet<AgentEntity> Agents { get; init; } = null!;
 	public DbSet<InstanceEntity> Instances { get; init; } = null!;
@@ -39,36 +34,39 @@ public class ApplicationDbContext : DbContext {
 	protected override void OnModelCreating(ModelBuilder builder) {
 		base.OnModelCreating(builder);
 		
-		builder.Entity<AuditLogEntity>(static b => {
-			b.HasOne(static e => e.User).WithMany().HasForeignKey(static e => e.UserGuid).IsRequired(false).OnDelete(DeleteBehavior.SetNull);
+		builder.Entity<RoleEntity>(static b => {
+			b.HasMany(static e => e.Permissions).WithMany().UsingEntity(
+				"RolePermissions",
+				static b => b.HasOne(typeof(PermissionEntity)).WithMany().HasForeignKey("PermissionId"),
+				static b => b.HasOne(typeof(RoleEntity)).WithMany().HasForeignKey("RoleGuid"),
+				static b => b.HasKey("RoleGuid", "PermissionId")
+			);
 		});
 		
 		builder.Entity<UserEntity>(static b => {
 			b.HasIndex(static e => e.Name).IsUnique();
+			
+			b.HasMany(static e => e.Roles).WithMany().UsingEntity(
+				static b => b.HasOne(typeof(RoleEntity)).WithMany().HasForeignKey("RoleGuid"),
+				static b => b.HasOne(typeof(UserEntity)).WithMany().HasForeignKey("UserGuid"),
+				static b => b.ToTable("UserRoles", "identity").HasKey("UserGuid", "RoleGuid")
+			);
+			
+			b.HasMany(static e => e.ExplicitPermissions).WithMany().UsingEntity(
+				static b => b.HasOne(typeof(PermissionEntity)).WithMany().HasForeignKey("PermissionId"),
+				static b => b.HasOne(typeof(UserEntity)).WithMany().HasForeignKey("UserGuid"),
+				static b => b.ToTable("UserPermissions", "identity").HasKey("UserGuid", "PermissionId")
+			);
+			
+			b.HasMany(static e => e.ManagedAgents).WithMany().UsingEntity(
+				static b => b.HasOne(typeof(AgentEntity)).WithMany().HasForeignKey("AgentGuid"),
+				static b => b.HasOne(typeof(UserEntity)).WithMany().HasForeignKey("UserGuid"),
+				static b => b.ToTable("UserAgentAccess", "identity").HasKey("UserGuid", "AgentGuid")
+			);
 		});
 		
-		builder.Entity<UserRoleEntity>(static b => {
-			b.HasKey(static e => new { UserId = e.UserGuid, RoleId = e.RoleGuid });
-			b.HasOne(static e => e.User).WithMany().HasForeignKey(static e => e.UserGuid).IsRequired().OnDelete(DeleteBehavior.Cascade);
-			b.HasOne(static e => e.Role).WithMany().HasForeignKey(static e => e.RoleGuid).IsRequired().OnDelete(DeleteBehavior.Cascade);
-		});
-		
-		builder.Entity<UserPermissionEntity>(static b => {
-			b.HasKey(static e => new { UserId = e.UserGuid, e.PermissionId });
-			b.HasOne<UserEntity>().WithMany().HasForeignKey(static e => e.UserGuid).IsRequired().OnDelete(DeleteBehavior.Cascade);
-			b.HasOne<PermissionEntity>().WithMany().HasForeignKey(static e => e.PermissionId).IsRequired().OnDelete(DeleteBehavior.Cascade);
-		});
-		
-		builder.Entity<RolePermissionEntity>(static b => {
-			b.HasKey(static e => new { RoleId = e.RoleGuid, e.PermissionId });
-			b.HasOne<RoleEntity>().WithMany().HasForeignKey(static e => e.RoleGuid).IsRequired().OnDelete(DeleteBehavior.Cascade);
-			b.HasOne<PermissionEntity>().WithMany().HasForeignKey(static e => e.PermissionId).IsRequired().OnDelete(DeleteBehavior.Cascade);
-		});
-		
-		builder.Entity<UserAgentAccessEntity>(static b => {
-			b.HasKey(static e => new { UserId = e.UserGuid, AgentId = e.AgentGuid });
-			b.HasOne<UserEntity>().WithMany().HasForeignKey(static e => e.UserGuid).IsRequired().OnDelete(DeleteBehavior.Cascade);
-			b.HasOne<AgentEntity>().WithMany().HasForeignKey(static e => e.AgentGuid).IsRequired().OnDelete(DeleteBehavior.Cascade);
+		builder.Entity<AuditLogEntity>(static b => {
+			b.HasOne(static e => e.User).WithMany().HasForeignKey(static e => e.UserGuid).IsRequired(false).OnDelete(DeleteBehavior.SetNull);
 		});
 	}
 	

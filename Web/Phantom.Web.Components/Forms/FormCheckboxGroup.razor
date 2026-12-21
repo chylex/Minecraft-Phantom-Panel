@@ -1,6 +1,6 @@
 ﻿@using Phantom.Web.Components.Utils
 <fieldset @attributes="AdditionalAttributes">
-  <legend>
+  <legend class="@LegendClass">
     @if (Legend != null) {
       @Legend
     }
@@ -18,6 +18,9 @@
 
   [Parameter]
   public RenderFragment? LegendFragment { get; set; }
+  
+  [Parameter]
+  public string? LegendClass { get; set; }
 
   [Parameter]
   public RenderFragment? ChildContent { get; set; }

@@ -1,12 +1,12 @@
 ﻿using Microsoft.EntityFrameworkCore;
 
-namespace Phantom.Controller.Database.Factories;
+namespace Phantom.Controller.Database.Helpers;
 
 public abstract class AbstractUpsertHelper<T> where T : class {
-	private protected readonly ApplicationDbContext Ctx;
+	private protected readonly ApplicationDbContext Db;
 	
-	internal AbstractUpsertHelper(ApplicationDbContext ctx) {
-		this.Ctx = ctx;
+	internal AbstractUpsertHelper(ApplicationDbContext db) {
+		this.Db = db;
 	}
 	
 	private protected abstract DbSet<T> Set { get; }

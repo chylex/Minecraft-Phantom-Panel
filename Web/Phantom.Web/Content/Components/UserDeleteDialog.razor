@@ -27,8 +27,8 @@
   protected override Dialog Dialog { get; set; } = null!;
   protected override FormModel Form { get; } = new ();
 
-  protected override async Task<UserActionFailure?> DoEdit(AuthenticatedUser? authenticatedUser, UserInfo editedUser) {
-    var result = await UserManager.DeleteByGuid(authenticatedUser, editedUser.Guid, CancellationToken);
+  protected override async Task<UserActionFailure?> DoEdit(AuthenticatedUser? authenticatedUser, User editedUser) {
+    var result = await UserManager.DeleteByGuid(authenticatedUser, editedUser.UserGuid, CancellationToken);
     if (!result) {
       return result.Error;
     }

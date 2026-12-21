@@ -9,7 +9,7 @@ using Phantom.Common.Messages.Agent.Handshake;
 using Phantom.Common.Messages.Agent.ToAgent;
 using Phantom.Controller.Database;
 using Phantom.Controller.Minecraft;
-using Phantom.Controller.Services.Users.Sessions;
+using Phantom.Controller.Services.Users;
 using Phantom.Utils.Actor;
 using Phantom.Utils.Logging;
 using Phantom.Utils.Rpc;
@@ -30,13 +30,13 @@ sealed class AgentManager(
 	private readonly ConcurrentDictionary<Guid, ActorRef<AgentActor.ICommand>> agentsByAgentGuid = new ();
 	
 	public async Task Initialize() {
-		await using var ctx = dbProvider.Eager();
+		await using var db = dbProvider.Get();
 		
-		await foreach (var entity in ctx.Agents.AsAsyncEnumerable().WithCancellation(cancellationToken)) {
-			var agentGuid = entity.AgentGuid;
+		await foreach (var agentEntity in db.Agents.AsAsyncEnumerable().WithCancellation(cancellationToken)) {
+			var agentGuid = agentEntity.AgentGuid;
 			
-			if (AddAgent(loggedInUserGuid: null, agentGuid, entity.Configuration, entity.AuthSecret, entity.RuntimeInfo)) {
-				Logger.Information("Loaded agent \"{AgentName}\" (GUID {AgentGuid}) from database.", entity.Name, agentGuid);
+			if (AddAgent(loggedInUserGuid: null, agentGuid, agentEntity.Configuration, agentEntity.AuthSecret, agentEntity.RuntimeInfo)) {
+				Logger.Information("Loaded agent \"{AgentName}\" (GUID {AgentGuid}) from database.", agentEntity.Name, agentGuid);
 			}
 		}
 	}

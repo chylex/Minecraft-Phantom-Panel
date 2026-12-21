@@ -26,7 +26,7 @@ public sealed class UserLoginManager(Navigation navigation, UserSessionBrowserSt
 		Logger.Information("Successfully logged in {Username}.", username);
 		
 		authenticationStateProvider.SetUnloadedSession();
-		await sessionBrowserStorage.Store(userInfo.Guid, authToken);
+		await sessionBrowserStorage.Store(userInfo.UserGuid, authToken);
 		await authenticationStateProvider.GetAuthenticationStateAsync();
 		await navigation.NavigateTo(returnUrl ?? string.Empty);
 		

@@ -84,9 +84,9 @@ public sealed class CustomAuthenticationStateProvider(
 			userRefreshEventHolder.UserNeedsRefresh += OnUserNeedsRefresh;
 		}
 		
-		var session = await controllerConnection.Send<GetAuthenticatedUser, Optional<AuthenticatedUserInfo>>(new GetAuthenticatedUser(userGuid, authToken), TimeSpan.FromSeconds(30), cancellationToken);
-		if (session.Value is {} userInfo) {
-			return new AuthenticatedUser(userInfo, authToken);
+		var session = await controllerConnection.Send<GetAuthenticatedUser, Optional<User>>(new GetAuthenticatedUser(userGuid, authToken), TimeSpan.FromSeconds(30), cancellationToken);
+		if (session.Value is {} user) {
+			return new AuthenticatedUser(user, authToken);
 		}
 		else {
 			return null;

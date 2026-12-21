@@ -91,7 +91,7 @@
 
     InstanceManager.InstancesChanged.Subscribe(this, instances => {
       this.instances = instances.Values
-                                .Where(instance => authenticatedUser.Info.HasAccessToAgent(instance.Configuration.AgentGuid))
+                                .Where(instance => authenticatedUser.User.HasAccessToAgent(instance.Configuration.AgentGuid))
                                 .OrderBy(instance => agentNamesByGuid.TryGetValue(instance.Configuration.AgentGuid, out var agentName) ? agentName : string.Empty)
                                 .ThenBy(static instance => instance.Configuration.InstanceName)
                                 .ToImmutableArray();

@@ -1,7 +1,7 @@
 ﻿using Akka.Actor;
 using Phantom.Common.Data.Web.EventLog;
 using Phantom.Controller.Database;
-using Phantom.Controller.Database.Repositories;
+using Phantom.Controller.Database.Entities;
 using Phantom.Utils.Actor;
 using Phantom.Utils.Logging;
 using Serilog;
@@ -52,14 +52,13 @@ sealed class EventLogDatabaseStorageActor : ReceiveActor<EventLogDatabaseStorage
 		}
 		
 		try {
-			await using var db = dbProvider.Lazy();
-			var eventLogRepository = new EventLogRepository(db);
+			await using var db = dbProvider.Get();
 			
 			foreach (var (eventGuid, dateTime, agentGuid, eventLogEventType, subjectId, extra) in pendingCommands) {
-				eventLogRepository.AddItem(eventGuid, dateTime, agentGuid, eventLogEventType, subjectId, extra);
+				db.EventLog.Add(new EventLogEntity(eventGuid, dateTime, agentGuid, eventLogEventType, subjectId, extra));
 			}
 			
-			await db.Ctx.SaveChangesAsync(cancellationToken);
+			await db.SaveChangesAsync(cancellationToken);
 		} catch (Exception e) {
 			ScheduleFlush(TimeSpan.FromSeconds(10));
 			Logger.Error(e, "Could not store {EventCount} event(s) in database.", pendingCommands.Count);

@@ -1,0 +1,66 @@
+﻿@using Phantom.Common.Data.Web.Users
+@using Phantom.Utils.Result
+@using Phantom.Web.Components.Forms.Model
+@using Phantom.Web.Services
+@using Phantom.Web.Services.Authorization
+@using Phantom.Web.Services.Users
+@inherits PhantomComponent
+@inject Navigation Navigation
+@inject UserManager UserManager
+
+<Form Model="form" OnSubmit="@Submit">
+  <FormField Label="Username" @bind-Value="form.Username">
+    <FormTextInput />
+  </FormField>
+
+  <PermissionView Permission="Permission.EditUsers">
+    <FormButtonSubmit Label="Edit User" SuccessLabel="User Saved" />
+  </PermissionView>
+</Form>
+
+@code {
+
+  [Parameter, EditorRequired]
+  public User EditedUser { get; init; }
+
+  private readonly EditUserInfoFormModel form = new ();
+
+  private sealed class EditUserInfoFormModel : FormModel {
+    public string Username { get; set; } = string.Empty;
+
+    public EditUserInfoFormModel() {
+      Field(() => Username)
+        .NotBlank("Username is required.")
+        .MaxLength(maxLength: User.MaxUserNameLength, $"Username must be at most {User.MaxUserNameLength} characters.");
+    }
+  }
+
+  protected override void OnInitialized() {
+    form.Username = EditedUser.Name;
+  }
+
+  private async Task Submit(EditContext context) {
+    await form.SubmitModel.StartSubmitting();
+
+    var result = await UserManager.Edit(await GetAuthenticatedUser(), EditedUser.UserGuid, form.Username, CancellationToken);
+
+    switch (result.Variant()) {
+      case Ok<CreateOrEditUserResult>(CreateOrEditUserResult.Success _):
+	      form.SubmitModel.StopSubmitting();
+        break;
+
+      case Ok<CreateOrEditUserResult>(CreateOrEditUserResult.Invalid invalid):
+        form.SubmitModel.StopSubmitting(invalid.Error.ToSentences("\n"));
+        break;
+
+      case Err<UserActionFailure>(UserActionFailure.NotAuthorized):
+        form.SubmitModel.StopSubmitting("You do not have permission to edit users.");
+        break;
+
+      default:
+        form.SubmitModel.StopSubmitting("Unknown error.");
+        break;
+    }
+  }
+
+}

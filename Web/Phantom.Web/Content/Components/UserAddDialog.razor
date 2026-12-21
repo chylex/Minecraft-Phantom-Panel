@@ -37,9 +37,6 @@
   [Parameter, EditorRequired]
   public string DialogId { get; set; } = string.Empty;
 
-  [Parameter]
-  public EventCallback<UserInfo> UserAdded { get; set; }
-
   private readonly AddUserFormModel form = new ();
 
   private sealed class AddUserFormModel : FormModel {
@@ -48,7 +45,8 @@
 
     public AddUserFormModel() {
       Field(() => Username)
-        .NotBlank("Username is required.");
+        .NotBlank("Username is required.")
+        .MaxLength(maxLength: User.MaxUserNameLength, $"Username must be at most {User.MaxUserNameLength} characters.");
 
       Field(() => Password)
         .NotBlank("Password is required.");
@@ -61,14 +59,13 @@
     var result = await UserManager.Create(await GetAuthenticatedUser(), form.Username, form.Password, CancellationToken);
 
     switch (result.Variant()) {
-      case Ok<CreateUserResult>(CreateUserResult.Success success):
-        await UserAdded.InvokeAsync(success.User);
+      case Ok<CreateOrEditUserResult>(CreateOrEditUserResult.Success _):
         await Dialog.Close();
         form.SubmitModel.StopSubmitting();
         break;
 
-      case Ok<CreateUserResult>(CreateUserResult.CreationFailed fail):
-        form.SubmitModel.StopSubmitting(fail.Error.ToSentences("\n"));
+      case Ok<CreateOrEditUserResult>(CreateOrEditUserResult.Invalid invalid):
+        form.SubmitModel.StopSubmitting(invalid.Error.ToSentences("\n"));
         break;
 
       case Err<UserActionFailure>(UserActionFailure.NotAuthorized):

@@ -2,8 +2,8 @@
 using Phantom.Common.Messages.Web.ToWeb;
 using Phantom.Utils.Actor;
 using Phantom.Web.Services.Agents;
-using Phantom.Web.Services.Authentication;
 using Phantom.Web.Services.Instances;
+using Phantom.Web.Services.Users;
 
 namespace Phantom.Web.Services.Rpc;
 
@@ -12,7 +12,7 @@ public sealed class ControllerMessageHandlerActor : ReceiveActor<IMessageToWeb> 
 		AgentManager AgentManager,
 		InstanceManager InstanceManager,
 		InstanceLogManager InstanceLogManager,
-		UserSessionRefreshManager UserSessionRefreshManager
+		UserManager UserManager
 	);
 	
 	public static Props<IMessageToWeb> Factory(Init init) {
@@ -22,18 +22,22 @@ public sealed class ControllerMessageHandlerActor : ReceiveActor<IMessageToWeb> 
 	private readonly AgentManager agentManager;
 	private readonly InstanceManager instanceManager;
 	private readonly InstanceLogManager instanceLogManager;
-	private readonly UserSessionRefreshManager userSessionRefreshManager;
+	private readonly UserManager userManager;
 	
 	private ControllerMessageHandlerActor(Init init) {
 		this.agentManager = init.AgentManager;
 		this.instanceManager = init.InstanceManager;
 		this.instanceLogManager = init.InstanceLogManager;
-		this.userSessionRefreshManager = init.UserSessionRefreshManager;
+		this.userManager = init.UserManager;
 		
+		Receive<RefreshUsersMessage>(HandleRefreshUsers);
 		Receive<RefreshAgentsMessage>(HandleRefreshAgents);
 		Receive<RefreshInstancesMessage>(HandleRefreshInstances);
 		Receive<InstanceOutputMessage>(HandleInstanceOutput);
-		Receive<RefreshUserSessionMessage>(HandleRefreshUserSession);
+	}
+	
+	private void HandleRefreshUsers(RefreshUsersMessage message) {
+		userManager.RefreshUsers(message.Users);
 	}
 	
 	private void HandleRefreshAgents(RefreshAgentsMessage message) {
@@ -46,9 +50,5 @@ public sealed class ControllerMessageHandlerActor : ReceiveActor<IMessageToWeb> 
 	
 	private void HandleInstanceOutput(InstanceOutputMessage message) {
 		instanceLogManager.AddLines(message.InstanceGuid, message.Lines);
-	}
-	
-	private void HandleRefreshUserSession(RefreshUserSessionMessage message) {
-		userSessionRefreshManager.RefreshUser(message.UserGuid);
 	}
 }

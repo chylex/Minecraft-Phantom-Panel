@@ -19,32 +19,28 @@
   <AuthorizeView>
     <Authorized>
       @{ var canEdit = context.CheckPermission(Permission.EditUsers); }
-      <Table TItem="UserInfo" Items="allUsers">
+      <Table TItem="User" Items="allUsers" ItemUrl="@(static user => "users/" + user.UserGuid)">
         <HeaderRow>
           <Column>Username</Column>
           <Column Width="100%">Roles</Column>
-          @if (canEdit) {
-            <Column MinWidth="175px">Actions</Column>
-          }
+          <Column MinWidth="175px">Actions</Column>
         </HeaderRow>
         <ItemRow Context="user">
-          @{ var isMe = me == user.Guid; }
+          @{ var isMe = me == user.UserGuid; }
           <Cell>
-            <NameWithId Name="@user.Name" Guid="@user.Guid" />
+            <NameWithId Name="@user.Name" Guid="@user.UserGuid" />
           </Cell>
           <Cell>
-            @(userGuidToRoleDescription.TryGetValue(user.Guid, out var roles) ? roles : "?")
+            @StringifyRoles(user.RoleGuids)
           </Cell>
-          @if (canEdit) {
-            <Cell>
-              <div class="button-row">
-                @if (!isMe) {
-                  <button class="button" @onclick="@(() => userRolesDialog.Show(user))">Edit Roles</button>
-                  <button class="button danger" @onclick="@(() => userDeleteDialog.Show(user))">Delete...</button>
-                }
-              </div>
-            </Cell>
-          }
+          <Cell>
+            <div class="button-row">
+              <a href="users/@user.UserGuid" class="button info" role="button">Detail</a>
+              @if (canEdit && !isMe) {
+                <button class="button danger" @onclick="@(() => userDeleteDialog.Show(user))">Delete...</button>
+              }
+            </div>
+          </Cell>
         </ItemRow>
         <NoItemsRow>
           No users found.
@@ -54,9 +50,8 @@
   </AuthorizeView>
 
   <PermissionView Permission="Permission.EditUsers">
-    <UserAddDialog DialogId="add-user" UserAdded="OnUserAdded" />
-    <UserRolesDialog @ref="userRolesDialog" DialogId="manage-user-roles" UserModified="OnUserRolesChanged" />
-    <UserDeleteDialog @ref="userDeleteDialog" DialogId="delete-user" UserModified="OnUserDeleted" />
+    <UserAddDialog DialogId="add-user" />
+    <UserDeleteDialog @ref="userDeleteDialog" DialogId="delete-user" />
   </PermissionView>
 
 </Content>
@@ -64,55 +59,31 @@
 @code {
 
   private Guid? me = null;
-  private ImmutableArray<UserInfo>? allUsers;
-  private ImmutableDictionary<Guid, RoleInfo> allRolesByGuid = ImmutableDictionary<Guid, RoleInfo>.Empty;
-  private readonly Dictionary<Guid, string> userGuidToRoleDescription = new ();
+  private ImmutableArray<User>? allUsers;
+  private RoleManager.RoleLookup roleLookup = null!;
 
-  private ImmutableArray<UserInfo> AllUsers => allUsers.GetValueOrDefault(ImmutableArray<UserInfo>.Empty);
-
-  private UserRolesDialog userRolesDialog = null!;
   private UserDeleteDialog userDeleteDialog = null!;
 
   protected override async Task OnInitializedAsync() {
-    me = (await GetAuthenticatedUser())?.Info.Guid;
+    me = (await GetAuthenticatedUser())?.User.UserGuid;
+    roleLookup = await RoleManager.GetAllAsLookup(CancellationToken);
 
-    allUsers = (await UserManager.GetAll(CancellationToken)).Sort(static (a, b) => a.Name.CompareTo(b.Name));
-    allRolesByGuid = (await RoleManager.GetAll(CancellationToken)).ToImmutableDictionary(static role => role.Guid, static role => role);
+    UserManager.UsersChanged.Subscribe(this, newUsers => {
+      allUsers = [.. newUsers.Values.OrderBy(static user => user.Name)];
+      InvokeAsync(StateHasChanged);
+    });
+  }
 
-    var allUserGuids = allUsers
-                       .Value
-                       .Select(static user => user.Guid)
-                       .ToImmutableHashSet();
-
-    foreach (var (userGuid, roleGuids) in await UserRoleManager.GetUserRoles(allUserGuids, CancellationToken)) {
-      userGuidToRoleDescription[userGuid] = StringifyRoles(roleGuids);
+  private string StringifyRoles(ICollection<Guid> roleGuids) {
+    if (roleGuids.Count == 0) {
+      return "-";
     }
-  }
 
-  private async Task RefreshUserRoles(UserInfo user) {
-    userGuidToRoleDescription[user.Guid] = StringifyRoles(await UserRoleManager.GetUserRoles(user.Guid, CancellationToken));
-  }
+    var names = roleGuids.Select(roleGuid => roleLookup.Get(roleGuid) ?? new RoleManager.RoleNameWithOrder("?", int.MaxValue))
+                         .Order()
+                         .Select(static role => role.Name);
 
-  private string StringifyRoles(ImmutableArray<Guid> roleGuids) {
-    return roleGuids.IsEmpty ? "-" : string.Join(", ", roleGuids.Select(StringifyRole));
-  }
-
-  private string StringifyRole(Guid role) {
-    return allRolesByGuid.TryGetValue(role, out var roleInfo) ? roleInfo.Name : "?";
-  }
-
-  private Task OnUserAdded(UserInfo user) {
-    allUsers = AllUsers.Add(user);
-    return RefreshUserRoles(user);
-  }
-
-  private Task OnUserRolesChanged(UserInfo user) {
-    return RefreshUserRoles(user);
-  }
-
-  private void OnUserDeleted(UserInfo user) {
-    allUsers = AllUsers.Remove(user);
-    userGuidToRoleDescription.Remove(user.Guid);
+    return string.Join(", ", names);
   }
 
 }

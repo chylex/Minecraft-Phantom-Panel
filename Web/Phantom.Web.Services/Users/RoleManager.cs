@@ -15,4 +15,26 @@ public sealed class RoleManager {
 	public Task<ImmutableArray<RoleInfo>> GetAll(CancellationToken cancellationToken) {
 		return controllerConnection.Send<GetRolesMessage, ImmutableArray<RoleInfo>>(new GetRolesMessage(), cancellationToken);
 	}
+	
+	public async Task<RoleLookup> GetAllAsLookup(CancellationToken cancellationToken) {
+		return new RoleLookup(await GetAll(cancellationToken));
+	}
+	
+	public sealed class RoleLookup {
+		private readonly ImmutableDictionary<Guid, RoleNameWithOrder> rolesByGuid;
+		
+		internal RoleLookup(ImmutableArray<RoleInfo> roles) {
+			this.rolesByGuid = Enumerable.Range(start: 0, roles.Length).ToImmutableDictionary(index => roles[index].Guid, index => new RoleNameWithOrder(roles[index].Name, index));
+		}
+		
+		public RoleNameWithOrder? Get(Guid roleGuid) {
+			return rolesByGuid.TryGetValue(roleGuid, out var role) ? role : null;
+		}
+	}
+	
+	public readonly record struct RoleNameWithOrder(string Name, int Order) : IComparable<RoleNameWithOrder> {
+		public int CompareTo(RoleNameWithOrder other) {
+			return Order.CompareTo(other.Order);
+		}
+	}
 }

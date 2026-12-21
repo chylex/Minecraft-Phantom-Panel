@@ -1,0 +1,14 @@
+﻿using System.Collections.Immutable;
+using MemoryPack;
+using Phantom.Common.Data;
+using Phantom.Common.Data.Web.Users;
+using Phantom.Utils.Actor;
+
+namespace Phantom.Common.Messages.Web.ToController;
+
+[MemoryPackable(GenerateType.VersionTolerant)]
+public sealed partial record EditUserMessage(
+	[property: MemoryPackOrder(0)] ImmutableArray<byte> AuthToken,
+	[property: MemoryPackOrder(1)] Guid UserGuid,
+	[property: MemoryPackOrder(2)] string Username
+) : IMessageToController, ICanReply<Result<CreateOrEditUserResult, UserActionFailure>>;

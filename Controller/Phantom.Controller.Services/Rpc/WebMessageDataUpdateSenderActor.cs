@@ -1,6 +1,7 @@
 ﻿using System.Collections.Immutable;
 using Phantom.Common.Data.Web.Agent;
 using Phantom.Common.Data.Web.Instance;
+using Phantom.Common.Data.Web.Users;
 using Phantom.Common.Messages.Web;
 using Phantom.Common.Messages.Web.ToWeb;
 using Phantom.Controller.Services.Instances;
@@ -27,17 +28,16 @@ sealed class WebMessageDataUpdateSenderActor : ReceiveActor<WebMessageDataUpdate
 		this.instanceLogManager = init.InstanceLogManager;
 		this.selfCached = SelfTyped;
 		
+		ReceiveAsync<RefreshUsersCommand>(RefreshUsers);
 		ReceiveAsync<RefreshAgentsCommand>(RefreshAgents);
 		ReceiveAsync<RefreshInstancesCommand>(RefreshInstances);
 		ReceiveAsync<ReceiveInstanceLogsCommand>(ReceiveInstanceLogs);
-		ReceiveAsync<RefreshUserSessionCommand>(RefreshUserSession);
 	}
 	
 	protected override void PreStart() {
+		controllerState.UsersByGuidReceiver.Register(SelfTyped, static state => new RefreshUsersCommand(state));
 		controllerState.AgentsByGuidReceiver.Register(SelfTyped, static state => new RefreshAgentsCommand(state));
 		controllerState.InstancesByGuidReceiver.Register(SelfTyped, static state => new RefreshInstancesCommand(state));
-		
-		controllerState.UserUpdatedOrDeleted += OnUserUpdatedOrDeleted;
 		
 		instanceLogManager.LogsReceived += OnInstanceLogsReceived;
 	}
@@ -45,14 +45,9 @@ sealed class WebMessageDataUpdateSenderActor : ReceiveActor<WebMessageDataUpdate
 	protected override void PostStop() {
 		instanceLogManager.LogsReceived -= OnInstanceLogsReceived;
 		
-		controllerState.UserUpdatedOrDeleted -= OnUserUpdatedOrDeleted;
-		
-		controllerState.AgentsByGuidReceiver.Unregister(SelfTyped);
 		controllerState.InstancesByGuidReceiver.Unregister(SelfTyped);
-	}
-	
-	private void OnUserUpdatedOrDeleted(object? sender, Guid userGuid) {
-		selfCached.Tell(new RefreshUserSessionCommand(userGuid));
+		controllerState.AgentsByGuidReceiver.Unregister(SelfTyped);
+		controllerState.UsersByGuidReceiver.Unregister(SelfTyped);
 	}
 	
 	private void OnInstanceLogsReceived(object? sender, InstanceLogManager.Event e) {
@@ -61,27 +56,27 @@ sealed class WebMessageDataUpdateSenderActor : ReceiveActor<WebMessageDataUpdate
 	
 	public interface ICommand;
 	
+	private sealed record RefreshUsersCommand(ImmutableDictionary<Guid, User> Users) : ICommand;
+	
 	private sealed record RefreshAgentsCommand(ImmutableDictionary<Guid, Agent> Agents) : ICommand;
 	
 	private sealed record RefreshInstancesCommand(ImmutableDictionary<Guid, Instance> Instances) : ICommand;
 	
 	private sealed record ReceiveInstanceLogsCommand(Guid InstanceGuid, ImmutableArray<string> Lines) : ICommand;
 	
-	private sealed record RefreshUserSessionCommand(Guid UserGuid) : ICommand;
+	private Task RefreshUsers(RefreshUsersCommand command) {
+		return messageSender.Send(new RefreshUsersMessage([.. command.Users.Values])).AsTask();
+	}
 	
 	private Task RefreshAgents(RefreshAgentsCommand command) {
-		return messageSender.Send(new RefreshAgentsMessage([..command.Agents.Values])).AsTask();
+		return messageSender.Send(new RefreshAgentsMessage([.. command.Agents.Values])).AsTask();
 	}
 	
 	private Task RefreshInstances(RefreshInstancesCommand command) {
-		return messageSender.Send(new RefreshInstancesMessage([..command.Instances.Values])).AsTask();
+		return messageSender.Send(new RefreshInstancesMessage([.. command.Instances.Values])).AsTask();
 	}
 	
 	private Task ReceiveInstanceLogs(ReceiveInstanceLogsCommand command) {
 		return messageSender.Send(new InstanceOutputMessage(command.InstanceGuid, command.Lines)).AsTask();
-	}
-	
-	private Task RefreshUserSession(RefreshUserSessionCommand command) {
-		return messageSender.Send(new RefreshUserSessionMessage(command.UserGuid)).AsTask();
 	}
 }

@@ -10,4 +10,4 @@ namespace Phantom.Common.Messages.Web.ToController;
 public sealed partial record GetAuthenticatedUser(
 	[property: MemoryPackOrder(0)] Guid UserGuid,
 	[property: MemoryPackOrder(1)] ImmutableArray<byte> AuthToken
-) : IMessageToController, ICanReply<Optional<AuthenticatedUserInfo>>;
+) : IMessageToController, ICanReply<Optional<User>>;

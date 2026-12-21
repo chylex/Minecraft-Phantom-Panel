@@ -3,60 +3,55 @@ using Microsoft.EntityFrameworkCore;
 using Phantom.Common.Data.Web.Users;
 using Phantom.Controller.Database;
 using Phantom.Controller.Database.Entities;
-using Phantom.Controller.Database.Repositories;
 using Phantom.Utils.Collections;
 using Phantom.Utils.Logging;
 using Serilog;
 
 namespace Phantom.Controller.Services.Users;
 
-sealed class RoleManager {
+sealed class RoleManager(IDbContextProvider dbProvider) {
 	private static readonly ILogger Logger = PhantomLogger.Create<RoleManager>();
-	
-	private readonly IDbContextProvider dbProvider;
-	
-	public RoleManager(IDbContextProvider dbProvider) {
-		this.dbProvider = dbProvider;
-	}
 	
 	internal async Task Initialize() {
 		Logger.Information("Adding default roles to database.");
 		
-		await using var ctx = dbProvider.Eager();
+		await using var db = dbProvider.Get();
 		
-		var existingRoleNames = await ctx.Roles
-		                                 .Select(static role => role.Name)
-		                                 .AsAsyncEnumerable()
-		                                 .ToImmutableSetAsync();
+		var permissions = await db.Permissions
+		                          .AsAsyncEnumerable()
+		                          .ToImmutableDictionaryAsync(static p => p.Id, static p => p);
 		
-		var existingPermissionIdsByRoleGuid = await ctx.RolePermissions
-		                                               .GroupBy(static rp => rp.RoleGuid, static rp => rp.PermissionId)
-		                                               .ToDictionaryAsync(static g => g.Key, static g => g.ToImmutableHashSet());
+		var existingRoleEntities = await db.Roles
+		                                   .Include(static r => r.Permissions)
+		                                   .AsAsyncEnumerable()
+		                                   .ToImmutableDictionaryAsync(static r => r.RoleGuid, static r => r);
 		
 		foreach (var role in Role.All) {
-			if (!existingRoleNames.Contains(role.Name)) {
+			if (!existingRoleEntities.TryGetValue(role.Guid, out var roleEntity)) {
 				Logger.Information("Adding default role \"{Name}\".", role.Name);
-				ctx.Roles.Add(new RoleEntity(role.Guid, role.Name));
+				db.Roles.Add(roleEntity = new RoleEntity(role.Guid, role.Name));
 			}
 			
-			var existingPermissionIds = existingPermissionIdsByRoleGuid.TryGetValue(role.Guid, out var ids) ? ids : ImmutableHashSet<string>.Empty;
+			var existingPermissionIds = roleEntity.Permissions.Select(static permission => permission.Id).ToImmutableHashSet();
 			var missingPermissionIds = PermissionManager.GetMissingPermissionsOrdered(role.Permissions, existingPermissionIds);
+			
 			if (!missingPermissionIds.IsEmpty) {
 				Logger.Information("Assigning default permission to role \"{Name}\": {Permissions}", role.Name, string.Join(", ", missingPermissionIds));
 				foreach (var permissionId in missingPermissionIds) {
-					ctx.RolePermissions.Add(new RolePermissionEntity(role.Guid, permissionId));
+					roleEntity.Permissions.Add(permissions[permissionId]);
 				}
 			}
 		}
 		
-		await ctx.SaveChangesAsync();
+		await db.SaveChangesAsync();
 	}
 	
 	public async Task<ImmutableArray<RoleInfo>> GetAll() {
-		await using var db = dbProvider.Lazy();
-		var roleRepository = new RoleRepository(db);
+		await using var db = dbProvider.Get();
 		
-		var allRoles = await roleRepository.GetAll();
-		return [..allRoles.Select(static role => role.ToRoleInfo())];
+		return await db.Roles
+		               .Select(static r => new RoleInfo(r.RoleGuid, r.Name))
+		               .AsAsyncEnumerable()
+		               .ToImmutableArrayAsync();
 	}
 }

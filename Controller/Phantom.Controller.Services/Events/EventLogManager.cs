@@ -1,12 +1,13 @@
 ﻿using System.Collections.Immutable;
 using Akka.Actor;
+using Microsoft.EntityFrameworkCore;
 using Phantom.Common.Data;
 using Phantom.Common.Data.Web.EventLog;
 using Phantom.Common.Data.Web.Users;
 using Phantom.Controller.Database;
-using Phantom.Controller.Database.Repositories;
-using Phantom.Controller.Services.Users.Sessions;
+using Phantom.Controller.Services.Users;
 using Phantom.Utils.Actor;
+using Phantom.Utils.Collections;
 
 namespace Phantom.Controller.Services.Events;
 
@@ -32,9 +33,17 @@ sealed partial class EventLogManager {
 			return UserActionFailure.NotAuthorized;
 		}
 		
-		var accessibleAgentGuids = loggedInUser.FilterAccessibleAgentGuids(controllerState.AgentsByGuid.Keys.ToImmutableHashSet());
+		var accessibleAgentGuids = loggedInUser.FilterAccessibleAgentGuids([.. controllerState.AgentsByGuid.Keys]);
 		
-		await using var db = dbProvider.Lazy();
-		return await new EventLogRepository(db).GetMostRecentItems(accessibleAgentGuids, count, cancellationToken);
+		await using var db = dbProvider.Get();
+		
+		return await db.EventLog
+		               .AsQueryable()
+		               .OrderByDescending(static el => el.UtcTime)
+		               .Where(el => el.AgentGuid == null || accessibleAgentGuids.Contains(el.AgentGuid.Value))
+		               .Take(count)
+		               .AsAsyncEnumerable()
+		               .Select(static el => new EventLogItem(el.UtcTime, el.AgentGuid, el.EventType, el.SubjectType, el.SubjectId, el.Data?.RootElement.ToString()))
+		               .ToImmutableArrayAsync(cancellationToken);
 	}
 }

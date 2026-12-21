@@ -4,16 +4,12 @@ using MemoryPack;
 namespace Phantom.Common.Data.Web.Users;
 
 [MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial class PermissionSet {
+public sealed partial class PermissionSet(ImmutableHashSet<string> permissionIds) {
 	public static PermissionSet None { get; } = new (ImmutableHashSet<string>.Empty);
 	
 	[MemoryPackOrder(0)]
 	[MemoryPackInclude]
-	private readonly ImmutableHashSet<string> permissionIds;
-	
-	public PermissionSet(ImmutableHashSet<string> permissionIds) {
-		this.permissionIds = permissionIds;
-	}
+	private readonly ImmutableHashSet<string> permissionIds = permissionIds;
 	
 	public bool Check(Permission? permission) {
 		while (permission != null) {
@@ -25,5 +21,9 @@ public sealed partial class PermissionSet {
 		}
 		
 		return true;
+	}
+	
+	public bool SetEquals(PermissionSet other) {
+		return permissionIds.SetEquals(other.permissionIds);
 	}
 }

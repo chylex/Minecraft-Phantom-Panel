@@ -30,7 +30,7 @@ public sealed class AgentManager(ControllerConnection controllerConnection) {
 		}
 		
 		var agent = agents.Value.GetValueOrDefault(agentGuid);
-		return agent != null && authenticatedUser.Info.HasAccessToAgent(agent.AgentGuid) ? agent : null;
+		return agent != null && authenticatedUser.User.HasAccessToAgent(agent.AgentGuid) ? agent : null;
 	}
 	
 	public AgentDictionary ToDictionaryByGuid(AuthenticatedUser? authenticatedUser) {
@@ -39,12 +39,12 @@ public sealed class AgentManager(ControllerConnection controllerConnection) {
 		}
 		
 		return agents.Value
-		             .Where(kvp => authenticatedUser.Info.HasAccessToAgent(kvp.Key))
+		             .Where(kvp => authenticatedUser.User.HasAccessToAgent(kvp.Key))
 		             .ToImmutableDictionary();
 	}
 	
 	public async Task<Result<CreateOrUpdateAgentResult, UserActionFailure>> CreateOrUpdateAgent(AuthenticatedUser? authenticatedUser, Guid agentGuid, AgentConfiguration configuration, CancellationToken cancellationToken) {
-		if (authenticatedUser != null && authenticatedUser.Info.CheckPermission(Permission.ManageAllAgents)) {
+		if (authenticatedUser != null && authenticatedUser.User.CheckPermission(Permission.ManageAllAgents)) {
 			var message = new CreateOrUpdateAgentMessage(authenticatedUser.Token, agentGuid, configuration);
 			return await controllerConnection.Send<CreateOrUpdateAgentMessage, Result<CreateOrUpdateAgentResult, UserActionFailure>>(message, cancellationToken);
 		}

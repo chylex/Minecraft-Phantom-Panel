@@ -15,7 +15,6 @@ using Phantom.Controller.Services.Agents;
 using Phantom.Controller.Services.Events;
 using Phantom.Controller.Services.Instances;
 using Phantom.Controller.Services.Users;
-using Phantom.Controller.Services.Users.Sessions;
 using Phantom.Utils.Actor;
 using Phantom.Utils.Rpc.Runtime.Server;
 
@@ -28,7 +27,6 @@ sealed class WebMessageHandlerActor : ReceiveActor<IMessageToController> {
 		InstanceLogManager InstanceLogManager,
 		UserManager UserManager,
 		RoleManager RoleManager,
-		UserRoleManager UserRoleManager,
 		UserLoginManager UserLoginManager,
 		AuditLogManager AuditLogManager,
 		AgentManager AgentManager,
@@ -43,7 +41,6 @@ sealed class WebMessageHandlerActor : ReceiveActor<IMessageToController> {
 	private readonly ControllerState controllerState;
 	private readonly UserManager userManager;
 	private readonly RoleManager roleManager;
-	private readonly UserRoleManager userRoleManager;
 	private readonly UserLoginManager userLoginManager;
 	private readonly AuditLogManager auditLogManager;
 	private readonly AgentManager agentManager;
@@ -54,7 +51,6 @@ sealed class WebMessageHandlerActor : ReceiveActor<IMessageToController> {
 		this.controllerState = init.ControllerState;
 		this.userManager = init.UserManager;
 		this.roleManager = init.RoleManager;
-		this.userRoleManager = init.UserRoleManager;
 		this.userLoginManager = init.UserLoginManager;
 		this.auditLogManager = init.AuditLogManager;
 		this.agentManager = init.AgentManager;
@@ -66,12 +62,11 @@ sealed class WebMessageHandlerActor : ReceiveActor<IMessageToController> {
 		
 		ReceiveAndReplyLater<LogInMessage, Optional<LogInSuccess>>(LogIn);
 		Receive<LogOutMessage>(LogOut);
-		ReceiveAndReply<GetAuthenticatedUser, Optional<AuthenticatedUserInfo>>(GetAuthenticatedUser);
+		ReceiveAndReply<GetAuthenticatedUser, Optional<User>>(GetAuthenticatedUser);
 		ReceiveAndReplyLater<CreateOrUpdateAdministratorUserMessage, CreateOrUpdateAdministratorUserResult>(CreateOrUpdateAdministratorUser);
-		ReceiveAndReplyLater<CreateUserMessage, Result<CreateUserResult, UserActionFailure>>(CreateUser);
-		ReceiveAndReplyLater<GetUsersMessage, ImmutableArray<UserInfo>>(GetUsers);
+		ReceiveAndReplyLater<CreateUserMessage, Result<CreateOrEditUserResult, UserActionFailure>>(CreateUser);
+		ReceiveAndReplyLater<EditUserMessage, Result<CreateOrEditUserResult, UserActionFailure>>(EditUser);
 		ReceiveAndReplyLater<GetRolesMessage, ImmutableArray<RoleInfo>>(GetRoles);
-		ReceiveAndReplyLater<GetUserRolesMessage, ImmutableDictionary<Guid, ImmutableArray<Guid>>>(GetUserRoles);
 		ReceiveAndReplyLater<ChangeUserRolesMessage, Result<ChangeUserRolesResult, UserActionFailure>>(ChangeUserRoles);
 		ReceiveAndReplyLater<DeleteUserMessage, Result<DeleteUserResult, UserActionFailure>>(DeleteUser);
 		ReceiveAndReply<CreateOrUpdateAgentMessage, Result<CreateOrUpdateAgentResult, UserActionFailure>>(CreateOrUpdateAgentMessage);
@@ -85,6 +80,10 @@ sealed class WebMessageHandlerActor : ReceiveActor<IMessageToController> {
 		ReceiveAndReplyLater<GetEventLogMessage, Result<ImmutableArray<EventLogItem>, UserActionFailure>>(GetEventLog);
 	}
 	
+	private Task<ImmutableArray<RoleInfo>> GetRoles(GetRolesMessage message) {
+		return roleManager.GetAll();
+	}
+	
 	private Task<Optional<LogInSuccess>> LogIn(LogInMessage message) {
 		return userLoginManager.LogIn(message.Username, message.Password);
 	}
@@ -93,7 +92,7 @@ sealed class WebMessageHandlerActor : ReceiveActor<IMessageToController> {
 		_ = userLoginManager.LogOut(message.UserGuid, message.SessionToken);
 	}
 	
-	private Optional<AuthenticatedUserInfo> GetAuthenticatedUser(GetAuthenticatedUser message) {
+	private Optional<User> GetAuthenticatedUser(GetAuthenticatedUser message) {
 		return userLoginManager.GetAuthenticatedUser(message.UserGuid, message.AuthToken);
 	}
 	
@@ -101,24 +100,16 @@ sealed class WebMessageHandlerActor : ReceiveActor<IMessageToController> {
 		return userManager.CreateOrUpdateAdministrator(message.Username, message.Password);
 	}
 	
-	private Task<Result<CreateUserResult, UserActionFailure>> CreateUser(CreateUserMessage message) {
+	private Task<Result<CreateOrEditUserResult, UserActionFailure>> CreateUser(CreateUserMessage message) {
 		return userManager.Create(userLoginManager.GetLoggedInUser(message.AuthToken), message.Username, message.Password);
 	}
 	
-	private Task<ImmutableArray<UserInfo>> GetUsers(GetUsersMessage message) {
-		return userManager.GetAll();
-	}
-	
-	private Task<ImmutableArray<RoleInfo>> GetRoles(GetRolesMessage message) {
-		return roleManager.GetAll();
-	}
-	
-	private Task<ImmutableDictionary<Guid, ImmutableArray<Guid>>> GetUserRoles(GetUserRolesMessage message) {
-		return userRoleManager.GetUserRoles(message.UserGuids);
+	private Task<Result<CreateOrEditUserResult, UserActionFailure>> EditUser(EditUserMessage message) {
+		return userManager.Edit(userLoginManager.GetLoggedInUser(message.AuthToken), message.UserGuid, message.Username);
 	}
 	
 	private Task<Result<ChangeUserRolesResult, UserActionFailure>> ChangeUserRoles(ChangeUserRolesMessage message) {
-		return userRoleManager.ChangeUserRoles(userLoginManager.GetLoggedInUser(message.AuthToken), message.SubjectUserGuid, message.AddToRoleGuids, message.RemoveFromRoleGuids);
+		return userManager.ChangeUserRoles(userLoginManager.GetLoggedInUser(message.AuthToken), message.SubjectUserGuid, message.AddToRoleGuids, message.RemoveFromRoleGuids);
 	}
 	
 	private Task<Result<DeleteUserResult, UserActionFailure>> DeleteUser(DeleteUserMessage message) {

@@ -43,16 +43,15 @@
     public List<RoleItem> RoleItems { get; set; } = [];
   }
 
-  protected override async Task BeforeShown(UserInfo user) {
+  protected override async Task BeforeShown(User user) {
     var allRoles = await RoleManager.GetAll(CancellationToken);
     this.allRolesByGuid = allRoles.ToImmutableDictionary(static role => role.Guid, static role => role);
 
-    var currentRoleGuids = await UserRoleManager.GetUserRoles(user.Guid, CancellationToken);
-    Form.RoleItems = [.. allRoles.Select(role => new RoleItem(role, currentRoleGuids.Contains(role.Guid)))];
+    Form.RoleItems = [.. allRoles.Select(role => new RoleItem(role, user.RoleGuids.Contains(role.Guid)))];
   }
 
-  protected override async Task<UserActionFailure?> DoEdit(AuthenticatedUser? authenticatedUser, UserInfo editedUser) {
-    var currentRoleGuids = await UserRoleManager.GetUserRoles(editedUser.Guid, CancellationToken);
+  protected override async Task<UserActionFailure?> DoEdit(AuthenticatedUser? authenticatedUser, User editedUser) {
+    var currentRoleGuids = editedUser.RoleGuids;
     var addToRoleGuids = ImmutableHashSet.CreateBuilder<Guid>();
     var removeFromRoleGuids = ImmutableHashSet.CreateBuilder<Guid>();
 
@@ -74,8 +73,8 @@
     return await DoChangeUserRoles(authenticatedUser, editedUser, addToRoleGuids.ToImmutable(), removeFromRoleGuids.ToImmutable());
   }
 
-  private async Task<UserActionFailure?> DoChangeUserRoles(AuthenticatedUser? authenticatedUser, UserInfo editedUser, ImmutableHashSet<Guid> addToRoleGuids, ImmutableHashSet<Guid> removeFromRoleGuids) {
-    var result = await UserRoleManager.ChangeUserRoles(authenticatedUser, editedUser.Guid, addToRoleGuids, removeFromRoleGuids, CancellationToken);
+  private async Task<UserActionFailure?> DoChangeUserRoles(AuthenticatedUser? authenticatedUser, User editedUser, ImmutableHashSet<Guid> addToRoleGuids, ImmutableHashSet<Guid> removeFromRoleGuids) {
+    var result = await UserRoleManager.ChangeUserRoles(authenticatedUser, editedUser.UserGuid, addToRoleGuids, removeFromRoleGuids, CancellationToken);
     if (!result) {
       return result.Error;
     }

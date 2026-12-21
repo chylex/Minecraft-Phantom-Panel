@@ -1,0 +1,115 @@
+﻿@using System.Collections.Immutable
+@using Phantom.Common.Data.Web.Users
+@using Phantom.Utils.Result
+@using Phantom.Web.Components.Forms.Model
+@using Phantom.Web.Services.Authorization
+@using Phantom.Web.Services.Users
+@inherits PhantomComponent
+@inject RoleManager RoleManager
+@inject UserRoleManager UserRoleManager
+
+<Form Model="form" OnSubmit="@Submit">
+  <FormCheckboxGroup Legend="Roles" LegendClass="semibold">
+    @foreach (var item in form.RoleItems) {
+      string inputName = "role-" + item.Role.Guid;
+      <FormCheckbox name="@inputName" Label="@item.Role.Name" @bind-Value="@item.Checked" />
+    }
+  </FormCheckboxGroup>
+
+  <PermissionView Permission="Permission.EditUsers">
+    <FormButtonSubmit Label="Save Roles" SuccessLabel="Roles Saved" />
+  </PermissionView>
+</Form>
+
+@code {
+
+  [Parameter, EditorRequired]
+  public User EditedUser { get; init; }
+
+  private ImmutableDictionary<Guid, RoleInfo> allRolesByGuid = ImmutableDictionary<Guid, RoleInfo>.Empty;
+
+  protected readonly EditUserRolesFormModel form = new ();
+
+  protected sealed class EditUserRolesFormModel : FormModel {
+    public List<RoleItem> RoleItems { get; set; } = [];
+  }
+
+  protected sealed class RoleItem(RoleInfo role, bool @checked) {
+    public RoleInfo Role { get; } = role;
+    public bool Checked { get; set; } = @checked;
+  }
+
+  private readonly record struct RoleChanges(ImmutableHashSet<Guid> AddedToRoleGuids, ImmutableHashSet<Guid> RemovedFromRoleGuids);
+
+  private RoleChanges DetermineRoleChanges() {
+    var addToRoleGuids = ImmutableHashSet.CreateBuilder<Guid>();
+    var removeFromRoleGuids = ImmutableHashSet.CreateBuilder<Guid>();
+
+    foreach (var item in form.RoleItems) {
+      var roleGuid = item.Role.Guid;
+
+      var shouldHaveRole = item.Checked;
+      if (shouldHaveRole == EditedUser.RoleGuids.Contains(roleGuid)) {
+        continue;
+      }
+
+      if (shouldHaveRole) {
+        addToRoleGuids.Add(roleGuid);
+      }
+      else {
+        removeFromRoleGuids.Add(roleGuid);
+      }
+    }
+
+    return new RoleChanges(addToRoleGuids.ToImmutable(), removeFromRoleGuids.ToImmutable());
+  }
+
+  protected override async Task OnInitializedAsync() {
+    var allRoles = await RoleManager.GetAll(CancellationToken);
+    this.allRolesByGuid = allRoles.ToImmutableDictionary(static role => role.Guid, static role => role);
+
+    form.RoleItems = [.. allRoles.Select(role => new RoleItem(role, EditedUser.RoleGuids.Contains(role.Guid)))];
+  }
+
+  private async Task Submit(EditContext context) {
+    var roleChanges = DetermineRoleChanges();
+    var result = await UserRoleManager.ChangeUserRoles(await GetAuthenticatedUser(), EditedUser.UserGuid, roleChanges.AddedToRoleGuids, roleChanges.RemovedFromRoleGuids, CancellationToken);
+
+    switch (result.Variant()) {
+      case Ok<ChangeUserRolesResult>({} innerResult):
+        var failedToAdd = roleChanges.AddedToRoleGuids.Except(innerResult.AddedToRoleGuids);
+        var failedToRemove = roleChanges.RemovedFromRoleGuids.Except(innerResult.RemovedFromRoleGuids);
+
+        if (failedToAdd.IsEmpty && failedToRemove.IsEmpty) {
+          form.SubmitModel.StopSubmitting();
+          break;
+        }
+
+        var errors = new List<string>();
+
+        foreach (var roleGuid in failedToAdd) {
+          errors.Add("Could not add role: " + GetRoleName(roleGuid));
+        }
+
+        foreach (var roleGuid in failedToRemove) {
+          errors.Add("Could not remove role: " + GetRoleName(roleGuid));
+        }
+
+        form.SubmitModel.StopSubmitting(string.Join("\n", errors));
+        break;
+
+      case Err<UserActionFailure>(UserActionFailure.NotAuthorized):
+        form.SubmitModel.StopSubmitting("You do not have permission to edit users.");
+        break;
+
+      default:
+        form.SubmitModel.StopSubmitting("Unknown error.");
+        break;
+    }
+  }
+
+  private string GetRoleName(Guid roleGuid) {
+    return allRolesByGuid.TryGetValue(roleGuid, out var role) ? role.Name : "?";
+  }
+
+}

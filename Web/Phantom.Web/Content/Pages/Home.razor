@@ -14,7 +14,7 @@
   private string? username = null;
 
   protected override async Task OnInitializedAsync() {
-    username = (await GetAuthenticatedUser())?.Info.Name;
+    username = (await GetAuthenticatedUser())?.User.Name;
   }
 
 }

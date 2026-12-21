@@ -118,7 +118,7 @@
 
     AgentManager.AgentsChanged.Subscribe(this, agents => {
       var sortedAgents = agents.Values
-                               .Where(agent => authenticatedUser.Info.HasAccessToAgent(agent.AgentGuid))
+                               .Where(agent => authenticatedUser.User.HasAccessToAgent(agent.AgentGuid))
                                .OrderBy(static agent => agent.Configuration.AgentName)
                                .ToImmutableArray();
 

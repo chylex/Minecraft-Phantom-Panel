@@ -6,7 +6,6 @@ using Phantom.Controller.Services.Events;
 using Phantom.Controller.Services.Instances;
 using Phantom.Controller.Services.Rpc;
 using Phantom.Controller.Services.Users;
-using Phantom.Controller.Services.Users.Sessions;
 using Phantom.Utils.Actor;
 using Phantom.Utils.Rpc.Runtime.Server;
 using Phantom.Utils.Rpc.Runtime.Tls;
@@ -22,17 +21,14 @@ public sealed class ControllerServices : IDisposable {
 	private MinecraftVersions MinecraftVersions { get; }
 	private MinecraftInstanceRecipes MinecraftInstanceRecipes { get; }
 	
-	private AuthenticatedUserCache AuthenticatedUserCache { get; }
 	private UserManager UserManager { get; }
 	private RoleManager RoleManager { get; }
-	private UserRoleManager UserRoleManager { get; }
 	private UserLoginManager UserLoginManager { get; }
 	private PermissionManager PermissionManager { get; }
+	private AuditLogManager AuditLogManager { get; }
 	
 	private AgentManager AgentManager { get; }
 	private InstanceLogManager InstanceLogManager { get; }
-	
-	private AuditLogManager AuditLogManager { get; }
 	private EventLogManager EventLogManager { get; }
 	
 	public IRpcServerClientAuthProvider AgentAuthProvider { get; }
@@ -53,30 +49,28 @@ public sealed class ControllerServices : IDisposable {
 		this.MinecraftVersions = new MinecraftVersions();
 		this.MinecraftInstanceRecipes = new MinecraftInstanceRecipes(MinecraftVersions);
 		
-		this.AuthenticatedUserCache = new AuthenticatedUserCache();
-		this.UserManager = new UserManager(AuthenticatedUserCache, ControllerState, dbProvider);
+		this.UserManager = new UserManager(ControllerState, dbProvider, cancellationToken);
 		this.RoleManager = new RoleManager(dbProvider);
-		this.UserRoleManager = new UserRoleManager(AuthenticatedUserCache, ControllerState, dbProvider);
-		this.UserLoginManager = new UserLoginManager(AuthenticatedUserCache, dbProvider);
+		this.UserLoginManager = new UserLoginManager(dbProvider, ControllerState);
 		this.PermissionManager = new PermissionManager(dbProvider);
+		this.AuditLogManager = new AuditLogManager(dbProvider);
 		
 		this.AgentManager = new AgentManager(ActorSystem, new AgentConnectionKeys(agentCertificateThumbprint), ControllerState, MinecraftInstanceRecipes, dbProvider, cancellationToken);
 		this.InstanceLogManager = new InstanceLogManager();
-		
-		this.AuditLogManager = new AuditLogManager(dbProvider);
 		this.EventLogManager = new EventLogManager(ControllerState, ActorSystem, dbProvider, shutdownCancellationToken);
 		
 		this.AgentAuthProvider = new AgentClientAuthProvider(AgentManager);
 		this.AgentHandshake = new AgentClientHandshake(AgentManager);
 		this.AgentRegistrar = new AgentClientRegistrar(ActorSystem, AgentManager, InstanceLogManager, EventLogManager);
-		this.WebRegistrar = new WebClientRegistrar(ActorSystem, ControllerState, InstanceLogManager, UserManager, RoleManager, UserRoleManager, UserLoginManager, AuditLogManager, AgentManager, MinecraftVersions, EventLogManager);
+		this.WebRegistrar = new WebClientRegistrar(ActorSystem, ControllerState, InstanceLogManager, UserManager, RoleManager, UserLoginManager, AuditLogManager, AgentManager, MinecraftVersions, EventLogManager);
 	}
 	
 	public async Task Initialize() {
 		await DatabaseMigrator.Run(dbProvider, cancellationToken);
-		await AgentManager.Initialize();
 		await PermissionManager.Initialize();
 		await RoleManager.Initialize();
+		await UserManager.Initialize();
+		await AgentManager.Initialize();
 	}
 	
 	public void Dispose() {

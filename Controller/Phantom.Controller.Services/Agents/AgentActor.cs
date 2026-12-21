@@ -234,8 +234,8 @@ sealed class AgentActor : ReceiveActor<AgentActor.ICommand>, IWithTimers {
 	
 	private async Task Initialize(InitializeCommand command) {
 		ImmutableArray<InstanceEntity> instanceEntities;
-		await using (var ctx = dbProvider.Eager()) {
-			instanceEntities = await ctx.Instances.Where(instance => instance.AgentGuid == agentGuid).AsAsyncEnumerable().ToImmutableArrayCatchingExceptionsAsync(OnException, cancellationToken);
+		await using (var db = dbProvider.Get()) {
+			instanceEntities = await db.Instances.Where(i => i.AgentGuid == agentGuid).AsAsyncEnumerable().ToImmutableArrayCatchingExceptionsAsync(OnException, cancellationToken);
 		}
 		
 		static void OnException(Exception e) {

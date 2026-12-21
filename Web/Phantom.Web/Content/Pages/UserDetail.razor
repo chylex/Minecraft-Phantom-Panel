@@ -1,0 +1,56 @@
+﻿@page "/users/{UserGuid:guid}"
+@page "/users/{UserGuid:guid}/{Tab}"
+@attribute [Authorize(Permission.ViewUsersPolicy)]
+@using Phantom.Common.Data.Web.Users
+@using Phantom.Web.Services.Users
+@inherits PhantomComponent
+@inject UserManager UserManager
+
+@if (isLoading) {
+  <Content Title="User">
+    <p>Loading...</p>
+  </Content>
+  return;
+}
+
+@if (User == null) {
+  <Content Title="User Not Found">
+    <p>Return to <a href="users">all users</a>.</p>
+  </Content>
+  return;
+}
+
+<Header Title="@("User: " + User.Name)" />
+<TabPanel BaseUrl="@("users/" + UserGuid)" ActiveTabPath="@Tab">
+
+  <Tab Title="Basic Information" Path="info">
+    <UserEditInformationForm EditedUser="User" />
+  </Tab>
+
+  <Tab Title="Permissions" Path="permissions">
+    <UserEditPermissionsForm EditedUser="User" />
+  </Tab>
+
+</TabPanel>
+
+@code {
+
+  [Parameter]
+  public Guid UserGuid { get; init; }
+
+  [Parameter]
+  public string? Tab { get; init; }
+
+  private User? User { get; set; }
+  private bool isLoading = true;
+
+  protected override void OnInitialized() {
+    UserManager.UsersChanged.Subscribe(this, newUsers => {
+      User = newUsers.GetValueOrDefault(UserGuid);
+      InvokeAsync(StateHasChanged);
+    });
+
+    isLoading = false;
+  }
+
+}

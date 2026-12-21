@@ -2,24 +2,31 @@
 using Phantom.Common.Data.Java;
 using Phantom.Common.Data.Web.Agent;
 using Phantom.Common.Data.Web.Instance;
+using Phantom.Common.Data.Web.Users;
 using Phantom.Utils.Actor.Event;
 
 namespace Phantom.Controller.Services;
 
+using AgentDictionary = ImmutableDictionary<Guid, Agent>;
+using AgentJavaRuntimesDictionary = ImmutableDictionary<Guid, ImmutableArray<TaggedJavaRuntime>>;
+using InstanceDictionary = ImmutableDictionary<Guid, Instance>;
+using UserDictionary = ImmutableDictionary<Guid, User>;
+
 sealed class ControllerState {
-	private readonly ObservableState<ImmutableDictionary<Guid, Agent>> agentsByGuid = new (ImmutableDictionary<Guid, Agent>.Empty);
-	private readonly ObservableState<ImmutableDictionary<Guid, ImmutableArray<TaggedJavaRuntime>>> agentJavaRuntimesByGuid = new (ImmutableDictionary<Guid, ImmutableArray<TaggedJavaRuntime>>.Empty);
-	private readonly ObservableState<ImmutableDictionary<Guid, Instance>> instancesByGuid = new (ImmutableDictionary<Guid, Instance>.Empty);
+	private readonly ObservableState<AgentDictionary> agentsByGuid = new (AgentDictionary.Empty);
+	private readonly ObservableState<AgentJavaRuntimesDictionary> agentJavaRuntimesByGuid = new (AgentJavaRuntimesDictionary.Empty);
+	private readonly ObservableState<InstanceDictionary> instancesByGuid = new (InstanceDictionary.Empty);
+	private readonly ObservableState<UserDictionary> usersByGuid = new (UserDictionary.Empty);
 	
-	public ImmutableDictionary<Guid, Agent> AgentsByGuid => agentsByGuid.State;
-	public ImmutableDictionary<Guid, ImmutableArray<TaggedJavaRuntime>> AgentJavaRuntimesByGuid => agentJavaRuntimesByGuid.State;
-	public ImmutableDictionary<Guid, Instance> InstancesByGuid => instancesByGuid.State;
+	public AgentDictionary AgentsByGuid => agentsByGuid.State;
+	public AgentJavaRuntimesDictionary AgentJavaRuntimesByGuid => agentJavaRuntimesByGuid.State;
+	public InstanceDictionary InstancesByGuid => instancesByGuid.State;
+	public UserDictionary UsersByGuid => usersByGuid.State;
 	
-	public ObservableState<ImmutableDictionary<Guid, Agent>>.Receiver AgentsByGuidReceiver => agentsByGuid.ReceiverSide;
-	public ObservableState<ImmutableDictionary<Guid, ImmutableArray<TaggedJavaRuntime>>>.Receiver AgentJavaRuntimesByGuidReceiver => agentJavaRuntimesByGuid.ReceiverSide;
-	public ObservableState<ImmutableDictionary<Guid, Instance>>.Receiver InstancesByGuidReceiver => instancesByGuid.ReceiverSide;
-	
-	public event EventHandler<Guid>? UserUpdatedOrDeleted;
+	public ObservableState<AgentDictionary>.Receiver AgentsByGuidReceiver => agentsByGuid.ReceiverSide;
+	public ObservableState<AgentJavaRuntimesDictionary>.Receiver AgentJavaRuntimesByGuidReceiver => agentJavaRuntimesByGuid.ReceiverSide;
+	public ObservableState<InstanceDictionary>.Receiver InstancesByGuidReceiver => instancesByGuid.ReceiverSide;
+	public ObservableState<UserDictionary>.Receiver UsersByGuidReceiver => usersByGuid.ReceiverSide;
 	
 	public void UpdateAgent(Agent agent) {
 		agentsByGuid.PublisherSide.Publish(static (agentsByGuid, agent) => agentsByGuid.SetItem(agent.AgentGuid, agent), agent);
@@ -33,7 +40,11 @@ sealed class ControllerState {
 		instancesByGuid.PublisherSide.Publish(static (instancesByGuid, instance) => instancesByGuid.SetItem(instance.InstanceGuid, instance), instance);
 	}
 	
-	public void UpdateOrDeleteUser(Guid userGuid) {
-		UserUpdatedOrDeleted?.Invoke(sender: null, userGuid);
+	public void UpdateUser(User user) {
+		usersByGuid.PublisherSide.Publish(static (usersByGuid, user) => usersByGuid.SetItem(user.UserGuid, user), user);
+	}
+	
+	public void ForgetUser(Guid userGuid) {
+		usersByGuid.PublisherSide.Publish(static (usersByGuid, userGuid) => usersByGuid.Remove(userGuid), userGuid);
 	}
 }

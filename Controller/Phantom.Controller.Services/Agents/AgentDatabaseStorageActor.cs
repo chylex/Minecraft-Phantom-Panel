@@ -1,8 +1,8 @@
 ﻿using Akka.Actor;
 using Phantom.Common.Data.Web.Agent;
 using Phantom.Controller.Database;
-using Phantom.Controller.Database.Entities;
-using Phantom.Controller.Database.Repositories;
+using Phantom.Controller.Database.Extensions;
+using Phantom.Controller.Database.Helpers;
 using Phantom.Utils.Actor;
 using Phantom.Utils.Logging;
 using Phantom.Utils.Rpc;
@@ -37,10 +37,6 @@ sealed class AgentDatabaseStorageActor : ReceiveActor<AgentDatabaseStorageActor.
 		ReceiveAsync<FlushAgentRuntimeInfoCommand>(FlushAgentRuntimeInfo);
 	}
 	
-	private ValueTask<AgentEntity?> FindAgentEntity(ILazyDbContext db) {
-		return db.Ctx.Agents.FindAsync([agentGuid], cancellationToken);
-	}
-	
 	public interface ICommand;
 	
 	public sealed record StoreAgentConfigurationCommand(Guid AuditLogUserGuid, AgentConfiguration Configuration) : ICommand;
@@ -54,16 +50,16 @@ sealed class AgentDatabaseStorageActor : ReceiveActor<AgentDatabaseStorageActor.
 		
 		bool wasCreated;
 		
-		await using (var db = dbProvider.Lazy()) {
-			var entity = db.Ctx.AgentUpsert.Fetch(agentGuid, out wasCreated);
+		await using (var db = dbProvider.Get()) {
+			var agentEntity = db.AgentUpsert.Fetch(agentGuid, out wasCreated);
 			
 			if (wasCreated) {
-				entity.AuthSecret = AuthSecret.Generate();
+				agentEntity.AuthSecret = AuthSecret.Generate();
 			}
 			
-			entity.Name = command.Configuration.AgentName;
+			agentEntity.Name = command.Configuration.AgentName;
 			
-			var auditLogWriter = new AuditLogRepository(db).Writer(command.AuditLogUserGuid);
+			var auditLogWriter = new AuditLogWriter(db, command.AuditLogUserGuid);
 			if (wasCreated) {
 				auditLogWriter.AgentCreated(agentGuid);
 			}
@@ -71,11 +67,16 @@ sealed class AgentDatabaseStorageActor : ReceiveActor<AgentDatabaseStorageActor.
 				auditLogWriter.AgentEdited(agentGuid);
 			}
 			
-			await db.Ctx.SaveChangesAsync(cancellationToken);
+			await db.SaveChangesAsync(cancellationToken);
 		}
 		
-		string action = wasCreated ? "Created" : "Edited";
-		Logger.Information(action + " agent \"{AgentName}\" (GUID {AgentGuid}) in database.", command.Configuration.AgentName, agentGuid);
+		// ReSharper disable once ConvertIfStatementToConditionalTernaryExpression
+		if (wasCreated) {
+			Logger.Information("Created agent \"{AgentName}\" (GUID {AgentGuid}) in database.", command.Configuration.AgentName, agentGuid);
+		}
+		else {
+			Logger.Information("Edited agent \"{AgentName}\" (GUID {AgentGuid}) in database.", command.Configuration.AgentName, agentGuid);
+		}
 	}
 	
 	private void StoreAgentRuntimeInfo(StoreAgentRuntimeInfoCommand command) {
@@ -100,24 +101,24 @@ sealed class AgentDatabaseStorageActor : ReceiveActor<AgentDatabaseStorageActor.
 		
 		string agentName;
 		
-		await using (var db = dbProvider.Lazy()) {
-			var entity = await FindAgentEntity(db);
-			if (entity == null) {
+		await using (var db = dbProvider.Get()) {
+			var agentEntity = await db.Agents.FindByGuid(agentGuid, cancellationToken);
+			if (agentEntity == null) {
 				return;
 			}
 			
-			agentName = entity.Name;
+			agentName = agentEntity.Name;
 			
 			try {
-				entity.ProtocolVersion = storeRuntimeInfoCommand.RuntimeInfo.VersionInfo?.ProtocolVersion;
-				entity.BuildVersion = storeRuntimeInfoCommand.RuntimeInfo.VersionInfo?.BuildVersion;
-				entity.MaxInstances = storeRuntimeInfoCommand.RuntimeInfo.MaxInstances;
-				entity.MaxMemory = storeRuntimeInfoCommand.RuntimeInfo.MaxMemory;
+				agentEntity.ProtocolVersion = storeRuntimeInfoCommand.RuntimeInfo.VersionInfo?.ProtocolVersion;
+				agentEntity.BuildVersion = storeRuntimeInfoCommand.RuntimeInfo.VersionInfo?.BuildVersion;
+				agentEntity.MaxInstances = storeRuntimeInfoCommand.RuntimeInfo.MaxInstances;
+				agentEntity.MaxMemory = storeRuntimeInfoCommand.RuntimeInfo.MaxMemory;
 				
-				await db.Ctx.SaveChangesAsync(cancellationToken);
+				await db.SaveChangesAsync(cancellationToken);
 			} catch (Exception e) {
 				ScheduleFlush(TimeSpan.FromSeconds(10));
-				Logger.Error(e, "Could not update agent \"{AgentName}\" (GUID {AgentGuid}) in database.", entity.Name, agentGuid);
+				Logger.Error(e, "Could not update agent \"{AgentName}\" (GUID {AgentGuid}) in database.", agentEntity.Name, agentGuid);
 				return;
 			}
 		}
