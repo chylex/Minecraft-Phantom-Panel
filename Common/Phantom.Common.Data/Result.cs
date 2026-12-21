@@ -47,7 +47,7 @@ public sealed partial class Result<TValue, TError> {
 		return hasValue ? value! : errorConverter(error!);
 	}
 	
-	public Utils.Result.Result Variant() {
+	public Utils.Result.Result<TValue, TError> Variant() {
 		return hasValue ? new Ok<TValue>(Value) : new Err<TError>(Error);
 	}
 	
