@@ -1,5 +1,3 @@
 ﻿namespace Phantom.Utils.Result;
 
-public abstract record Result {
-	private protected Result() {}
-}
+public union Result<TValue, TError>(Ok<TValue>, Err<TError>);
