@@ -8,7 +8,7 @@
 @inject AgentManager AgentManager
 @inject Navigation Navigation
 
-<Form Model="form" OnSubmit="@AddOrEditAgent">
+<Form Model="form" OnSubmit="@Submit">
   <FormField Label="Agent Name" @bind-Value="form.AgentName">
     <FormTextInput />
   </FormField>
@@ -21,12 +21,12 @@
   [Parameter, EditorRequired]
   public Agent? EditedAgent { get; init; }
 
-  private ConfigureAgentFormModel form = null!;
+  private readonly EditAgentFormModel form = new ();
 
-  private sealed class ConfigureAgentFormModel : FormModel {
+  private sealed class EditAgentFormModel : FormModel {
     public string AgentName { get; set; } = string.Empty;
 
-    public ConfigureAgentFormModel() {
+    public EditAgentFormModel() {
       Field(() => AgentName)
         .NotBlank("Agent Name is required.")
         .MaxLength(maxLength: 100, "Agent Name must be at most 100 characters.");
@@ -34,15 +34,13 @@
   }
 
   protected override void OnInitialized() {
-    form = new ConfigureAgentFormModel();
-
     if (EditedAgent != null) {
       var configuration = EditedAgent.Configuration;
       form.AgentName = configuration.AgentName;
     }
   }
 
-  private async Task AddOrEditAgent(EditContext context) {
+  private async Task Submit(EditContext context) {
     await form.SubmitModel.StartSubmitting();
 
     var agentGuid = EditedAgent?.AgentGuid ?? Guid.NewGuid();

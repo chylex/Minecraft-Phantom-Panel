@@ -6,12 +6,12 @@ using Phantom.Common.Data.Web.Users;
 namespace Phantom.Web.Utils;
 
 static class Messages {
-	public static string ToSentences(this AddUserError error, string delimiter) {
+	public static string ToSentences(this UserValidationError error, string delimiter) {
 		return error switch {
-			AddUserError.NameIsInvalid e     => e.Violation.ToSentence(),
-			AddUserError.PasswordIsInvalid e => string.Join(delimiter, e.Violations.Select(static v => v.ToSentence())),
-			AddUserError.NameAlreadyExists   => "Username is already occupied.",
-			_                                => "Unknown error.",
+			UserValidationError.UserNotFound        => "User not found.",
+			UserValidationError.NameAlreadyExists   => "Username is already occupied.",
+			UserValidationError.NameIsInvalid e     => e.Violation.ToSentence(),
+			UserValidationError.PasswordIsInvalid e => string.Join(delimiter, e.Violations.Select(static v => v.ToSentence())),
 		};
 	}
 	

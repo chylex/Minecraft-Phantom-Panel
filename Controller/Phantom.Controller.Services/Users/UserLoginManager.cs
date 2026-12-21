@@ -3,21 +3,22 @@ using System.Security.Cryptography;
 using Phantom.Common.Data;
 using Phantom.Common.Data.Web.Users;
 using Phantom.Controller.Database;
-using Phantom.Controller.Database.Repositories;
+using Phantom.Controller.Database.Extensions;
+using Phantom.Controller.Database.Helpers;
 
-namespace Phantom.Controller.Services.Users.Sessions;
+namespace Phantom.Controller.Services.Users;
 
 sealed class UserLoginManager {
 	private const int SessionIdBytes = 20;
 	
-	private readonly AuthenticatedUserCache authenticatedUserCache;
 	private readonly IDbContextProvider dbProvider;
+	private readonly ControllerState controllerState;
 	
 	private readonly UserSessionBucket[] sessionBuckets = new UserSessionBucket[256];
 	
-	public UserLoginManager(AuthenticatedUserCache authenticatedUserCache, IDbContextProvider dbProvider) {
-		this.authenticatedUserCache = authenticatedUserCache;
+	public UserLoginManager(IDbContextProvider dbProvider, ControllerState controllerState) {
 		this.dbProvider = dbProvider;
+		this.controllerState = controllerState;
 		
 		for (int i = 0; i < sessionBuckets.GetLength(0); i++) {
 			sessionBuckets[i] = new UserSessionBucket();
@@ -29,34 +30,26 @@ sealed class UserLoginManager {
 	}
 	
 	public async Task<Optional<LogInSuccess>> LogIn(string username, string password) {
-		Guid userGuid;
-		AuthenticatedUserInfo? authenticatedUserInfo;
+		User? user;
 		
-		await using (var db = dbProvider.Lazy()) {
-			var userRepository = new UserRepository(db);
-			
-			var user = await userRepository.GetByName(username);
-			if (user == null || !UserPasswords.Verify(password, user.PasswordHash)) {
+		await using (var db = dbProvider.Get()) {
+			var userView = await db.Users.SelectUserViewByUsername(username);
+			if (userView == null || !UserPasswords.Verify(password, userView.PasswordHash)) {
 				return default;
 			}
 			
-			authenticatedUserInfo = await authenticatedUserCache.Update(user, db);
-			if (authenticatedUserInfo == null) {
-				return default;
-			}
+			user = userView.ToUser();
 			
-			userGuid = user.UserGuid;
+			var auditLogWriter = new AuditLogWriter(db, user.UserGuid);
+			auditLogWriter.UserLoggedIn();
 			
-			var auditLogWriter = new AuditLogRepository(db).Writer(userGuid);
-			auditLogWriter.UserLoggedIn(user);
-			
-			await db.Ctx.SaveChangesAsync();
+			await db.SaveChangesAsync();
 		}
 		
 		var authToken = ImmutableArray.Create(RandomNumberGenerator.GetBytes(SessionIdBytes));
-		GetSessionBucket(authToken).Add(userGuid, authToken);
+		GetSessionBucket(authToken).Add(user.UserGuid, authToken);
 		
-		return new LogInSuccess(authenticatedUserInfo, authToken);
+		return new LogInSuccess(user, authToken);
 	}
 	
 	public async Task LogOut(Guid userGuid, ImmutableArray<byte> authToken) {
@@ -64,21 +57,21 @@ sealed class UserLoginManager {
 			return;
 		}
 		
-		await using var db = dbProvider.Lazy();
+		await using var db = dbProvider.Get();
 		
-		var auditLogWriter = new AuditLogRepository(db).Writer(userGuid);
+		var auditLogWriter = new AuditLogWriter(db, userGuid);
 		auditLogWriter.UserLoggedOut(userGuid);
 		
-		await db.Ctx.SaveChangesAsync();
+		await db.SaveChangesAsync();
 	}
 	
 	public LoggedInUser GetLoggedInUser(ImmutableArray<byte> authToken) {
 		var userGuid = GetSessionBucket(authToken).FindUserGuid(authToken);
-		return userGuid != null && authenticatedUserCache.TryGet(userGuid.Value, out var userInfo) ? new LoggedInUser(userInfo) : default;
+		return userGuid != null && controllerState.UsersByGuid.TryGetValue(userGuid.Value, out var user) ? new LoggedInUser(user) : default;
 	}
 	
-	public AuthenticatedUserInfo? GetAuthenticatedUser(Guid userGuid, ImmutableArray<byte> authToken) {
-		return authenticatedUserCache.TryGet(userGuid, out var userInfo) && GetSessionBucket(authToken).Contains(userGuid, authToken) ? userInfo : null;
+	public User? GetAuthenticatedUser(Guid userGuid, ImmutableArray<byte> authToken) {
+		return GetSessionBucket(authToken).Contains(userGuid, authToken) && controllerState.UsersByGuid.TryGetValue(userGuid, out var user) ? user : null;
 	}
 	
 	private sealed class UserSessionBucket {

@@ -14,14 +14,14 @@ public abstract class UserEditDialogBase : PhantomComponent {
 	public string DialogId { get; set; } = string.Empty;
 	
 	[Parameter]
-	public EventCallback<UserInfo> UserModified { get; set; }
+	public EventCallback<User> UserModified { get; set; }
 	
 	protected abstract FormModel Form { get; }
 	
-	private UserInfo? EditedUser { get; set; } = null;
+	private User? EditedUser { get; set; } = null;
 	protected string EditedUserName { get; private set; } = string.Empty;
 	
-	internal async Task Show(UserInfo user) {
+	internal async Task Show(User user) {
 		EditedUser = user;
 		EditedUserName = user.Name;
 		await BeforeShown(user);
@@ -30,7 +30,7 @@ public abstract class UserEditDialogBase : PhantomComponent {
 		await Dialog.Show();
 	}
 	
-	protected virtual Task BeforeShown(UserInfo user) {
+	protected virtual Task BeforeShown(User user) {
 		return Task.CompletedTask;
 	}
 	
@@ -60,7 +60,7 @@ public abstract class UserEditDialogBase : PhantomComponent {
 		}
 	}
 	
-	protected abstract Task<UserActionFailure?> DoEdit(AuthenticatedUser? authenticatedUser, UserInfo editedUser);
+	protected abstract Task<UserActionFailure?> DoEdit(AuthenticatedUser? authenticatedUser, User editedUser);
 	
 	protected async Task OnEditSuccess() {
 		await UserModified.InvokeAsync(EditedUser);

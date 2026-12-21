@@ -17,6 +17,6 @@ public sealed record Role(Guid Guid, string Name, ImmutableArray<Permission> Per
 		return new Guid(a: 0, b: 0, c: 0, d: 0, e: 0, f: 0, g: 0, h: 0, i: 0, j: 0, id);
 	}
 	
-	public static readonly Role Administrator = Register(SystemRoleGuid(1), "Administrator", [..Permission.All]);
+	public static readonly Role Administrator = Register(SystemRoleGuid(1), "Administrator", [.. Permission.All]);
 	public static readonly Role InstanceManager = Register(SystemRoleGuid(2), "Instance Manager", [Permission.ViewInstances, Permission.ViewInstanceLogs, Permission.CreateInstances, Permission.ControlInstances, Permission.ViewEvents]);
 }

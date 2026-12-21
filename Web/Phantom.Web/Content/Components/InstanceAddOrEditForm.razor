@@ -23,7 +23,7 @@
 @inject InstanceManager InstanceManager
 @inject Navigation Navigation
 
-<Form Model="form" OnSubmit="@AddOrEditInstance">
+<Form Model="form" OnSubmit="@Submit">
   @{ var selectedAgent = form.SelectedAgent; }
 
   <div class="form-field-sections">
@@ -299,7 +299,7 @@
     }
   }
 
-  private async Task AddOrEditInstance(EditContext context) {
+  private async Task Submit(EditContext context) {
     var selectedAgent = form.SelectedAgent;
     if (selectedAgent == null) {
       return;

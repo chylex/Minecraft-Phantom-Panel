@@ -1,22 +1,15 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Phantom.Common.Data.Web.Users;
 
 namespace Phantom.Controller.Database.Entities;
 
 [Table("Roles", Schema = "identity")]
-public sealed class RoleEntity {
+public sealed class RoleEntity(Guid roleGuid, string name) {
 	[Key]
-	public Guid RoleGuid { get; init; }
+	public Guid RoleGuid { get; init; } = roleGuid;
 	
-	public string Name { get; init; }
+	[MaxLength(255)]
+	public string Name { get; set; } = name;
 	
-	public RoleEntity(Guid roleGuid, string name) {
-		RoleGuid = roleGuid;
-		Name = name;
-	}
-	
-	public RoleInfo ToRoleInfo() {
-		return new RoleInfo(RoleGuid, Name);
-	}
+	public ICollection<PermissionEntity> Permissions { get; } = [];
 }

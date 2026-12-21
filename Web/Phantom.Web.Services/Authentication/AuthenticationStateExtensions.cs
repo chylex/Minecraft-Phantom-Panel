@@ -10,7 +10,7 @@ public static class AuthenticationStateExtensions {
 	}
 	
 	public static AuthenticatedUser? GetAuthenticatedUser(this ClaimsPrincipal claimsPrincipal) {
-		return claimsPrincipal is CustomClaimsPrincipal principal ? principal.User : null;
+		return claimsPrincipal is CustomClaimsPrincipal principal ? principal.AuthenticatedUser : null;
 	}
 	
 	public static PermissionSet GetPermissions(this AuthenticationState authenticationState) {
@@ -18,7 +18,7 @@ public static class AuthenticationStateExtensions {
 	}
 	
 	public static PermissionSet GetPermissions(this ClaimsPrincipal claimsPrincipal) {
-		return claimsPrincipal.GetAuthenticatedUser() is {} user ? user.Info.Permissions : PermissionSet.None;
+		return claimsPrincipal.GetAuthenticatedUser() is {} user ? user.User.Permissions : PermissionSet.None;
 	}
 	
 	public static bool CheckPermission(this AuthenticationState authenticationState, Permission permission) {

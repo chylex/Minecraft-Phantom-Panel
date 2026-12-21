@@ -22,8 +22,8 @@ public static class PhantomWebServices {
 		services.AddSingleton<EventLogManager>();
 		
 		services.AddSingleton<UserManager>();
-		services.AddSingleton<AuditLogManager>();
 		services.AddSingleton<UserSessionRefreshManager>();
+		services.AddSingleton<AuditLogManager>();
 		services.AddScoped<UserLoginManager>();
 		services.AddScoped<UserSessionBrowserStorage>();
 		
