@@ -21,12 +21,9 @@
     else if (Items.Count > 0) {
       <tbody>
         @foreach (var item in Items) {
-          var clickableRowContext = ItemUrl == null ? null : new TableClickableRowContext(ItemUrl.Invoke(item));
-          <tr class="@(clickableRowContext == null ? null : "clickable")">
-            <CascadingValue Value="clickableRowContext">
-              @ItemRow(item)
-            </CascadingValue>
-          </tr>
+          <Row Url="@(ItemUrl?.Invoke(item))">
+            @ItemRow(item)
+          </Row>
         }
       </tbody>
     }

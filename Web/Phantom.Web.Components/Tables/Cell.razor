@@ -1,4 +1,6 @@
-﻿<td @attributes="AdditionalAttributes">
+﻿@implements IDisposable
+
+<td @attributes="AdditionalAttributes">
   @if (url == null) {
     @ChildContent
   }
@@ -12,7 +14,7 @@
 @code {
 
   [CascadingParameter]
-  private TableClickableRowContext? ClickableRowContext { get; set; }
+  private Row? ParentRow { get; init; }
 
   [Parameter]
   public RenderFragment? ChildContent { get; set; }
@@ -21,8 +23,20 @@
   public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
   private string? url;
-  
-  protected override void OnParametersSet() {
-    url = ClickableRowContext?.GetUrlIfFirstCell();
+
+  internal void SetUrl(string? url) {
+    if (this.url != url) {
+      this.url = url;
+      StateHasChanged();
+    }
   }
+
+  protected override void OnInitialized() {
+    ParentRow?.AddCell(this);
+  }
+
+  public void Dispose() {
+    ParentRow?.RemoveCell(this);
+  }
+
 }

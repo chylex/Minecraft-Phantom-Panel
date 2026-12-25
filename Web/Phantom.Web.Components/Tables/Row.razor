@@ -1,0 +1,44 @@
+﻿<tr class="@(Url == null ? null : "clickable")">
+  <CascadingValue Value="this">
+    @ChildContent
+  </CascadingValue>
+</tr>
+
+@code {
+
+  [Parameter]
+  public string? Url { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+  private readonly List<Cell> cells = [];
+
+  internal void AddCell(Cell cell) {
+    if (Url == null) {
+      return;
+    }
+
+    if (!cells.Contains(cell)) {
+      cells.Add(cell);
+      UpdateCellUrls();
+    }
+  }
+
+  internal void RemoveCell(Cell cell) {
+    if (Url == null) {
+      return;
+    }
+
+    if (cells.Remove(cell)) {
+      UpdateCellUrls();
+    }
+  }
+
+  private void UpdateCellUrls() {
+    for (int index = 0; index < cells.Count; index++) {
+      cells[index].SetUrl(index == 0 ? Url : null);
+    }
+  }
+
+}
