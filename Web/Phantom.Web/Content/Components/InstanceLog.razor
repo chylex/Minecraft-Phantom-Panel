@@ -35,7 +35,7 @@
 
   protected override async Task OnAfterRenderAsync(bool firstRender) {
     if (firstRender) {
-      PageJs = await Js.InvokeAsync<IJSObjectReference>("import", "./Content/Components/InstanceLog.razor.js");
+      PageJs = await LoadModule(Js, "./Content/Components/InstanceLog.razor.js");
       await RecheckPermissions();
       StateHasChanged();
 
@@ -60,7 +60,7 @@
 
     if (!await CheckPermission(Permission.ViewInstanceLogs)) {
       await Task.Yield();
-      Dispose();
+      await DisposeAsync();
       instanceLogs = new RingBuffer<InstanceLogLine>(0);
     }
   }
