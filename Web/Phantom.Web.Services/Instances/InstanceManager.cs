@@ -5,7 +5,6 @@ using Phantom.Common.Data.Web.Instance;
 using Phantom.Common.Data.Web.Users;
 using Phantom.Common.Messages.Web.ToController;
 using Phantom.Utils.Events;
-using Phantom.Utils.Logging;
 using Phantom.Web.Services.Authentication;
 using Phantom.Web.Services.Rpc;
 
@@ -14,7 +13,7 @@ namespace Phantom.Web.Services.Instances;
 using InstanceDictionary = ImmutableDictionary<Guid, Instance>;
 
 public sealed class InstanceManager(ControllerConnection controllerConnection) {
-	private readonly SimpleObservableState<InstanceDictionary> instances = new (PhantomLogger.Create<InstanceManager>("Instances"), InstanceDictionary.Empty);
+	private readonly SimpleObservableState<InstanceDictionary> instances = new (InstanceDictionary.Empty);
 	
 	public EventSubscribers<InstanceDictionary> InstancesChanged => instances.Subs;
 	

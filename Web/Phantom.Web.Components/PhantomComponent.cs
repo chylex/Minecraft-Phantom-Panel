@@ -1,13 +1,14 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Phantom.Common.Data.Web.Users;
+using Phantom.Utils.Events;
 using Phantom.Utils.Logging;
 using Phantom.Web.Services.Authentication;
 using ILogger = Serilog.ILogger;
 
 namespace Phantom.Web.Components;
 
-public abstract class PhantomComponent : ComponentBase, IDisposable {
+public abstract class PhantomComponent : ComponentBase, IEventSubscriber, IDisposable {
 	private static readonly ILogger Logger = PhantomLogger.Create<PhantomComponent>();
 	
 	[CascadingParameter]
@@ -16,6 +17,8 @@ public abstract class PhantomComponent : ComponentBase, IDisposable {
 	private readonly CancellationTokenSource cancellationTokenSource = new ();
 	
 	protected CancellationToken CancellationToken => cancellationTokenSource.Token;
+	
+	public event EventHandler? Disposed;
 	
 	protected async Task<AuthenticatedUser?> GetAuthenticatedUser() {
 		var authenticationState = await AuthenticationStateTask;
@@ -34,6 +37,10 @@ public abstract class PhantomComponent : ComponentBase, IDisposable {
 	public void Dispose() {
 		cancellationTokenSource.Cancel();
 		cancellationTokenSource.Dispose();
+		
+		Disposed?.Invoke(this, EventArgs.Empty);
+		Disposed = null;
+		
 		OnDisposed();
 		GC.SuppressFinalize(this);
 	}

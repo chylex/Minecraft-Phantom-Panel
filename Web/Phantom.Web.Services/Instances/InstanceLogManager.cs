@@ -2,8 +2,6 @@
 using System.Collections.Immutable;
 using Phantom.Utils.Collections;
 using Phantom.Utils.Events;
-using Phantom.Utils.Logging;
-using ILogger = Serilog.ILogger;
 
 namespace Phantom.Web.Services.Instances;
 
@@ -13,7 +11,7 @@ public sealed class InstanceLogManager {
 	private readonly ConcurrentDictionary<Guid, ObservableInstanceLogs> logsByInstanceGuid = new ();
 	
 	private ObservableInstanceLogs GetInstanceLogs(Guid instanceGuid) {
-		return logsByInstanceGuid.GetOrAdd(instanceGuid, static _ => new ObservableInstanceLogs(PhantomLogger.Create<InstanceLogManager, ObservableInstanceLogs>()));
+		return logsByInstanceGuid.GetOrAdd(instanceGuid, static _ => new ObservableInstanceLogs());
 	}
 	
 	internal void AddLines(Guid instanceGuid, ImmutableArray<string> lines) {
@@ -26,8 +24,6 @@ public sealed class InstanceLogManager {
 	
 	private sealed class ObservableInstanceLogs : ObservableState<RingBuffer<string>> {
 		private readonly RingBuffer<string> log = new (RetainedLines);
-		
-		public ObservableInstanceLogs(ILogger logger) : base(logger) {}
 		
 		public void Add(ImmutableArray<string> lines) {
 			foreach (var line in lines) {
