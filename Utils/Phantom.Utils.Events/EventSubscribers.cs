@@ -1,24 +1,24 @@
 ﻿using Phantom.Utils.Collections;
-using Serilog;
 
 namespace Phantom.Utils.Events;
 
 public class EventSubscribers<T> {
 	private readonly RwLockedDictionary<object, Action<T>> subscribers = new (capacity: 1, LockRecursionPolicy.NoRecursion);
-	private readonly ILogger logger;
 	
-	internal EventSubscribers(ILogger logger) {
-		this.logger = logger;
+	internal EventSubscribers() {}
+	
+	public virtual void Subscribe(IEventSubscriber subscriber, Action<T> action) {
+		subscribers[subscriber] = action;
+		subscriber.Disposed += OnSubscriberDisposed;
 	}
 	
-	public virtual void Subscribe(object owner, Action<T> subscriber) {
-		subscribers[owner] = subscriber;
-	}
-	
-	public virtual void Unsubscribe(object owner) {
-		if (!subscribers.Remove(owner)) {
-			logger.Warning("Tried unsubscribing an object that was not subscribed: {Owner}", owner);
+	private void OnSubscriberDisposed(object? sender, EventArgs args) {
+		if (sender is not IEventSubscriber subscriber) {
+			return;
 		}
+		
+		subscribers.Remove(subscriber);
+		subscriber.Disposed -= OnSubscriberDisposed;
 	}
 	
 	internal void Publish(T eventData) {

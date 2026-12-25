@@ -128,8 +128,4 @@
     });
   }
 
-  protected override void OnDisposed() {
-    AgentManager.AgentsChanged.Unsubscribe(this);
-  }
-
 }

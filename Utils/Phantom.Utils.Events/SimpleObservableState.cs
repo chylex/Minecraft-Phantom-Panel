@@ -1,8 +1,6 @@
-﻿using Serilog;
+﻿namespace Phantom.Utils.Events;
 
-namespace Phantom.Utils.Events;
-
-public sealed class SimpleObservableState<T>(ILogger logger, T initialValue) : ObservableState<T>(logger) {
+public sealed class SimpleObservableState<T>(T initialValue) : ObservableState<T> {
 	public T Value { get; private set; } = initialValue;
 	
 	public void SetTo(T newValue) {

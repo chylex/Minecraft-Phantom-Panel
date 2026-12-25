@@ -1,12 +1,10 @@
-﻿using Serilog;
-
-namespace Phantom.Utils.Events;
+﻿namespace Phantom.Utils.Events;
 
 public abstract class ObservableState<T> {
 	public EventSubscribers<T> Subs { get; }
 	
-	protected ObservableState(ILogger logger) {
-		Subs = new Subscribers(logger, this);
+	protected ObservableState() {
+		Subs = new Subscribers(this);
 	}
 	
 	protected void Update() {
@@ -15,10 +13,10 @@ public abstract class ObservableState<T> {
 	
 	protected abstract T GetData();
 	
-	private sealed class Subscribers(ILogger logger, ObservableState<T> observer) : EventSubscribers<T>(logger) {
-		public override void Subscribe(object owner, Action<T> subscriber) {
-			base.Subscribe(owner, subscriber);
-			subscriber(observer.GetData());
+	private sealed class Subscribers(ObservableState<T> observer) : EventSubscribers<T> {
+		public override void Subscribe(IEventSubscriber subscriber, Action<T> action) {
+			base.Subscribe(subscriber, action);
+			action(observer.GetData());
 		}
 	}
 }

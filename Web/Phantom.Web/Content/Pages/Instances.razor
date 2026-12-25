@@ -99,9 +99,4 @@
     });
   }
 
-  protected override void OnDisposed() {
-    AgentManager.AgentsChanged.Unsubscribe(this);
-    InstanceManager.InstancesChanged.Unsubscribe(this);
-  }
-
 }

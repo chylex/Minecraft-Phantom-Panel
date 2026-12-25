@@ -4,7 +4,6 @@ using Phantom.Common.Data.Web.Agent;
 using Phantom.Common.Data.Web.Users;
 using Phantom.Common.Messages.Web.ToController;
 using Phantom.Utils.Events;
-using Phantom.Utils.Logging;
 using Phantom.Web.Services.Authentication;
 using Phantom.Web.Services.Rpc;
 
@@ -13,7 +12,7 @@ namespace Phantom.Web.Services.Agents;
 using AgentDictionary = ImmutableDictionary<Guid, Agent>;
 
 public sealed class AgentManager(ControllerConnection controllerConnection) {
-	private readonly SimpleObservableState<AgentDictionary> agents = new (PhantomLogger.Create<AgentManager>("Agents"), AgentDictionary.Empty);
+	private readonly SimpleObservableState<AgentDictionary> agents = new (AgentDictionary.Empty);
 	
 	public EventSubscribers<AgentDictionary> AgentsChanged => agents.Subs;
 	
