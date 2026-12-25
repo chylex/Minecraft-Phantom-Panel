@@ -382,6 +382,16 @@ a {
   position: relative;
   text-decoration: none;
   
+  p &:not(.button) {
+    color: var(--ui-primary);
+    border-bottom: 1px solid transparent;
+    transition: border-bottom-color var(--default-transition-duration) var(--default-transition-timing-function);
+    
+    &:hover {
+      border-bottom-color: var(--ui-primary);
+    }
+  }
+  
   &.button {
     display: inline-flex;
   }
