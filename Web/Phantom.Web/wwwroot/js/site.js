@@ -50,7 +50,7 @@ function updateActiveTabIndicator(tabList, firstTime) {
 	}
 	
 	if (firstTime) {
-		setTimeout(() => indicator.classList.add("animated"), 0);
+		setTimeout(() => indicator.classList.add("animated"), 50);
 	}
 }
 
