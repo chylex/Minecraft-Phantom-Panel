@@ -19,10 +19,6 @@ sealed class RpcFrameReader<TSentMessage, TReceivedMessage>(
 	private readonly ushort maxConcurrentlyHandledMessages = connectionParameters.MaxConcurrentlyHandledMessages;
 	private readonly SemaphoreSlim messageHandlingSemaphore = new (connectionParameters.MaxConcurrentlyHandledMessages);
 	
-	public void OnSessionTerminationFrame() {
-		messageHandler.Receiver.OnSessionTerminated();
-	}
-	
 	public ValueTask OnPingFrame(DateTimeOffset pingTime, CancellationToken cancellationToken) {
 		messageHandler.OnPing();
 		return frameSender.SendPong(pingTime, cancellationToken);

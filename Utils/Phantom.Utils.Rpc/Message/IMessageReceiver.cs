@@ -2,9 +2,8 @@
 
 namespace Phantom.Utils.Rpc.Message;
 
-public interface IMessageReceiver<TMessageBase> {
+public interface IMessageReceiver<TMessageBase> : IAsyncDisposable {
 	void OnSessionRestarted();
-	Task OnSessionTerminated();
 	
 	void OnPing();
 	void OnMessage(TMessageBase message);
@@ -12,10 +11,6 @@ public interface IMessageReceiver<TMessageBase> {
 	
 	class Actor(ActorRef<TMessageBase> actor) : IMessageReceiver<TMessageBase> {
 		public virtual void OnSessionRestarted() {}
-		
-		public virtual Task OnSessionTerminated() {
-			return actor.Stop();
-		}
 		
 		public virtual void OnPing() {}
 		
@@ -25,6 +20,11 @@ public interface IMessageReceiver<TMessageBase> {
 		
 		public Task<TReply> OnMessage<TMessage, TReply>(TMessage message, CancellationToken cancellationToken = default) where TMessage : TMessageBase, ICanReply<TReply> {
 			return actor.Request(message, cancellationToken);
+		}
+		
+		public virtual async ValueTask DisposeAsync() {
+			await actor.Stop();
+			GC.SuppressFinalize(this);
 		}
 	}
 }

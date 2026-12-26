@@ -132,6 +132,12 @@ public sealed class RpcClient<TClientToServerMessage, TServerToClientMessage> : 
 				logger.Information("Server closed session.");
 			}
 		} finally {
+			try {
+				await messageReceiver.DisposeAsync();
+			} catch (Exception e) {
+				logger.Error(e, "Could not dispose message receiver.");
+			}
+			
 			if (sessionState.HasValue) {
 				await ShutdownSessionState(sessionState.Value);
 			}

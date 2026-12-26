@@ -209,17 +209,25 @@ public sealed class RpcServer<TClientToServerMessage, TServerToClientMessage> {
 			
 			var (session, connection, messageReceiver) = establishedConnection;
 			
-			session.OnConnected(stream);
 			try {
-				await connection.Listen(messageReceiver);
-			} catch (EndOfStreamException) {
-				logger.Warning("Socket reading was interrupted, connection lost.");
-			} catch (SocketException e) {
-				logger.Warning("Socket reading was interrupted. Socket error {ErrorCode} ({ErrorCodeName}), reason: {ErrorMessage}", e.ErrorCode, e.SocketErrorCode, e.Message);
-			} catch (Exception e) {
-				logger.Error(e, "Socket reading was interrupted.");
+				session.OnConnected(stream);
+				try {
+					await connection.Listen(messageReceiver);
+				} catch (EndOfStreamException) {
+					logger.Warning("Socket reading was interrupted, connection lost.");
+				} catch (SocketException e) {
+					logger.Warning("Socket reading was interrupted. Socket error {ErrorCode} ({ErrorCodeName}), reason: {ErrorMessage}", e.ErrorCode, e.SocketErrorCode, e.Message);
+				} catch (Exception e) {
+					logger.Error(e, "Socket reading was interrupted.");
+				} finally {
+					session.OnDisconnected();
+				}
 			} finally {
-				session.OnDisconnected();
+				try {
+					await messageReceiver.DisposeAsync();
+				} catch (Exception e) {
+					logger.Error(e, "Could not dispose message receiver.");
+				}
 			}
 		}
 		

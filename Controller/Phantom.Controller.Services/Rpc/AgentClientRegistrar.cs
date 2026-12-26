@@ -49,13 +49,13 @@ sealed class AgentClientRegistrar : IRpcServerClientRegistrar<IMessageToControll
 	private sealed class Receiver(Guid agentGuid, AgentManager agentManager, ActorRef<IMessageToController> actor) : IMessageReceiver<IMessageToController>.Actor(actor) {
 		public Guid AgentGuid => agentGuid;
 		
-		public override Task OnSessionTerminated() {
-			agentManager.TellAgent(agentGuid, new AgentActor.UnregisterCommand());
-			return base.OnSessionTerminated();
-		}
-		
 		public override void OnPing() {
 			agentManager.TellAgent(agentGuid, new AgentActor.NotifyIsAliveCommand());
+		}
+		
+		public override async ValueTask DisposeAsync() {
+			agentManager.TellAgent(agentGuid, new AgentActor.UnregisterCommand());
+			await base.DisposeAsync();
 		}
 	}
 }

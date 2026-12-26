@@ -40,7 +40,6 @@ interface IFrame {
 			
 			switch (oneByteBuffer[0]) {
 				case TypeSessionTerminationId:
-					reader.OnSessionTerminationFrame();
 					return;
 				
 				case TypePingId:
