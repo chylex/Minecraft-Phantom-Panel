@@ -42,16 +42,15 @@ public sealed class UserManager(ControllerConnection controllerConnection, UserS
 	}
 	
 	public async Task<Result<CreateOrEditUserResult, UserActionFailure>> Create(AuthenticatedUser? authenticatedUser, string username, string password, CancellationToken cancellationToken) {
-		if (authenticatedUser != null && authenticatedUser.User.CheckPermission(Permission.EditUsers)) {
-			return await controllerConnection.Send<CreateUserMessage, Result<CreateOrEditUserResult, UserActionFailure>>(new CreateUserMessage(authenticatedUser.Token, username, password), cancellationToken);
-		}
-		else {
+		if (authenticatedUser == null) {
 			return UserActionFailure.NotAuthorized;
 		}
+		
+		return await controllerConnection.Send<CreateUserMessage, Result<CreateOrEditUserResult, UserActionFailure>>(new CreateUserMessage(authenticatedUser.Token, username, password), cancellationToken);
 	}
 	
 	public async Task<Result<CreateOrEditUserResult, UserActionFailure>> Edit(AuthenticatedUser? authenticatedUser, Guid userGuid, string username, CancellationToken cancellationToken) {
-		if (authenticatedUser == null || !authenticatedUser.User.CheckPermission(Permission.EditUsers)) {
+		if (authenticatedUser == null) {
 			return UserActionFailure.NotAuthorized;
 		}
 		
@@ -59,7 +58,7 @@ public sealed class UserManager(ControllerConnection controllerConnection, UserS
 	}
 	
 	public async Task<Result<DeleteUserResult, UserActionFailure>> DeleteByGuid(AuthenticatedUser? authenticatedUser, Guid userGuid, CancellationToken cancellationToken) {
-		if (authenticatedUser == null || !authenticatedUser.User.CheckPermission(Permission.EditUsers)) {
+		if (authenticatedUser == null) {
 			return UserActionFailure.NotAuthorized;
 		}
 		

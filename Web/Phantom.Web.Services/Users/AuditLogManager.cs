@@ -8,20 +8,13 @@ using Phantom.Web.Services.Rpc;
 
 namespace Phantom.Web.Services.Users;
 
-public sealed class AuditLogManager {
-	private readonly ControllerConnection controllerConnection;
-	
-	public AuditLogManager(ControllerConnection controllerConnection) {
-		this.controllerConnection = controllerConnection;
-	}
-	
+public sealed class AuditLogManager(ControllerConnection controllerConnection) {
 	public async Task<Result<ImmutableArray<AuditLogItem>, UserActionFailure>> GetMostRecentItems(AuthenticatedUser? authenticatedUser, int count, CancellationToken cancellationToken) {
-		if (authenticatedUser != null && authenticatedUser.User.CheckPermission(Permission.ViewAudit)) {
-			var message = new GetAuditLogMessage(authenticatedUser.Token, count);
-			return await controllerConnection.Send<GetAuditLogMessage, Result<ImmutableArray<AuditLogItem>, UserActionFailure>>(message, cancellationToken);
-		}
-		else {
+		if (authenticatedUser == null) {
 			return UserActionFailure.NotAuthorized;
 		}
+		
+		var message = new GetAuditLogMessage(authenticatedUser.Token, count);
+		return await controllerConnection.Send<GetAuditLogMessage, Result<ImmutableArray<AuditLogItem>, UserActionFailure>>(message, cancellationToken);
 	}
 }

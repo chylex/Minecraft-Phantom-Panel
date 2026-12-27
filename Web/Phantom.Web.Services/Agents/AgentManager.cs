@@ -44,12 +44,11 @@ public sealed class AgentManager(ControllerConnection controllerConnection) {
 	}
 	
 	public async Task<Result<CreateOrUpdateAgentResult, UserActionFailure>> CreateOrUpdateAgent(AuthenticatedUser? authenticatedUser, Guid agentGuid, AgentConfiguration configuration, CancellationToken cancellationToken) {
-		if (authenticatedUser != null && authenticatedUser.User.CheckPermission(Permission.ManageAllAgents)) {
-			var message = new CreateOrUpdateAgentMessage(authenticatedUser.Token, agentGuid, configuration);
-			return await controllerConnection.Send<CreateOrUpdateAgentMessage, Result<CreateOrUpdateAgentResult, UserActionFailure>>(message, cancellationToken);
-		}
-		else {
+		if (authenticatedUser == null) {
 			return UserActionFailure.NotAuthorized;
 		}
+		
+		var message = new CreateOrUpdateAgentMessage(authenticatedUser.Token, agentGuid, configuration);
+		return await controllerConnection.Send<CreateOrUpdateAgentMessage, Result<CreateOrUpdateAgentResult, UserActionFailure>>(message, cancellationToken);
 	}
 }

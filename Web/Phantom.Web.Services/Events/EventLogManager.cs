@@ -8,20 +8,13 @@ using Phantom.Web.Services.Rpc;
 
 namespace Phantom.Web.Services.Events;
 
-public sealed class EventLogManager {
-	private readonly ControllerConnection controllerConnection;
-	
-	public EventLogManager(ControllerConnection controllerConnection) {
-		this.controllerConnection = controllerConnection;
-	}
-	
+public sealed class EventLogManager(ControllerConnection controllerConnection) {
 	public async Task<Result<ImmutableArray<EventLogItem>, UserActionFailure>> GetMostRecentItems(AuthenticatedUser? authenticatedUser, int count, CancellationToken cancellationToken) {
-		if (authenticatedUser != null && authenticatedUser.User.CheckPermission(Permission.ViewEvents)) {
-			var message = new GetEventLogMessage(authenticatedUser.Token, count);
-			return await controllerConnection.Send<GetEventLogMessage, Result<ImmutableArray<EventLogItem>, UserActionFailure>>(message, cancellationToken);
-		}
-		else {
+		if (authenticatedUser == null) {
 			return UserActionFailure.NotAuthorized;
 		}
+		
+		var message = new GetEventLogMessage(authenticatedUser.Token, count);
+		return await controllerConnection.Send<GetEventLogMessage, Result<ImmutableArray<EventLogItem>, UserActionFailure>>(message, cancellationToken);
 	}
 }
