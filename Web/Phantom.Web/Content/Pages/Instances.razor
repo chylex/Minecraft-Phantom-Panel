@@ -4,6 +4,7 @@
 @using System.Diagnostics.CodeAnalysis
 @using Phantom.Common.Data.Web.Instance
 @using Phantom.Common.Data.Web.Users
+@using Phantom.Utils.Text
 @using Phantom.Web.Services.Agents
 @using Phantom.Web.Services.Authorization
 @using Phantom.Web.Services.Instances
@@ -92,8 +93,8 @@
     InstanceManager.InstancesChanged.Subscribe(this, instances => {
       this.instances = instances.Values
                                 .Where(instance => authenticatedUser.Info.HasAccessToAgent(instance.Configuration.AgentGuid))
-                                .OrderBy(instance => agentNamesByGuid.TryGetValue(instance.Configuration.AgentGuid, out var agentName) ? agentName : string.Empty)
-                                .ThenBy(static instance => instance.Configuration.InstanceName)
+                                .OrderBy(instance => agentNamesByGuid.TryGetValue(instance.Configuration.AgentGuid, out var agentName) ? agentName : string.Empty, StringComparers.Natural)
+                                .ThenBy(static instance => instance.Configuration.InstanceName, StringComparers.Natural)
                                 .ToImmutableArray();
       InvokeAsync(StateHasChanged);
     });

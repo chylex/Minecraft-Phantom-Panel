@@ -2,6 +2,7 @@
 @attribute [Authorize(Permission.ViewUsersPolicy)]
 @using System.Collections.Immutable
 @using Phantom.Common.Data.Web.Users
+@using Phantom.Utils.Text
 @using Phantom.Web.Services.Authentication
 @using Phantom.Web.Services.Authorization
 @using Phantom.Web.Services.Users
@@ -73,7 +74,7 @@
   protected override async Task OnInitializedAsync() {
     me = (await GetAuthenticatedUser())?.Info.Guid;
 
-    allUsers = (await UserManager.GetAll(CancellationToken)).Sort(static (a, b) => a.Name.CompareTo(b.Name));
+    allUsers = (await UserManager.GetAll(CancellationToken)).Sort(StringComparers.Natural.Using<UserInfo>(static user => user.Name));
     allRolesByGuid = (await RoleManager.GetAll(CancellationToken)).ToImmutableDictionary(static role => role.Guid, static role => role);
 
     var allUserGuids = allUsers

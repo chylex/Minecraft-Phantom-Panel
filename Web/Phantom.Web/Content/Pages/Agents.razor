@@ -4,6 +4,7 @@
 @using Phantom.Common.Data.Web.Users
 @using Phantom.Utils.Collections
 @using Phantom.Utils.Cryptography
+@using Phantom.Utils.Text
 @using Phantom.Web.Services.Agents
 @using Phantom.Web.Services.Authorization
 @inherits PhantomComponent
@@ -115,7 +116,7 @@
     AgentManager.AgentsChanged.Subscribe(this, agents => {
       var sortedAgents = agents.Values
                                .Where(agent => authenticatedUser.Info.HasAccessToAgent(agent.AgentGuid))
-                               .OrderBy(static agent => agent.Configuration.AgentName)
+                               .OrderBy(static agent => agent.Configuration.AgentName, StringComparers.Natural)
                                .ToImmutableArray();
 
       agentTable ??= new TableData<Agent, Guid>();
