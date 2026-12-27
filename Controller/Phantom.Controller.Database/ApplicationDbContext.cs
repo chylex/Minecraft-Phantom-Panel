@@ -58,7 +58,7 @@ public class ApplicationDbContext : DbContext {
 				static b => b.ToTable("UserPermissions", "identity").HasKey("UserGuid", "PermissionId")
 			);
 			
-			b.HasMany(static e => e.ManagedAgents).WithMany().UsingEntity(
+			b.HasMany(static e => e.Agents).WithMany().UsingEntity(
 				static b => b.HasOne(typeof(AgentEntity)).WithMany().HasForeignKey("AgentGuid"),
 				static b => b.HasOne(typeof(UserEntity)).WithMany().HasForeignKey("UserGuid"),
 				static b => b.ToTable("UserAgentAccess", "identity").HasKey("UserGuid", "AgentGuid")

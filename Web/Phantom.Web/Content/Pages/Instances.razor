@@ -1,9 +1,9 @@
 ﻿@page "/instances"
 @attribute [Authorize(Permission.ViewInstancesPolicy)]
 @using System.Collections.Immutable
-@using System.Diagnostics.CodeAnalysis
 @using Phantom.Common.Data.Web.Instance
 @using Phantom.Common.Data.Web.Users
+@using Phantom.Utils.Collections
 @using Phantom.Utils.Text
 @using Phantom.Web.Services.Agents
 @using Phantom.Web.Services.Authorization
@@ -18,7 +18,7 @@
     <a href="instances/create" class="button" role="button">New Instance</a>
   </PermissionView>
 
-  <Table TItem="Instance" Items="instances" ItemUrl="@(static instance => "instances/" + instance.InstanceGuid)">
+  <Table TItem="Instance" Items="instanceTable" ItemUrl="@(static instance => "instances/" + instance.InstanceGuid)">
     <HeaderRow>
       <Column Width="40%">Agent</Column>
       <Column Width="40%">Name</Column>
@@ -73,31 +73,40 @@
 @code {
 
   private ImmutableDictionary<Guid, string> agentNamesByGuid = ImmutableDictionary<Guid, string>.Empty;
-  private ImmutableArray<Instance>? instances;
+
+  private readonly TableData<Instance, Guid> instanceTable = new ();
 
   protected override void OnInitialized() {
-    AgentManager.AgentsChanged.Subscribe(this, agents => {
+    AgentManager.AgentsChanged.SubscribeAndFire(this, agents => {
       this.agentNamesByGuid = agents.Select(static kvp => KeyValuePair.Create(kvp.Key, kvp.Value.Configuration.AgentName)).ToImmutableDictionary();
       InvokeAsync(StateHasChanged);
     });
+
+    InstanceManager.InstancesChanged.Subscribe(this, _ => InvokeAsyncChecked(RefreshInstances));
   }
 
-  [SuppressMessage("ReSharper", "UseCollectionExpression")]
-  protected override async Task OnInitializedAsync() {
+  protected override async Task OnParametersSetAsync() {
+    await RefreshInstances();
+  }
+
+  private async Task RefreshInstances() {
+    ImmutableArray<Instance> sortedInstances;
+
     var authenticatedUser = await GetAuthenticatedUser();
     if (authenticatedUser == null) {
-      instances = ImmutableArray<Instance>.Empty;
-      return;
+      sortedInstances = ImmutableArray<Instance>.Empty;
+    }
+    else {
+      sortedInstances = InstanceManager.GetAll()
+                                       .Values
+                                       .Where(instance => authenticatedUser.User.HasAccessToAgent(instance.Configuration.AgentGuid))
+                                       .OrderBy(instance => agentNamesByGuid.TryGetValue(instance.Configuration.AgentGuid, out var agentName) ? agentName : string.Empty, StringComparers.Natural)
+                                       .ThenBy(static instance => instance.Configuration.InstanceName, StringComparers.Natural)
+                                       .ToImmutableArray();
     }
 
-    InstanceManager.InstancesChanged.Subscribe(this, instances => {
-      this.instances = instances.Values
-                                .Where(instance => authenticatedUser.User.HasAccessToAgent(instance.Configuration.AgentGuid))
-                                .OrderBy(instance => agentNamesByGuid.TryGetValue(instance.Configuration.AgentGuid, out var agentName) ? agentName : string.Empty, StringComparers.Natural)
-                                .ThenBy(static instance => instance.Configuration.InstanceName, StringComparers.Natural)
-                                .ToImmutableArray();
-      InvokeAsync(StateHasChanged);
-    });
+    instanceTable.UpdateFrom(sortedInstances, static instance => instance.InstanceGuid, static instance => instance, static (instance, _) => instance);
+    StateHasChanged();
   }
 
 }

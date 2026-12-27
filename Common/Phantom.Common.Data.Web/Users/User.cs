@@ -9,13 +9,13 @@ public sealed partial record User(
 	[property: MemoryPackOrder(1)] string Name,
 	[property: MemoryPackOrder(2)] PermissionSet Permissions,
 	[property: MemoryPackOrder(3)] ImmutableHashSet<Guid> RoleGuids,
-	[property: MemoryPackOrder(4)] ImmutableHashSet<Guid> ManagedAgentGuids
+	[property: MemoryPackOrder(4)] AgentAccessSet AgentAccess
 ) {
 	public const int MaxUserNameLength = 40;
 	public const int MinimumPasswordLength = 16;
 	
 	public bool HasDifferentPermissions(User oldUser) {
-		return !Permissions.IsEquivalentTo(oldUser.Permissions) || !ManagedAgentGuids.SetEquals(oldUser.ManagedAgentGuids);
+		return !Permissions.IsEquivalentTo(oldUser.Permissions) || !AgentAccess.IsEquivalentTo(oldUser.AgentAccess);
 	}
 	
 	public bool CheckPermission(Permission permission) {
@@ -23,7 +23,7 @@ public sealed partial record User(
 	}
 	
 	public bool HasAccessToAgent(Guid agentGuid) {
-		return ManagedAgentGuids.Contains(agentGuid) || Permissions.Check(Permission.ManageAllAgents);
+		return AgentAccess.AllowsAccessTo(agentGuid);
 	}
 	
 	public static UsernameRequirementViolation? CheckUsernameRequirements(string username) {

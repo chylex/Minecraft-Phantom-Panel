@@ -1,22 +1,47 @@
 ﻿@using System.Collections.Immutable
+@using Phantom.Common.Data.Web.Agent
 @using Phantom.Common.Data.Web.Users
-@using Phantom.Utils.Result
+@using Phantom.Utils.Text
 @using Phantom.Web.Components.Forms.Model
+@using Phantom.Web.Services.Agents
 @using Phantom.Web.Services.Users
-@inherits PhantomComponent
+@inherits UserEditFormBase
+@inject AgentManager AgentManager
 @inject RoleManager RoleManager
-@inject UserRoleManager UserRoleManager
+@inject UserManager UserManager
 
-<Form Model="form" OnSubmit="@Submit">
-  <FormCheckboxGroup Legend="Roles" LegendClass="semibold">
-    @foreach (var checkbox in form.Roles) {
-      string inputName = "role-" + checkbox.Item.Guid;
-      <FormCheckbox name="@inputName" Label="@checkbox.Item.Name" @bind-Value="@checkbox.Checked" disabled="@readOnly" />
-    }
-  </FormCheckboxGroup>
+<Form Model="Form" OnSubmit="@Submit">
+  <div class="form-field-sections">
+    <Section Title="Roles">
+
+      <FormCheckboxGroup Legend="Roles the user belongs to:">
+        @foreach (var checkbox in Form.Roles) {
+          string inputName = "role-" + checkbox.Item.Guid;
+          <FormCheckbox name="@inputName" Label="@checkbox.Item.Name" @bind-Value="@checkbox.Checked" disabled="@readOnly" />
+        }
+      </FormCheckboxGroup>
+
+    </Section>
+
+    <Section Title="Agent Access">
+
+      <FormRadioGroup Legend="Selection Mode" LegendClass="semibold" @bind-Value="Form.AgentAccessSetIsInclusive">
+        <FormRadio Label="Inclusive" Value="@true" Description="Allow access only to selected agents." disabled="@readOnly" />
+        <FormRadio Label="Exclusive" Value="@false" Description="Allow access to all agents except selected." disabled="@readOnly" />
+      </FormRadioGroup>
+
+      <FormCheckboxGroup Legend="Selected Agents" LegendClass="semibold" VisibleFields="8">
+        @foreach (var agentCheckbox in Form.Agents) {
+          string inputName = "agent-" + agentCheckbox.Item.AgentGuid;
+          <FormCheckbox name="@inputName" Label="@agentCheckbox.Item.Configuration.AgentName" @bind-Value="@agentCheckbox.Checked" disabled="@readOnly" />
+        }
+      </FormCheckboxGroup>
+
+    </Section>
+  </div>
 
   @if (!readOnly) {
-    <FormButtonSubmit Label="Save Roles" SuccessLabel="Roles Saved" />
+    <FormButtonSubmit Label="Save Permissions" SuccessLabel="Permissions Saved" />
   }
 </Form>
 
@@ -26,87 +51,45 @@
   public User EditedUser { get; init; }
 
   private bool readOnly;
-  private ImmutableDictionary<Guid, RoleInfo> allRolesByGuid = ImmutableDictionary<Guid, RoleInfo>.Empty;
+  private ImmutableDictionary<Guid, Agent> allAgentsByGuid = ImmutableDictionary<Guid, Agent>.Empty;
 
-  protected readonly EditUserRolesFormModel form = new ();
+  protected override EditUserRolesFormModel Form { get; } = new ();
 
   protected sealed class EditUserRolesFormModel : FormModel {
-    public FormCheckboxList<RoleInfo> Roles { get; } = [];
+    public FormCheckboxList<RoleInfo> Roles { get; } = new ();
+
+    public bool AgentAccessSetIsInclusive { get; set; }
+    public FormCheckboxList<Agent> Agents { get; } = new ();
   }
 
-  private readonly record struct RoleChanges(ImmutableHashSet<Guid> AddedToRoleGuids, ImmutableHashSet<Guid> RemovedFromRoleGuids);
+  protected override void OnInitialized() {
+    this.allAgentsByGuid = AgentManager.GetAll();
+
+    Form.AgentAccessSetIsInclusive = EditedUser.AgentAccess.IsInclusive;
+
+    Form.Agents.SetItems(
+      allAgentsByGuid.Values.OrderBy(static agent => agent.Configuration.AgentName, StringComparers.Natural),
+      agent => EditedUser.AgentAccess.AgentGuids.Contains(agent.AgentGuid)
+    );
+  }
 
   protected override async Task OnInitializedAsync() {
     readOnly = !(await CheckPermission(Permission.EditUsers) && EditedUser.UserGuid != (await GetAuthenticatedUser())?.User.UserGuid);
 
     var allRoles = await RoleManager.GetAll(CancellationToken);
-    this.allRolesByGuid = allRoles.ToImmutableDictionary(static role => role.Guid, static role => role);
+    allRoles.ToImmutableDictionary(static role => role.Guid, static role => role);
 
-    form.Roles.SetItems(allRoles, role => EditedUser.RoleGuids.Contains(role.Guid));
+    Form.Roles.SetItems(allRoles, role => EditedUser.RoleGuids.Contains(role.Guid));
   }
 
   private async Task Submit(EditContext context) {
-    var roleChanges = DetermineRoleChanges();
-    var result = await UserRoleManager.ChangeUserRoles(await GetAuthenticatedUser(), EditedUser.UserGuid, roleChanges.AddedToRoleGuids, roleChanges.RemovedFromRoleGuids, CancellationToken);
+    var newPermissions = new NewUserPermissions(
+      Form.Roles.CheckedItems.Select(static role => role.Guid).ToImmutableHashSet(),
+      Form.AgentAccessSetIsInclusive,
+      Form.Agents.CheckedItems.Select(static agent => agent.AgentGuid).ToImmutableHashSet()
+    );
 
-    switch (result.Variant()) {
-      case Ok<ChangeUserRolesResult>({} innerResult):
-        var failedToAdd = roleChanges.AddedToRoleGuids.Except(innerResult.AddedToRoleGuids);
-        var failedToRemove = roleChanges.RemovedFromRoleGuids.Except(innerResult.RemovedFromRoleGuids);
-
-        if (failedToAdd.IsEmpty && failedToRemove.IsEmpty) {
-          form.SubmitModel.StopSubmitting();
-          break;
-        }
-
-        var errors = new List<string>();
-
-        foreach (var roleGuid in failedToAdd) {
-          errors.Add("Could not add role: " + GetRoleName(roleGuid));
-        }
-
-        foreach (var roleGuid in failedToRemove) {
-          errors.Add("Could not remove role: " + GetRoleName(roleGuid));
-        }
-
-        form.SubmitModel.StopSubmitting(string.Join("\n", errors));
-        break;
-
-      case Err<UserActionFailure>(UserActionFailure.NotAuthorized):
-        form.SubmitModel.StopSubmitting("You do not have permission to edit users.");
-        break;
-
-      default:
-        form.SubmitModel.StopSubmitting("Unknown error.");
-        break;
-    }
-  }
-
-  private string GetRoleName(Guid roleGuid) {
-    return allRolesByGuid.TryGetValue(roleGuid, out var role) ? role.Name : "?";
-  }
-
-  private RoleChanges DetermineRoleChanges() {
-    var addToRoleGuids = ImmutableHashSet.CreateBuilder<Guid>();
-    var removeFromRoleGuids = ImmutableHashSet.CreateBuilder<Guid>();
-
-    foreach (var checkbox in form.Roles) {
-      var roleGuid = checkbox.Item.Guid;
-
-      var shouldHaveRole = checkbox.Checked;
-      if (shouldHaveRole == EditedUser.RoleGuids.Contains(roleGuid)) {
-        continue;
-      }
-
-      if (shouldHaveRole) {
-        addToRoleGuids.Add(roleGuid);
-      }
-      else {
-        removeFromRoleGuids.Add(roleGuid);
-      }
-    }
-
-    return new RoleChanges(addToRoleGuids.ToImmutable(), removeFromRoleGuids.ToImmutable());
+    HandleResult(await UserManager.EditPermissions(await GetAuthenticatedUser(), EditedUser.UserGuid, newPermissions, CancellationToken));
   }
 
 }

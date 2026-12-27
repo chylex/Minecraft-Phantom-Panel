@@ -10,5 +10,5 @@ namespace Phantom.Common.Messages.Web.ToController;
 public sealed partial record EditUserInformationMessage(
 	[property: MemoryPackOrder(0)] ImmutableArray<byte> AuthToken,
 	[property: MemoryPackOrder(1)] Guid UserGuid,
-	[property: MemoryPackOrder(2)] string Username
+	[property: MemoryPackOrder(2)] NewUserInformation NewInformation
 ) : IMessageToController, ICanReply<Result<CreateOrEditUserResult, UserActionFailure>>;

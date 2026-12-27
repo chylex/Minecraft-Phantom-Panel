@@ -14,7 +14,7 @@ using AgentDictionary = ImmutableDictionary<Guid, Agent>;
 public sealed class AgentManager(ControllerConnection controllerConnection) {
 	private readonly SimpleObservableState<AgentDictionary> agents = new (AgentDictionary.Empty);
 	
-	public EventSubscribers<AgentDictionary> AgentsChanged => agents.Subs;
+	public ObservableState<AgentDictionary>.Subscribers AgentsChanged => agents.Subs;
 	
 	internal void RefreshAgents(ImmutableArray<Agent> newAgents) {
 		agents.SetTo(newAgents.ToImmutableDictionary(static agent => agent.AgentGuid));

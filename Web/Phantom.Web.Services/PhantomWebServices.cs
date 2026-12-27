@@ -21,14 +21,12 @@ public static class PhantomWebServices {
 		services.AddSingleton<InstanceLogManager>();
 		services.AddSingleton<EventLogManager>();
 		
+		services.AddSingleton<RoleManager>();
 		services.AddSingleton<UserManager>();
 		services.AddSingleton<UserSessionRefreshManager>();
 		services.AddSingleton<AuditLogManager>();
 		services.AddScoped<UserLoginManager>();
 		services.AddScoped<UserSessionBrowserStorage>();
-		
-		services.AddSingleton<RoleManager>();
-		services.AddSingleton<UserRoleManager>();
 		
 		services.AddScoped<CustomAuthenticationStateProvider>();
 		services.AddScoped<AuthenticationStateProvider>(static services => services.GetRequiredService<CustomAuthenticationStateProvider>());

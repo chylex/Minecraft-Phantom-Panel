@@ -15,7 +15,7 @@ using InstanceDictionary = ImmutableDictionary<Guid, Instance>;
 public sealed class InstanceManager(ControllerConnection controllerConnection) {
 	private readonly SimpleObservableState<InstanceDictionary> instances = new (InstanceDictionary.Empty);
 	
-	public EventSubscribers<InstanceDictionary> InstancesChanged => instances.Subs;
+	public ObservableState<InstanceDictionary>.Subscribers InstancesChanged => instances.Subs;
 	
 	internal void RefreshInstances(ImmutableArray<Instance> newInstances) {
 		instances.SetTo(newInstances.ToImmutableDictionary(static instance => instance.InstanceGuid));

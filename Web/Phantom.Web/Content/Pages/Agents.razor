@@ -12,7 +12,7 @@
 
 <Content Title="Agents">
 
-  <PermissionView Permission="Permission.ManageAllAgents">
+  <PermissionView Permission="Permission.EditAgents">
     <a href="agents/create" class="button" role="button">New Agent</a>
   </PermissionView>
 
@@ -24,7 +24,7 @@
       <Column>Version</Column>
       <Column Class="center">Status</Column>
       <Column Class="right" MinWidth="200px">Last Ping</Column>
-      <PermissionView Permission="Permission.ManageAllAgents">
+      <PermissionView Permission="Permission.EditAgents">
         <Column>Actions</Column>
       </PermissionView>
     </HeaderRow>
@@ -93,7 +93,7 @@
           <Cell class="semibold center">N/A</Cell>
           break;
       }
-      <PermissionView Permission="Permission.ManageAllAgents">
+      <PermissionView Permission="Permission.EditAgents">
         <Cell>
           <div class="button-row">
             <a href="agents/@agent.AgentGuid" class="button" role="button">Edit Agent</a>
@@ -111,27 +111,44 @@
 
 @code {
 
-  private TableData<Agent, Guid>? agentTable;
   private bool canEdit;
+  private AgentAccessSet agentAccess = AgentAccessSet.NoAgents;
 
-  protected override async Task OnInitializedAsync() {
+  private readonly TableData<Agent, Guid> agentTable = new ();
+  
+  protected override void OnInitialized() {
+    AgentManager.AgentsChanged.Subscribe(this, _ => InvokeAsyncChecked(RefreshAgents));
+  }
+
+  protected override async Task OnParametersSetAsync() {
+    await RefreshAgents();
+  }
+
+  private async Task RefreshAgents() {
+    AgentAccessSet oldAgentAccess = agentAccess;
+
     var authenticatedUser = await GetAuthenticatedUser();
     if (authenticatedUser == null) {
+      canEdit = false;
+      agentAccess = AgentAccessSet.NoAgents;
+    }
+    else {
+      canEdit = authenticatedUser.User.CheckPermission(Permission.EditAgents);
+      agentAccess = authenticatedUser.User.AgentAccess;
+    }
+
+    if (agentAccess.IsEquivalentTo(oldAgentAccess)) {
       return;
     }
 
-    canEdit = authenticatedUser.User.CheckPermission(Permission.ManageAllAgents);
+    var sortedAgents = AgentManager.GetAll()
+                                   .Values
+                                   .Where(agent => agentAccess.AllowsAccessTo(agent.AgentGuid))
+                                   .OrderBy(static agent => agent.Configuration.AgentName, StringComparers.Natural)
+                                   .ToImmutableArray();
 
-    AgentManager.AgentsChanged.Subscribe(this, agents => {
-      var sortedAgents = agents.Values
-                               .Where(agent => authenticatedUser.User.HasAccessToAgent(agent.AgentGuid))
-                               .OrderBy(static agent => agent.Configuration.AgentName, StringComparers.Natural)
-                               .ToImmutableArray();
-
-      agentTable ??= new TableData<Agent, Guid>();
-      agentTable.UpdateFrom(sortedAgents, static agent => agent.AgentGuid, static agent => agent, static (agent, _) => agent);
-      InvokeAsync(StateHasChanged);
-    });
+    agentTable.UpdateFrom(sortedAgents, static agent => agent.AgentGuid, static agent => agent, static (agent, _) => agent);
+    StateHasChanged();
   }
 
 }

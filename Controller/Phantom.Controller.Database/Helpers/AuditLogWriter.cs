@@ -1,4 +1,6 @@
-﻿using Phantom.Common.Data.Web.AuditLog;
+﻿using System.Collections.Immutable;
+using Phantom.Common.Data.Web.AuditLog;
+using Phantom.Common.Data.Web.Users;
 using Phantom.Controller.Database.Entities;
 
 namespace Phantom.Controller.Database.Helpers;
@@ -32,22 +34,39 @@ public sealed class AuditLogWriter(ApplicationDbContext db, Guid? currentUserGui
 		AddItem(AuditLogEventType.UserCreated, user.UserGuid.ToString());
 	}
 	
-	public void UserEdited(UserEntity user) {
-		AddItem(AuditLogEventType.UserEdited, user.UserGuid.ToString());
-	}
-	
-	public void UserRolesChanged(UserEntity user, List<string> addedToRoles, List<string> removedFromRoles) {
+	public void UserInformationEdited(UserEntity user, UserInformationChanges changes) {
 		var extra = new Dictionary<string, object?>();
 		
-		if (addedToRoles.Count > 0) {
-			extra["addedToRoles"] = addedToRoles;
+		if (changes.NewUsername is {} newUsername) {
+			extra["username"] = newUsername;
 		}
 		
-		if (removedFromRoles.Count > 0) {
-			extra["removedFromRoles"] = removedFromRoles;
+		AddItem(AuditLogEventType.UserEdited, user.UserGuid.ToString(), extra);
+	}
+	
+	public record struct UserInformationChanges(string? NewUsername) {
+		public bool IsEmpty => NewUsername is null;
+	}
+	
+	public void UserPermissionsEdited(UserEntity user, UserPermissionChanges changes) {
+		var extra = new Dictionary<string, object?>();
+		
+		if (changes.NewRoleGuids is {} newRoleGuids) {
+			extra["roles"] = newRoleGuids.Order().ToImmutableArray();
 		}
 		
-		AddItem(AuditLogEventType.UserRolesChanged, user.UserGuid.ToString(), extra);
+		if (changes.NewAgentAccessSet is {} newAgentAccessSet) {
+			extra["agentAccess"] = new Dictionary<string, object?> {
+				{ "mode", newAgentAccessSet.IsInclusive ? "inclusive" : "exclusive" },
+				{ "agents", newAgentAccessSet.AgentGuids },
+			};
+		}
+		
+		AddItem(AuditLogEventType.UserEdited, user.UserGuid.ToString(), extra);
+	}
+	
+	public record struct UserPermissionChanges(ImmutableHashSet<Guid>? NewRoleGuids, AgentAccessSet? NewAgentAccessSet) {
+		public bool IsEmpty => NewRoleGuids is null && NewAgentAccessSet is null;
 	}
 	
 	public void UserDeleted(UserEntity user) {

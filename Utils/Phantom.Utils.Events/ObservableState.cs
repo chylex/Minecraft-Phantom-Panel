@@ -1,7 +1,7 @@
 ﻿namespace Phantom.Utils.Events;
 
 public abstract class ObservableState<T> {
-	public EventSubscribers<T> Subs { get; }
+	public Subscribers Subs { get; }
 	
 	protected ObservableState() {
 		Subs = new Subscribers(this);
@@ -13,9 +13,9 @@ public abstract class ObservableState<T> {
 	
 	protected abstract T GetData();
 	
-	private sealed class Subscribers(ObservableState<T> observer) : EventSubscribers<T> {
-		public override void Subscribe(IEventSubscriber subscriber, Action<T> action) {
-			base.Subscribe(subscriber, action);
+	public sealed class Subscribers(ObservableState<T> observer) : EventSubscribers<T> {
+		public void SubscribeAndFire(IEventSubscriber subscriber, Action<T> action) {
+			Subscribe(subscriber, action);
 			action(observer.GetData());
 		}
 	}

@@ -1,5 +1,4 @@
-﻿@using System.Diagnostics
-@using Phantom.Common.Data.Web.Users
+﻿@using Phantom.Common.Data.Web.Instance
 @using Phantom.Utils.Collections
 @using Phantom.Utils.Events
 @using Phantom.Web.Services.Instances
@@ -16,18 +15,16 @@
 @code {
 
   [Parameter, EditorRequired]
-  public Guid InstanceGuid { get; init; }
+  public Instance Instance { get; init; }
 
   private IJSObjectReference? PageJs { get; set; }
 
-  private EventSubscribers<RingBuffer<InstanceLogLine>> instanceLogsSubs = null!;
+  private ObservableState<RingBuffer<InstanceLogLine>>.Subscribers instanceLogsSubs = null!;
   private RingBuffer<InstanceLogLine> instanceLogs = null!;
 
-  private readonly Stopwatch recheckPermissionsStopwatch = Stopwatch.StartNew();
-
   protected override void OnInitialized() {
-    instanceLogsSubs = InstanceLogManager.GetSubs(InstanceGuid);
-    instanceLogsSubs.Subscribe(this, buffer => {
+    instanceLogsSubs = InstanceLogManager.GetSubs(Instance.InstanceGuid);
+    instanceLogsSubs.SubscribeAndFire(this, buffer => {
       instanceLogs = buffer;
       InvokeAsyncChecked(RefreshLog);
     });
@@ -36,7 +33,6 @@
   protected override async Task OnAfterRenderAsync(bool firstRender) {
     if (firstRender) {
       PageJs = await LoadModule(Js, "./Content/Components/InstanceLog.razor.js");
-      await RecheckPermissions();
       StateHasChanged();
 
       await PageJs.InvokeVoidAsync("initLog");
@@ -44,10 +40,6 @@
   }
 
   private async Task RefreshLog() {
-    if (recheckPermissionsStopwatch.Elapsed > TimeSpan.FromSeconds(2)) {
-      await RecheckPermissions();
-    }
-
     StateHasChanged();
 
     if (PageJs != null) {
@@ -55,22 +47,12 @@
     }
   }
 
-  private async Task RecheckPermissions() {
-    recheckPermissionsStopwatch.Restart();
-
-    if (!await CheckPermission(Permission.ViewInstanceLogs)) {
-      await Task.Yield();
-      await DisposeAsync();
-      instanceLogs = new RingBuffer<InstanceLogLine>(0);
-    }
-  }
-  
   private string? GetLogLevelClass(InstanceLogLevel level) {
-	  return level switch {
-		  InstanceLogLevel.Warning => "warning",
-		  InstanceLogLevel.Error   => "error",
-		  _                        => null,
-	  };
+    return level switch {
+      InstanceLogLevel.Warning => "warning",
+      InstanceLogLevel.Error   => "error",
+      _                        => null,
+    };
   }
 
 }

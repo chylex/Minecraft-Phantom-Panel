@@ -1,5 +1,5 @@
 ﻿@page "/agents/{AgentGuid:guid}"
-@attribute [Authorize(Permission.ManageAllAgentsPolicy)]
+@attribute [Authorize(Permission.EditAgentsPolicy)]
 @using Phantom.Common.Data.Web.Agent
 @using Phantom.Common.Data.Web.Users
 @using Phantom.Web.Services.Agents
@@ -13,15 +13,15 @@
   return;
 }
 
-@if (Agent == null) {
+@if (Agent is not {} agent) {
   <Content Title="Agent Not Found">
     <p>Return to <a href="agents">all agents</a>.</p>
   </Content>
   return;
 }
 
-<Content Title="@("Edit Agent: " + Agent.Configuration.AgentName)">
-  <AgentAddOrEditForm EditedAgent="Agent" />
+<Content Title="@("Edit Agent: " + agent.Configuration.AgentName)">
+  <AgentAddOrEditForm EditedAgent="agent" />
 </Content>
 
 @code {

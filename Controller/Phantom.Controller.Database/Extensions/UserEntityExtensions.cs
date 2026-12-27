@@ -16,7 +16,8 @@ public static class UserEntityExtensions {
 				                    user.ExplicitPermissions.Select(static permission => permission.Id).ToImmutableHashSet(),
 				                    user.Roles.SelectMany(static role => role.Permissions).Select(static permission => permission.Id).Distinct().ToImmutableHashSet(),
 				                    user.Roles.Select(static role => role.RoleGuid).ToImmutableHashSet(),
-				                    user.ManagedAgents.Select(static agent => agent.AgentGuid).ToImmutableHashSet()
+				                    user.AgentAccessSetIsInclusive,
+				                    user.Agents.Select(static agent => agent.AgentGuid).ToImmutableHashSet()
 			                    ));
 		}
 		

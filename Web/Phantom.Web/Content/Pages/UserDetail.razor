@@ -45,12 +45,11 @@
   private bool isLoading = true;
 
   protected override void OnInitialized() {
-    UserManager.UsersChanged.Subscribe(this, newUsers => {
+    UserManager.UsersChanged.SubscribeAndFire(this, newUsers => {
       User = newUsers.GetValueOrDefault(UserGuid);
+      isLoading = false;
       InvokeAsync(StateHasChanged);
     });
-
-    isLoading = false;
   }
 
 }

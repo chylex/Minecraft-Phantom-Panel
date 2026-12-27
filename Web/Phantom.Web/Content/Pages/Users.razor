@@ -63,7 +63,7 @@
     me = (await GetAuthenticatedUser())?.User.UserGuid;
     roleLookup = await RoleManager.GetAllAsLookup(CancellationToken);
 
-    UserManager.UsersChanged.Subscribe(this, newUsers => {
+    UserManager.UsersChanged.SubscribeAndFire(this, newUsers => {
       allUsers = [.. newUsers.Values.OrderBy(static user => user.Name, StringComparers.Natural)];
       InvokeAsync(StateHasChanged);
     });

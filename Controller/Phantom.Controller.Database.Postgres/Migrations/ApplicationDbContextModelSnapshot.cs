@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227013739_IdentityTableRefactor";
+    public override string LastMigrationId => "20261229222643_UserAgentAccessRefactor";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -234,6 +234,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("UserGuid")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
+
+                b.Property<bool>("AgentAccessSetIsInclusive")
+                    .HasColumnType("boolean");
 
                 b.Property<string>("Name")
                     .IsRequired()

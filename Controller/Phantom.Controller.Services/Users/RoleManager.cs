@@ -32,9 +32,10 @@ sealed class RoleManager(IDbContextProvider dbProvider) {
 				db.Roles.Add(roleEntity = new RoleEntity(role.Guid, role.Name));
 			}
 			
-			var existingPermissionIds = roleEntity.Permissions.Select(static permission => permission.Id).ToImmutableHashSet();
-			var missingPermissionIds = PermissionManager.GetMissingPermissionsOrdered(role.Permissions, existingPermissionIds);
+			var rolePermissionIds = role.Permissions.Select(static p => p.Id).ToImmutableHashSet();
+			var existingPermissionIds = roleEntity.Permissions.Select(static p => p.Id).ToImmutableHashSet();
 			
+			var missingPermissionIds = PermissionManager.GetPermissionsToAdd(rolePermissionIds, existingPermissionIds);
 			if (!missingPermissionIds.IsEmpty) {
 				Logger.Information("Assigning default permission to role \"{Name}\": {Permissions}", role.Name, string.Join(", ", missingPermissionIds));
 				foreach (var permissionId in missingPermissionIds) {

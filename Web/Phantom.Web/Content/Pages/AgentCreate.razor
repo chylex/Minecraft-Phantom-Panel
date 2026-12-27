@@ -1,6 +1,6 @@
 ﻿@page "/agents/create"
 @using Phantom.Common.Data.Web.Users
-@attribute [Authorize(Permission.ManageAllAgentsPolicy)]
+@attribute [Authorize(Permission.EditAgentsPolicy)]
 
 <Content Title="New Agent">
   <AgentAddOrEditForm EditedAgent="null" />

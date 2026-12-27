@@ -1,8 +1,10 @@
 ﻿using Akka.Actor;
 using Phantom.Common.Data.Web.Agent;
 using Phantom.Controller.Database;
+using Phantom.Controller.Database.Entities;
 using Phantom.Controller.Database.Extensions;
 using Phantom.Controller.Database.Helpers;
+using Phantom.Controller.Services.Users;
 using Phantom.Utils.Actor;
 using Phantom.Utils.Logging;
 using Phantom.Utils.Rpc;
@@ -13,7 +15,7 @@ namespace Phantom.Controller.Services.Agents;
 sealed class AgentDatabaseStorageActor : ReceiveActor<AgentDatabaseStorageActor.ICommand>, IWithTimers {
 	private static readonly ILogger Logger = PhantomLogger.Create<AgentDatabaseStorageActor>();
 	
-	public readonly record struct Init(Guid AgentGuid, IDbContextProvider DbProvider, CancellationToken CancellationToken);
+	public readonly record struct Init(Guid AgentGuid, UserManager UserManager, IDbContextProvider DbProvider, CancellationToken CancellationToken);
 	
 	public static Props<ICommand> Factory(Init init) {
 		return Props<ICommand>.Create(() => new AgentDatabaseStorageActor(init), new ActorConfiguration { SupervisorStrategy = SupervisorStrategies.Resume });
@@ -22,6 +24,7 @@ sealed class AgentDatabaseStorageActor : ReceiveActor<AgentDatabaseStorageActor.
 	public ITimerScheduler Timers { get; set; } = null!;
 	
 	private readonly Guid agentGuid;
+	private readonly UserManager userManager;
 	private readonly IDbContextProvider dbProvider;
 	private readonly CancellationToken cancellationToken;
 	
@@ -29,6 +32,7 @@ sealed class AgentDatabaseStorageActor : ReceiveActor<AgentDatabaseStorageActor.
 	
 	private AgentDatabaseStorageActor(Init init) {
 		this.agentGuid = init.AgentGuid;
+		this.userManager = init.UserManager;
 		this.dbProvider = init.DbProvider;
 		this.cancellationToken = init.CancellationToken;
 		
@@ -39,7 +43,7 @@ sealed class AgentDatabaseStorageActor : ReceiveActor<AgentDatabaseStorageActor.
 	
 	public interface ICommand;
 	
-	public sealed record StoreAgentConfigurationCommand(Guid AuditLogUserGuid, AgentConfiguration Configuration) : ICommand;
+	public sealed record StoreAgentConfigurationCommand(Guid LoggedInUserGuid, AgentConfiguration Configuration) : ICommand;
 	
 	public sealed record StoreAgentRuntimeInfoCommand(AgentRuntimeInfo RuntimeInfo) : ICommand;
 	
@@ -51,15 +55,22 @@ sealed class AgentDatabaseStorageActor : ReceiveActor<AgentDatabaseStorageActor.
 		bool wasCreated;
 		
 		await using (var db = dbProvider.Get()) {
-			var agentEntity = db.AgentUpsert.Fetch(agentGuid, out wasCreated);
+			UserEntity? updatedUserEntity = null;
 			
-			if (wasCreated) {
-				agentEntity.AuthSecret = AuthSecret.Generate();
-			}
+			var agentEntity = db.AgentUpsert.Fetch(agentGuid, out wasCreated);
 			
 			agentEntity.Name = command.Configuration.AgentName;
 			
-			var auditLogWriter = new AuditLogWriter(db, command.AuditLogUserGuid);
+			if (wasCreated) {
+				agentEntity.AuthSecret = AuthSecret.Generate();
+				
+				updatedUserEntity = await db.Users.FindByGuid(command.LoggedInUserGuid, cancellationToken);
+				if (updatedUserEntity is { AgentAccessSetIsInclusive: true }) {
+					updatedUserEntity.Agents.Add(agentEntity);
+				}
+			}
+			
+			var auditLogWriter = new AuditLogWriter(db, command.LoggedInUserGuid);
 			if (wasCreated) {
 				auditLogWriter.AgentCreated(agentGuid);
 			}
@@ -68,6 +79,10 @@ sealed class AgentDatabaseStorageActor : ReceiveActor<AgentDatabaseStorageActor.
 			}
 			
 			await db.SaveChangesAsync(cancellationToken);
+			
+			if (updatedUserEntity != null) {
+				await userManager.NotifyControllerStateAfterCreateOrUpdate(db, updatedUserEntity, wasCreated: false);
+			}
 		}
 		
 		// ReSharper disable once ConvertIfStatementToConditionalTernaryExpression

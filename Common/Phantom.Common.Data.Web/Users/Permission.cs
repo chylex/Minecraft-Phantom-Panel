@@ -2,7 +2,7 @@
 
 public sealed record Permission(string Id, Permission? Parent) {
 	private static readonly List<Permission> AllPermissions = [];
-	public static IEnumerable<Permission> All => AllPermissions;
+	public static IReadOnlyList<Permission> All => AllPermissions;
 	
 	private static Permission Register(string id, Permission? parent = null) {
 		var permission = new Permission(id, parent);
@@ -14,8 +14,8 @@ public sealed record Permission(string Id, Permission? Parent) {
 		return Register(id, this);
 	}
 	
-	public const string ManageAllAgentsPolicy = "Agents.ManageAll";
-	public static readonly Permission ManageAllAgents = Register(ManageAllAgentsPolicy);
+	public const string EditAgentsPolicy = "Agents.Edit";
+	public static readonly Permission EditAgents = Register(EditAgentsPolicy);
 	
 	public const string ViewInstancesPolicy = "Instances.View";
 	public static readonly Permission ViewInstances = Register(ViewInstancesPolicy);

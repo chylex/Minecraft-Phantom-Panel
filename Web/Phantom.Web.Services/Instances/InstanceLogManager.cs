@@ -18,7 +18,7 @@ public sealed class InstanceLogManager {
 		GetInstanceLogs(instanceGuid).Add(lines);
 	}
 	
-	public EventSubscribers<RingBuffer<InstanceLogLine>> GetSubs(Guid instanceGuid) {
+	public ObservableState<RingBuffer<InstanceLogLine>>.Subscribers GetSubs(Guid instanceGuid) {
 		return GetInstanceLogs(instanceGuid).Subs;
 	}
 	

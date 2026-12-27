@@ -27,7 +27,7 @@ public static class WebMessageRegistries {
 		ToController.Add<CreateOrUpdateAdministratorUserMessage, CreateOrUpdateAdministratorUserResult>();
 		ToController.Add<CreateUserMessage, Result<CreateOrEditUserResult, UserActionFailure>>();
 		ToController.Add<EditUserInformationMessage, Result<CreateOrEditUserResult, UserActionFailure>>();
-		ToController.Add<ChangeUserRolesMessage, Result<ChangeUserRolesResult, UserActionFailure>>();
+		ToController.Add<EditUserPermissionsMessage, Result<CreateOrEditUserResult, UserActionFailure>>();
 		ToController.Add<DeleteUserMessage, Result<DeleteUserResult, UserActionFailure>>();
 		ToController.Add<GetRolesMessage, ImmutableArray<RoleInfo>>();
 		ToController.Add<CreateOrUpdateAgentMessage, Result<CreateOrUpdateAgentResult, UserActionFailure>>();

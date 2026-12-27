@@ -13,7 +13,7 @@ using UserDictionary = ImmutableDictionary<Guid, User>;
 public sealed class UserManager(ControllerConnection controllerConnection, UserSessionRefreshManager sessionRefreshManager) {
 	private readonly SimpleObservableState<UserDictionary> users = new (UserDictionary.Empty);
 	
-	public EventSubscribers<UserDictionary> UsersChanged => users.Subs;
+	public ObservableState<UserDictionary>.Subscribers UsersChanged => users.Subs;
 	
 	internal void RefreshUsers(ImmutableArray<User> newUsers) {
 		var oldUserDictionary = users.Value;
@@ -49,12 +49,20 @@ public sealed class UserManager(ControllerConnection controllerConnection, UserS
 		return await controllerConnection.Send<CreateUserMessage, Result<CreateOrEditUserResult, UserActionFailure>>(new CreateUserMessage(authenticatedUser.Token, username, password), cancellationToken);
 	}
 	
-	public async Task<Result<CreateOrEditUserResult, UserActionFailure>> Edit(AuthenticatedUser? authenticatedUser, Guid userGuid, string username, CancellationToken cancellationToken) {
+	public async Task<Result<CreateOrEditUserResult, UserActionFailure>> EditInformation(AuthenticatedUser? authenticatedUser, Guid userGuid, NewUserInformation newInformation, CancellationToken cancellationToken) {
 		if (authenticatedUser == null) {
 			return UserActionFailure.NotAuthorized;
 		}
 		
-		return await controllerConnection.Send<EditUserInformationMessage, Result<CreateOrEditUserResult, UserActionFailure>>(new EditUserInformationMessage(authenticatedUser.Token, userGuid, username), cancellationToken);
+		return await controllerConnection.Send<EditUserInformationMessage, Result<CreateOrEditUserResult, UserActionFailure>>(new EditUserInformationMessage(authenticatedUser.Token, userGuid, newInformation), cancellationToken);
+	}
+	
+	public async Task<Result<CreateOrEditUserResult, UserActionFailure>> EditPermissions(AuthenticatedUser? authenticatedUser, Guid subjectUserGuid, NewUserPermissions newPermissions, CancellationToken cancellationToken) {
+		if (authenticatedUser == null) {
+			return UserActionFailure.NotAuthorized;
+		}
+		
+		return await controllerConnection.Send<EditUserPermissionsMessage, Result<CreateOrEditUserResult, UserActionFailure>>(new EditUserPermissionsMessage(authenticatedUser.Token, subjectUserGuid, newPermissions), cancellationToken);
 	}
 	
 	public async Task<Result<DeleteUserResult, UserActionFailure>> DeleteByGuid(AuthenticatedUser? authenticatedUser, Guid userGuid, CancellationToken cancellationToken) {

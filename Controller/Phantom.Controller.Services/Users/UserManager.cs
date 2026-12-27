@@ -1,11 +1,11 @@
-﻿using System.Collections.Immutable;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Phantom.Common.Data;
 using Phantom.Common.Data.Web.Users;
 using Phantom.Controller.Database;
 using Phantom.Controller.Database.Entities;
 using Phantom.Controller.Database.Extensions;
 using Phantom.Controller.Database.Helpers;
+using Phantom.Utils.Collections;
 using Phantom.Utils.Logging;
 using Serilog;
 
@@ -101,10 +101,11 @@ sealed class UserManager(
 			return new CreateOrEditUserResult.Invalid(new UserValidationError.NameAlreadyExists());
 		}
 		
-		var auditLogWriter = new AuditLogWriter(db, loggedInUser.Guid);
 		try {
 			var userEntity = new UserEntity(Guid.NewGuid(), username, UserPasswords.Hash(password));
 			db.Users.Add(userEntity);
+			
+			var auditLogWriter = new AuditLogWriter(db, loggedInUser.Guid);
 			auditLogWriter.UserCreated(userEntity);
 			
 			await db.SaveChangesAsync();
@@ -118,17 +119,16 @@ sealed class UserManager(
 		}
 	}
 	
-	public async Task<Result<CreateOrEditUserResult, UserActionFailure>> EditInformation(LoggedInUser loggedInUser, Guid userGuid, string username) {
+	public async Task<Result<CreateOrEditUserResult, UserActionFailure>> EditInformation(LoggedInUser loggedInUser, Guid userGuid, NewUserInformation newInformation) {
 		if (!loggedInUser.CheckPermission(Permission.EditUsers)) {
 			return UserActionFailure.NotAuthorized;
 		}
 		
-		if (User.CheckUsernameRequirements(username) is {} violation) {
+		if (User.CheckUsernameRequirements(newInformation.Name) is {} violation) {
 			return new CreateOrEditUserResult.Invalid(new UserValidationError.NameIsInvalid(violation));
 		}
 		
 		await using var db = dbProvider.Get();
-		var auditLogWriter = new AuditLogWriter(db, loggedInUser.Guid);
 		
 		var userEntity = await db.Users.FindByGuid(userGuid, cancellationToken);
 		if (userEntity == null) {
@@ -138,12 +138,22 @@ sealed class UserManager(
 		string oldUsername = userEntity.Name;
 		
 		try {
-			if (await db.Users.AnyAsync(u => u.Name == username && u.UserGuid != userGuid)) {
+			if (await db.Users.AnyAsync(u => u.Name == newInformation.Name && u.UserGuid != userGuid)) {
 				return new CreateOrEditUserResult.Invalid(new UserValidationError.NameAlreadyExists());
 			}
 			
-			userEntity.Name = username;
-			auditLogWriter.UserEdited(userEntity);
+			var changes = new AuditLogWriter.UserInformationChanges();
+			
+			if (userEntity.Name != newInformation.Name) {
+				userEntity.Name = changes.NewUsername = newInformation.Name;
+			}
+			
+			if (changes.IsEmpty) {
+				return new CreateOrEditUserResult.Success();
+			}
+			
+			var auditLogWriter = new AuditLogWriter(db, loggedInUser.Guid);
+			auditLogWriter.UserInformationEdited(userEntity, changes);
 			
 			await db.SaveChangesAsync();
 			await NotifyControllerStateAfterCreateOrUpdate(db, userEntity, wasCreated: false);
@@ -156,60 +166,56 @@ sealed class UserManager(
 		}
 	}
 	
-	public async Task<Result<ChangeUserRolesResult, UserActionFailure>> ChangeUserRoles(LoggedInUser loggedInUser, Guid userGuid, ImmutableHashSet<Guid> addToRoleGuids, ImmutableHashSet<Guid> removeFromRoleGuids) {
+	public async Task<Result<CreateOrEditUserResult, UserActionFailure>> EditPermissions(LoggedInUser loggedInUser, Guid userGuid, NewUserPermissions newPermissions) {
 		if (!loggedInUser.CheckPermission(Permission.EditUsers)) {
 			return UserActionFailure.NotAuthorized;
 		}
 		
 		await using var db = dbProvider.Get();
 		
-		var userEntity = await db.Users.Include(static u => u.Roles).SingleOrDefaultAsync(u => u.UserGuid == userGuid);
+		var userEntity = await db.Users
+		                         .AsSplitQuery()
+		                         .Include(static u => u.Roles)
+		                         .Include(static u => u.Agents)
+		                         .SingleOrDefaultAsync(u => u.UserGuid == userGuid);
+		
 		if (userEntity == null) {
-			return new ChangeUserRolesResult(ImmutableHashSet<Guid>.Empty, ImmutableHashSet<Guid>.Empty);
+			return new CreateOrEditUserResult.Invalid(new UserValidationError.UserNotFound());
 		}
 		
-		var roleGuids = addToRoleGuids.Union(removeFromRoleGuids);
-		var roleEntitiesByGuid = await db.Roles.Where(r => roleGuids.Contains(r.RoleGuid)).ToDictionaryByGuid();
-		
-		var auditLogWriter = new AuditLogWriter(db, loggedInUser.Guid);
-		
-		var addedToRoleGuids = ImmutableHashSet.CreateBuilder<Guid>();
-		var addedToRoleNames = new List<string>();
-		
-		var removedFromRoleGuids = ImmutableHashSet.CreateBuilder<Guid>();
-		var removedFromRoleNames = new List<string>();
-		
 		try {
-			foreach (var roleGuid in addToRoleGuids) {
-				if (roleEntitiesByGuid.TryGetValue(roleGuid, out var role)) {
-					userEntity.Roles.Add(role);
-					addedToRoleGuids.Add(roleGuid);
-					addedToRoleNames.Add(role.Name);
-				}
+			var changes = new AuditLogWriter.UserPermissionChanges();
+			
+			if (!userEntity.RoleGuids.SetEquals(newPermissions.RoleGuids)) {
+				userEntity.Roles.ReplaceContents(await db.Roles.Where(r => newPermissions.RoleGuids.Contains(r.RoleGuid)).ToListAsync());
+				changes.NewRoleGuids = userEntity.RoleGuids;
 			}
 			
-			foreach (var roleGuid in removeFromRoleGuids) {
-				if (roleEntitiesByGuid.TryGetValue(roleGuid, out var role)) {
-					userEntity.Roles.Remove(role);
-					removedFromRoleGuids.Add(roleGuid);
-					removedFromRoleNames.Add(role.Name);
-				}
+			if (!userEntity.AgentAccessSet.IsEquivalentTo(new AgentAccessSet(newPermissions.AgentAccessSetIsInclusive, newPermissions.AgentGuids))) {
+				userEntity.AgentAccessSetIsInclusive = newPermissions.AgentAccessSetIsInclusive;
+				userEntity.Agents.ReplaceContents(await db.Agents.Where(a => newPermissions.AgentGuids.Contains(a.AgentGuid)).ToListAsync());
+				changes.NewAgentAccessSet = userEntity.AgentAccessSet;
 			}
 			
-			auditLogWriter.UserRolesChanged(userEntity, addedToRoleNames, removedFromRoleNames);
+			if (changes.IsEmpty) {
+				return new CreateOrEditUserResult.Success();
+			}
+			
+			var auditLogWriter = new AuditLogWriter(db, loggedInUser.Guid);
+			auditLogWriter.UserPermissionsEdited(userEntity, changes);
 			
 			await db.SaveChangesAsync();
 			await NotifyControllerStateAfterCreateOrUpdate(db, userEntity, wasCreated: false);
 			
-			Logger.Information("Changed roles for user \"{Username}\" (GUID {Guid}).", userEntity.Name, userEntity.UserGuid);
-			return new ChangeUserRolesResult(addedToRoleGuids.ToImmutable(), removedFromRoleGuids.ToImmutable());
+			Logger.Information("Updated permissions for user \"{Username}\" (GUID {Guid}).", userEntity.Name, userEntity.UserGuid);
+			return new CreateOrEditUserResult.Success();
 		} catch (Exception e) {
-			Logger.Error(e, "Could not change roles for user \"{Username}\" (GUID {Guid}).", userEntity.Name, userEntity.UserGuid);
-			return new ChangeUserRolesResult(ImmutableHashSet<Guid>.Empty, ImmutableHashSet<Guid>.Empty);
+			Logger.Error(e, "Could not update permissions for user \"{Username}\" (GUID {Guid}).", userEntity.Name, userEntity.UserGuid);
+			return UserActionFailure.UnknownError;
 		}
 	}
 	
-	private async Task NotifyControllerStateAfterCreateOrUpdate(ApplicationDbContext db, UserEntity userEntity, bool wasCreated) {
+	public async Task NotifyControllerStateAfterCreateOrUpdate(ApplicationDbContext db, UserEntity userEntity, bool wasCreated) {
 		var userView = await db.Users.SelectUserViewByGuid(userEntity.UserGuid);
 		if (userView != null) {
 			controllerState.UpdateUser(userView.ToUser());
@@ -234,9 +240,10 @@ sealed class UserManager(
 			return DeleteUserResult.NotFound;
 		}
 		
-		var auditLogWriter = new AuditLogWriter(db, loggedInUser.Guid);
 		try {
 			db.Users.Remove(user);
+			
+			var auditLogWriter = new AuditLogWriter(db, loggedInUser.Guid);
 			auditLogWriter.UserDeleted(user);
 			
 			await db.SaveChangesAsync();

@@ -67,7 +67,7 @@ sealed class WebMessageHandlerActor : ReceiveActor<IMessageToController> {
 		ReceiveAndReplyLater<CreateUserMessage, Result<CreateOrEditUserResult, UserActionFailure>>(CreateUser);
 		ReceiveAndReplyLater<EditUserInformationMessage, Result<CreateOrEditUserResult, UserActionFailure>>(EditUser);
 		ReceiveAndReplyLater<GetRolesMessage, ImmutableArray<RoleInfo>>(GetRoles);
-		ReceiveAndReplyLater<ChangeUserRolesMessage, Result<ChangeUserRolesResult, UserActionFailure>>(ChangeUserRoles);
+		ReceiveAndReplyLater<EditUserPermissionsMessage, Result<CreateOrEditUserResult, UserActionFailure>>(EditUserPermissions);
 		ReceiveAndReplyLater<DeleteUserMessage, Result<DeleteUserResult, UserActionFailure>>(DeleteUser);
 		ReceiveAndReply<CreateOrUpdateAgentMessage, Result<CreateOrUpdateAgentResult, UserActionFailure>>(CreateOrUpdateAgentMessage);
 		ReceiveAndReply<GetAgentJavaRuntimesMessage, ImmutableDictionary<Guid, ImmutableArray<TaggedJavaRuntime>>>(GetAgentJavaRuntimes);
@@ -105,11 +105,11 @@ sealed class WebMessageHandlerActor : ReceiveActor<IMessageToController> {
 	}
 	
 	private Task<Result<CreateOrEditUserResult, UserActionFailure>> EditUser(EditUserInformationMessage message) {
-		return userManager.EditInformation(userLoginManager.GetLoggedInUser(message.AuthToken), message.UserGuid, message.Username);
+		return userManager.EditInformation(userLoginManager.GetLoggedInUser(message.AuthToken), message.UserGuid, message.NewInformation);
 	}
 	
-	private Task<Result<ChangeUserRolesResult, UserActionFailure>> ChangeUserRoles(ChangeUserRolesMessage message) {
-		return userManager.ChangeUserRoles(userLoginManager.GetLoggedInUser(message.AuthToken), message.SubjectUserGuid, message.AddToRoleGuids, message.RemoveFromRoleGuids);
+	private Task<Result<CreateOrEditUserResult, UserActionFailure>> EditUserPermissions(EditUserPermissionsMessage message) {
+		return userManager.EditPermissions(userLoginManager.GetLoggedInUser(message.AuthToken), message.SubjectUserGuid, message.NewPermissions);
 	}
 	
 	private Task<Result<DeleteUserResult, UserActionFailure>> DeleteUser(DeleteUserMessage message) {

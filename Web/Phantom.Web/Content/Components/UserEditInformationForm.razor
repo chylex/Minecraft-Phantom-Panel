@@ -1,15 +1,14 @@
 ﻿@using Phantom.Common.Data.Web.Users
-@using Phantom.Utils.Result
 @using Phantom.Web.Components.Forms.Model
 @using Phantom.Web.Services
 @using Phantom.Web.Services.Authorization
 @using Phantom.Web.Services.Users
-@inherits PhantomComponent
+@inherits UserEditFormBase
 @inject Navigation Navigation
 @inject UserManager UserManager
 
-<Form Model="form" OnSubmit="@Submit">
-  <FormField Label="Username" @bind-Value="form.Username">
+<Form Model="Form" OnSubmit="@Submit">
+  <FormField Label="Username" @bind-Value="Form.Username">
     <FormTextInput />
   </FormField>
 
@@ -23,9 +22,9 @@
   [Parameter, EditorRequired]
   public User EditedUser { get; init; }
 
-  private readonly EditUserInfoFormModel form = new ();
+  protected override EditUserInfoFormModel Form { get; } = new ();
 
-  private sealed class EditUserInfoFormModel : FormModel {
+  protected sealed class EditUserInfoFormModel : FormModel {
     public string Username { get; set; } = string.Empty;
 
     public EditUserInfoFormModel() {
@@ -36,31 +35,14 @@
   }
 
   protected override void OnInitialized() {
-    form.Username = EditedUser.Name;
+    Form.Username = EditedUser.Name;
   }
 
   private async Task Submit(EditContext context) {
-    await form.SubmitModel.StartSubmitting();
+    await Form.SubmitModel.StartSubmitting();
 
-    var result = await UserManager.Edit(await GetAuthenticatedUser(), EditedUser.UserGuid, form.Username, CancellationToken);
-
-    switch (result.Variant()) {
-      case Ok<CreateOrEditUserResult>(CreateOrEditUserResult.Success _):
-	      form.SubmitModel.StopSubmitting();
-        break;
-
-      case Ok<CreateOrEditUserResult>(CreateOrEditUserResult.Invalid invalid):
-        form.SubmitModel.StopSubmitting(invalid.Error.ToSentences("\n"));
-        break;
-
-      case Err<UserActionFailure>(UserActionFailure.NotAuthorized):
-        form.SubmitModel.StopSubmitting("You do not have permission to edit users.");
-        break;
-
-      default:
-        form.SubmitModel.StopSubmitting("Unknown error.");
-        break;
-    }
+    var newInformation = new NewUserInformation(Form.Username);
+    HandleResult(await UserManager.EditInformation(await GetAuthenticatedUser(), EditedUser.UserGuid, newInformation, CancellationToken));
   }
 
 }

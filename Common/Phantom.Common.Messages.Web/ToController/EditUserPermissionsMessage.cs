@@ -7,9 +7,8 @@ using Phantom.Utils.Actor;
 namespace Phantom.Common.Messages.Web.ToController;
 
 [MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record ChangeUserRolesMessage(
+public sealed partial record EditUserPermissionsMessage(
 	[property: MemoryPackOrder(0)] ImmutableArray<byte> AuthToken,
 	[property: MemoryPackOrder(1)] Guid SubjectUserGuid,
-	[property: MemoryPackOrder(2)] ImmutableHashSet<Guid> AddToRoleGuids,
-	[property: MemoryPackOrder(3)] ImmutableHashSet<Guid> RemoveFromRoleGuids
-) : IMessageToController, ICanReply<Result<ChangeUserRolesResult, UserActionFailure>>;
+	[property: MemoryPackOrder(2)] NewUserPermissions NewPermissions
+) : IMessageToController, ICanReply<Result<CreateOrEditUserResult, UserActionFailure>>;

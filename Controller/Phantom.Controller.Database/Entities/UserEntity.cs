@@ -18,7 +18,12 @@ public sealed class UserEntity(Guid userGuid, string name, string passwordHash) 
 	
 	public ICollection<PermissionEntity> ExplicitPermissions { get; } = [];
 	public ICollection<RoleEntity> Roles { get; } = [];
-	public ICollection<AgentEntity> ManagedAgents { get; } = [];
+	public ImmutableHashSet<Guid> RoleGuids => Roles.Select(static r => r.RoleGuid).ToImmutableHashSet();
+	
+	public bool AgentAccessSetIsInclusive { get; set; } = false;
+	public ICollection<AgentEntity> Agents { get; } = [];
+	public ImmutableHashSet<Guid> AgentGuids => Agents.Select(static a => a.AgentGuid).ToImmutableHashSet();
+	public AgentAccessSet AgentAccessSet => new (AgentAccessSetIsInclusive, AgentGuids);
 	
 	public sealed record View(
 		Guid UserGuid,
@@ -27,7 +32,8 @@ public sealed class UserEntity(Guid userGuid, string name, string passwordHash) 
 		ImmutableHashSet<string> ExplicitPermissionIds,
 		ImmutableHashSet<string> RolePermissionIds,
 		ImmutableHashSet<Guid> RoleGuids,
-		ImmutableHashSet<Guid> ManagedAgentGuids
+		bool AgentAccessSetIsInclusive,
+		ImmutableHashSet<Guid> AgentGuids
 	) {
 		public User ToUser() {
 			return new User(
@@ -35,7 +41,7 @@ public sealed class UserEntity(Guid userGuid, string name, string passwordHash) 
 				Name,
 				new PermissionSet(ExplicitPermissionIds.Union(RolePermissionIds)),
 				RoleGuids,
-				ManagedAgentGuids
+				new AgentAccessSet(AgentAccessSetIsInclusive, AgentGuids)
 			);
 		}
 	}

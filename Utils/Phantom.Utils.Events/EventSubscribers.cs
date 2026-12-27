@@ -7,7 +7,7 @@ public class EventSubscribers<T> {
 	
 	internal EventSubscribers() {}
 	
-	public virtual void Subscribe(IEventSubscriber subscriber, Action<T> action) {
+	public void Subscribe(IEventSubscriber subscriber, Action<T> action) {
 		subscribers[subscriber] = action;
 		subscriber.Disposed += OnSubscriberDisposed;
 	}

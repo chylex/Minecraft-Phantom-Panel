@@ -13,5 +13,10 @@
   <ItemGroup>
     <ProjectReference Include="..\Phantom.Controller.Database\Phantom.Controller.Database.csproj" />
   </ItemGroup>
+  
+  <ItemGroup>
+    <Compile Remove="Migrations\20261228012313_UserAgentAccessRefactor.cs" />
+    <Compile Remove="Migrations\20261228012313_UserAgentAccessRefactor.Designer.cs" />
+  </ItemGroup>
 
 </Project>

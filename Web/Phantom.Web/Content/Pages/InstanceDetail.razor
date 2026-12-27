@@ -18,23 +18,23 @@
   return;
 }
 
-@if (Instance == null) {
+@if (Instance is not {} instance) {
   <Content Title="Instance Not Found">
     <p>Return to <a href="instances">all instances</a>.</p>
   </Content>
   return;
 }
 
-<Header Title="@("Instance: " + Instance.Configuration.InstanceName)">
+<Header Title="@("Instance: " + instance.Configuration.InstanceName)">
   <PermissionView Permission="Permission.ControlInstances">
     <div class="button-row" style="flex: 1;">
-      <button class="button success" @onclick="LaunchInstance" disabled="@(isLaunchingInstance || !Instance.Status.CanLaunch())">Launch</button>
-      <button class="button danger" commandfor="stop-instance" command="show-modal" disabled="@(!Instance.Status.CanStop())">Stop...</button>
+      <button class="button success" @onclick="LaunchInstance" disabled="@(isLaunchingInstance || !instance.Status.CanLaunch())">Launch</button>
+      <button class="button danger" commandfor="stop-instance" command="show-modal" disabled="@(!instance.Status.CanStop())">Stop...</button>
     </div>
   </PermissionView>
   <div style="flex: 50%;">
     <div class="right" style="max-width: 300px; margin-inline-start: auto;">
-      <InstanceStatusText Status="Instance.Status" />
+      <InstanceStatusText Status="instance.Status" />
     </div>
   </div>
 </Header>
@@ -45,14 +45,14 @@
     <div class="column spaced">
       <PermissionView Permission="Permission.ViewInstanceLogs">
         <ChildContent>
-          <InstanceLog InstanceGuid="InstanceGuid" />
+          <InstanceLog Instance="instance" />
         </ChildContent>
         <NotAuthorized>
           <p>You do not have permission to view instance logs.</p>
         </NotAuthorized>
       </PermissionView>
       <PermissionView Permission="Permission.ControlInstances">
-        <InstanceCommandInput AgentGuid="Instance.Configuration.AgentGuid" InstanceGuid="InstanceGuid" Disabled="@(!Instance.Status.CanSendCommand())" />
+        <InstanceCommandInput AgentGuid="instance.Configuration.AgentGuid" InstanceGuid="InstanceGuid" Disabled="@(!instance.Status.CanSendCommand())" />
       </PermissionView>
       <div class="full-height-spacer"></div>
     </div>
@@ -60,13 +60,13 @@
 
   <PermissionView Permission="Permission.CreateInstances">
     <Tab Title="Configuration" Path="configuration">
-      <InstanceAddOrEditForm EditedInstance="Instance" />
+      <InstanceAddOrEditForm EditedInstance="instance" />
     </Tab>
   </PermissionView>
 
 </TabPanel>
 
-<InstanceStopDialog DialogId="stop-instance" AgentGuid="Instance.Configuration.AgentGuid" InstanceGuid="InstanceGuid" Disabled="@(!Instance.Status.CanStop())" />
+<InstanceStopDialog DialogId="stop-instance" AgentGuid="instance.Configuration.AgentGuid" InstanceGuid="InstanceGuid" Disabled="@(!instance.Status.CanStop())" />
 <ErrorDialog @ref="ErrorDialog" />
 
 @code {
@@ -83,19 +83,18 @@
   private ErrorDialog ErrorDialog { get; set; } = null!;
   private bool isLaunchingInstance = false;
 
-  protected override async Task OnInitializedAsync() {
+  protected override void OnInitialized() {
+    InstanceManager.InstancesChanged.Subscribe(this, _ => InvokeAsync(RefreshInstance));
+  }
+
+  protected override async Task OnParametersSetAsync() {
+    await RefreshInstance();
+  }
+
+  private async Task RefreshInstance() {
     Instance = InstanceManager.GetByGuid(await GetAuthenticatedUser(), InstanceGuid);
     isLoading = false;
-
-    if (Instance != null) {
-      InstanceManager.InstancesChanged.Subscribe(this, instances => {
-        var newInstance = instances.TryGetValue(InstanceGuid, out var instance) ? instance : null;
-        if (newInstance != Instance) {
-          Instance = newInstance;
-          InvokeAsync(StateHasChanged);
-        }
-      });
-    }
+    StateHasChanged();
   }
 
   private async Task LaunchInstance() {

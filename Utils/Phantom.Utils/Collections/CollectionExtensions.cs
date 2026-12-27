@@ -2,7 +2,20 @@
 
 namespace Phantom.Utils.Collections;
 
-public static class ImmutableCollectionExtensions {
+public static class CollectionExtensions {
+	extension<TItem>(ICollection<TItem> collection) {
+		public void AddRange(IEnumerable<TItem> items) {
+			foreach (TItem item in items) {
+				collection.Add(item);
+			}
+		}
+		
+		public void ReplaceContents(IEnumerable<TItem> items) {
+			collection.Clear();
+			collection.AddRange(items);
+		}
+	}
+	
 	extension(ImmutableDictionary) {
 		public static ImmutableDictionary<TKey, TValue> From<TKey, TValue>(ReadOnlySpan<(TKey, TValue)> pairs) where TKey : notnull {
 			var builder = ImmutableDictionary.CreateBuilder<TKey, TValue>();
