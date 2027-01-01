@@ -11,7 +11,7 @@ public readonly record struct ConnectionKey(RpcCertificateThumbprint Certificate
 		Span<byte> result = stackalloc byte[TokenLength + CertificateThumbprint.Bytes.Length];
 		AuthToken.ToBytes(result[..TokenLength]);
 		CertificateThumbprint.Bytes.CopyTo(result[TokenLength..]);
-		return [..result];
+		return [.. result];
 	}
 	
 	public static ConnectionKey FromBytes(ReadOnlySpan<byte> data) {

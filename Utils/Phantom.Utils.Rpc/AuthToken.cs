@@ -8,7 +8,7 @@ public sealed record AuthToken(Guid Guid, AuthSecret Secret) {
 	public ImmutableArray<byte> ToBytes() {
 		Span<byte> buffer = stackalloc byte[Length];
 		ToBytes(buffer);
-		return [..buffer];
+		return [.. buffer];
 	}
 	
 	public void ToBytes(Span<byte> buffer) {
@@ -25,7 +25,7 @@ public sealed record AuthToken(Guid Guid, AuthSecret Secret) {
 		var secretSpan = bytes[Serialization.GuidBytes..];
 		
 		var guid = new Guid(guidSpan);
-		var secret = new AuthSecret([..secretSpan]);
+		var secret = new AuthSecret([.. secretSpan]);
 		return new AuthToken(guid, secret);
 	}
 	

@@ -47,8 +47,8 @@ public sealed partial class MinecraftInstanceRecipes(MinecraftVersions minecraft
 		}
 		
 		return new InstanceLaunchRecipe(steps.ToImmutable(), new InstancePath.Runtime(configuration.JavaRuntimeGuid), [
-			..configuration.JvmArguments.Select(static arg => new InstanceValues.Text(arg)),
-			..additionalJvmArguments,
+			.. configuration.JvmArguments.Select(static arg => new InstanceValues.Text(arg)),
+			.. additionalJvmArguments,
 			new InstanceValues.Text($"-Xms{initialHeapSizeMegabytes}M"),
 			new InstanceValues.Text($"-Xmx{maximumHeapSizeMegabvtes}M"),
 			new InstanceValues.Text("-jar"),

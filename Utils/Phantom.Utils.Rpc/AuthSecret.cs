@@ -25,6 +25,6 @@ public sealed class AuthSecret {
 	}
 	
 	public static AuthSecret Generate() {
-		return new AuthSecret([..RandomNumberGenerator.GetBytes(Length)]);
+		return new AuthSecret([.. RandomNumberGenerator.GetBytes(Length)]);
 	}
 }

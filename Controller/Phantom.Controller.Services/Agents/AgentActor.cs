@@ -421,18 +421,13 @@ sealed class AgentActor : ReceiveActor<AgentActor.ICommand>, IWithTimers {
 	private sealed class AuthInfo {
 		private readonly AgentActor actor;
 		
-		public AuthSecret Secret { get; private set; }
-		public ImmutableArray<byte> ConnectionKey { get; private set; }
+		public AuthSecret Secret { get; }
+		public ImmutableArray<byte> ConnectionKey { get; }
 		
 		public AuthInfo(AgentActor actor, AuthSecret authSecret) {
 			this.actor = actor;
 			this.Secret = authSecret;
 			this.ConnectionKey = CreateConnectionKey(authSecret);
-		}
-		
-		public void UpdateSecret(AuthSecret newSecret) {
-			this.Secret = newSecret;
-			this.ConnectionKey = CreateConnectionKey(newSecret);
 		}
 		
 		private ImmutableArray<byte> CreateConnectionKey(AuthSecret authSecret) {

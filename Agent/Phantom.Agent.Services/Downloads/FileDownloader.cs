@@ -20,9 +20,9 @@ sealed class FileDownloader {
 	private readonly List<CancellationTokenRegistration> listenerCancellationRegistrations = [];
 	private int listenerCount = 0;
 	
-	public FileDownloader(FileDownloadInfo fileDownloadInfo, string filePath, FileDownloadListener listener) {
+	public FileDownloader(HttpClient httpClient, FileDownloadInfo fileDownloadInfo, string filePath, FileDownloadListener listener) {
 		Register(listener);
-		Task = DownloadFileAndGetFinalPath(fileDownloadInfo, filePath, new DownloadProgressCallback(this), cancellationTokenSource.Token);
+		Task = DownloadFileAndGetFinalPath(httpClient, fileDownloadInfo, filePath, new DownloadProgressCallback(this), cancellationTokenSource.Token);
 		Task.ContinueWith(OnCompleted, TaskScheduler.Default);
 	}
 	
@@ -87,11 +87,11 @@ sealed class FileDownloader {
 		}
 	}
 	
-	private static async Task<string?> DownloadFileAndGetFinalPath(FileDownloadInfo fileDownloadInfo, string filePath, DownloadProgressCallback progressCallback, CancellationToken cancellationToken) {
+	private static async Task<string?> DownloadFileAndGetFinalPath(HttpClient httpClient, FileDownloadInfo fileDownloadInfo, string filePath, DownloadProgressCallback progressCallback, CancellationToken cancellationToken) {
 		string tmpFilePath = filePath + ".tmp";
 		
 		try {
-			await DownloadFile(tmpFilePath, fileDownloadInfo, progressCallback, cancellationToken);
+			await DownloadFile(httpClient, filePath, fileDownloadInfo, progressCallback, cancellationToken);
 			MoveDownloadedFile(filePath, tmpFilePath);
 		} catch (Exception) {
 			TryDeletePartiallyDownloadedFile(tmpFilePath);
@@ -101,12 +101,11 @@ sealed class FileDownloader {
 		return filePath;
 	}
 	
-	private static async Task DownloadFile(string filePath, FileDownloadInfo fileDownloadInfo, DownloadProgressCallback progressCallback, CancellationToken cancellationToken) {
+	private static async Task DownloadFile(HttpClient httpClient, string filePath, FileDownloadInfo fileDownloadInfo, DownloadProgressCallback progressCallback, CancellationToken cancellationToken) {
 		string downloadUrl = fileDownloadInfo.Url;
 		
 		DownloadResult result;
 		try {
-			var httpClient = new HttpClient();
 			var response = await httpClient.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
 			response.EnsureSuccessStatusCode();
 			

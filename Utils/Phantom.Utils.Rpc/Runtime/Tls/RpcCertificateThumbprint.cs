@@ -8,11 +8,11 @@ public sealed record RpcCertificateThumbprint {
 	private const int Length = 20;
 	
 	public static RpcCertificateThumbprint From(ReadOnlySpan<byte> bytes) {
-		return new RpcCertificateThumbprint([..bytes]);
+		return new RpcCertificateThumbprint([.. bytes]);
 	}
 	
 	internal static RpcCertificateThumbprint From(X509Certificate certificate) {
-		return new RpcCertificateThumbprint([..certificate.GetCertHash()]);
+		return new RpcCertificateThumbprint([.. certificate.GetCertHash()]);
 	}
 	
 	public ImmutableArray<byte> Bytes { get; }

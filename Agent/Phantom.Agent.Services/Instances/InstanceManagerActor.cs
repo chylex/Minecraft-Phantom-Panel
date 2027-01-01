@@ -19,7 +19,15 @@ namespace Phantom.Agent.Services.Instances;
 sealed class InstanceManagerActor : ReceiveActor<InstanceManagerActor.ICommand> {
 	private static readonly ILogger Logger = PhantomLogger.Create<InstanceManagerActor>();
 	
-	public readonly record struct Init(ControllerConnection ControllerConnection, AgentDirectories AgentDirectories, AgentState AgentState, JavaRuntimeRepository JavaRuntimeRepository, InstanceTicketManager InstanceTicketManager, BackupManager BackupManager);
+	public readonly record struct Init(
+		ControllerConnection ControllerConnection,
+		AgentDirectories AgentDirectories,
+		AgentState AgentState,
+		JavaRuntimeRepository JavaRuntimeRepository,
+		InstanceTicketManager InstanceTicketManager,
+		FileDownloadManager FileDownloadManager,
+		BackupManager BackupManager
+	);
 	
 	public static Props<ICommand> Factory(Init init) {
 		return Props<ICommand>.Create(() => new InstanceManagerActor(init), new ActorConfiguration { SupervisorStrategy = SupervisorStrategies.Resume });
@@ -41,7 +49,7 @@ sealed class InstanceManagerActor : ReceiveActor<InstanceManagerActor.ICommand> 
 		this.agentState = init.AgentState;
 		this.agentDirectories = init.AgentDirectories;
 		
-		this.instanceServices = new InstanceServices(init.ControllerConnection, init.BackupManager, new FileDownloadManager(), init.JavaRuntimeRepository);
+		this.instanceServices = new InstanceServices(init.ControllerConnection, init.JavaRuntimeRepository, init.FileDownloadManager, init.BackupManager);
 		this.instanceTicketManager = init.InstanceTicketManager;
 		this.shutdownCancellationToken = shutdownCancellationTokenSource.Token;
 		

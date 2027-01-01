@@ -49,7 +49,7 @@ public sealed partial class AllowedPorts {
 			}
 		}
 		
-		return new AllowedPorts([..parsedDefinitions]);
+		return new AllowedPorts([.. parsedDefinitions]);
 	}
 	
 	public static AllowedPorts FromString(string definitions) {

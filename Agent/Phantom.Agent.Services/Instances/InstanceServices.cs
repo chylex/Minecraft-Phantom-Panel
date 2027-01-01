@@ -7,7 +7,7 @@ namespace Phantom.Agent.Services.Instances;
 
 sealed record InstanceServices(
 	ControllerConnection ControllerConnection,
-	BackupManager BackupManager,
+	JavaRuntimeRepository JavaRuntimeRepository,
 	FileDownloadManager DownloadManager,
-	JavaRuntimeRepository JavaRuntimeRepository
+	BackupManager BackupManager
 );

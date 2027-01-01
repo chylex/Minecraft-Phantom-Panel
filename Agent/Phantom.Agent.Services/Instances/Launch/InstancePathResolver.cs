@@ -21,7 +21,7 @@ sealed class InstancePathResolver(AgentDirectories agentDirectories, JavaRuntime
 	private static readonly SearchValues<char> InvalidPathPartChars = SearchValues.Create([
 		Path.DirectorySeparatorChar,
 		Path.AltDirectorySeparatorChar,
-		..Path.GetInvalidPathChars(),
+		.. Path.GetInvalidPathChars(),
 	]);
 	
 	private string? ValidateAndCombinePath(string basePath, ImmutableArray<string> pathSegments) {

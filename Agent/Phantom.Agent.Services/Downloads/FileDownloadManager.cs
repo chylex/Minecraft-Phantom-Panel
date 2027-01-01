@@ -5,9 +5,10 @@ using Serilog;
 
 namespace Phantom.Agent.Services.Downloads;
 
-sealed class FileDownloadManager {
+sealed class FileDownloadManager : IDisposable {
 	private static readonly ILogger Logger = PhantomLogger.Create<FileDownloadManager>();
 	
+	private readonly HttpClient httpClient = new ();
 	private readonly Dictionary<string, FileDownloader> runningDownloadersByPath = new ();
 	
 	public async Task<string?> DownloadAndGetPath(FileDownloadInfo fileDownloadInfo, string filePath, EventHandler<DownloadProgressEventArgs> progressEventHandler, CancellationToken cancellationToken) {
@@ -36,7 +37,7 @@ sealed class FileDownloadManager {
 				downloader.Register(listener);
 			}
 			else {
-				downloader = new FileDownloader(fileDownloadInfo, filePath, listener);
+				downloader = new FileDownloader(httpClient, fileDownloadInfo, filePath, listener);
 				downloader.Completed += (_, _) => {
 					lock (this) {
 						runningDownloadersByPath.Remove(filePath);
@@ -48,5 +49,9 @@ sealed class FileDownloadManager {
 		}
 		
 		return await downloader.Task.WaitAsync(cancellationToken);
+	}
+	
+	public void Dispose() {
+		httpClient.Dispose();
 	}
 }
