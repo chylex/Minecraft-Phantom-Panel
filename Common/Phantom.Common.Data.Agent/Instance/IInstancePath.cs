@@ -1,20 +1,20 @@
 ﻿using System.Collections.Immutable;
-using MemoryPack;
+using MessagePack;
 
 namespace Phantom.Common.Data.Agent.Instance;
 
-[MemoryPackable]
-[MemoryPackUnion(tag: 0, typeof(InstancePath.Global))]
-[MemoryPackUnion(tag: 1, typeof(InstancePath.Local))]
-[MemoryPackUnion(tag: 2, typeof(InstancePath.Runtime))]
-public partial interface IInstancePath {
+[MessagePackObject]
+[UnionTag<InstancePath.Global>(0)]
+[UnionTag<InstancePath.Local>(1)]
+[UnionTag<InstancePath.Runtime>(2)]
+public interface IInstancePath {
 	string? Resolve(IInstancePathResolver resolver);
 }
 
-public static partial class InstancePath {
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record Global(
-		[property: MemoryPackOrder(0)] ImmutableArray<string> Segments
+public static class InstancePath {
+	[MessagePackObject]
+	public sealed record Global(
+		[property: Key(0)] ImmutableArray<string> Segments
 	) : IInstancePath {
 		public string? Resolve(IInstancePathResolver resolver) {
 			return resolver.Global(Segments);
@@ -25,9 +25,9 @@ public static partial class InstancePath {
 		}
 	}
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record Local(
-		[property: MemoryPackOrder(0)] ImmutableArray<string> Segments
+	[MessagePackObject]
+	public sealed record Local(
+		[property: Key(0)] ImmutableArray<string> Segments
 	) : IInstancePath {
 		public string? Resolve(IInstancePathResolver resolver) {
 			return resolver.Local(Segments);
@@ -38,9 +38,9 @@ public static partial class InstancePath {
 		}
 	}
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record Runtime(
-		[property: MemoryPackOrder(0)] Guid Guid
+	[MessagePackObject]
+	public sealed record Runtime(
+		[property: Key(0)] Guid Guid
 	) : IInstancePath {
 		public string? Resolve(IInstancePathResolver resolver) {
 			return resolver.Runtime(Guid);

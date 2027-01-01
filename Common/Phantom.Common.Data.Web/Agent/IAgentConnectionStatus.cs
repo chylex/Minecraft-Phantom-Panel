@@ -1,21 +1,21 @@
-﻿using MemoryPack;
+﻿using MessagePack;
 
 namespace Phantom.Common.Data.Web.Agent;
 
-[MemoryPackable]
-[MemoryPackUnion(tag: 0, typeof(AgentIsOffline))]
-[MemoryPackUnion(tag: 1, typeof(AgentIsDisconnected))]
-[MemoryPackUnion(tag: 2, typeof(AgentIsOnline))]
-public partial interface IAgentConnectionStatus;
+[MessagePackObject]
+[UnionTag<AgentIsOffline>(0)]
+[UnionTag<AgentIsDisconnected>(1)]
+[UnionTag<AgentIsOnline>(2)]
+public interface IAgentConnectionStatus;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record AgentIsOffline : IAgentConnectionStatus;
+[MessagePackObject]
+public sealed record AgentIsOffline : IAgentConnectionStatus;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record AgentIsDisconnected([property: MemoryPackOrder(0)] DateTimeOffset LastPingTime) : IAgentConnectionStatus;
+[MessagePackObject]
+public sealed record AgentIsDisconnected([property: Key(0)] DateTimeOffset LastPingTime) : IAgentConnectionStatus;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record AgentIsOnline : IAgentConnectionStatus;
+[MessagePackObject]
+public sealed record AgentIsOnline : IAgentConnectionStatus;
 
 public static class AgentConnectionStatus {
 	public static readonly IAgentConnectionStatus Offline = new AgentIsOffline();

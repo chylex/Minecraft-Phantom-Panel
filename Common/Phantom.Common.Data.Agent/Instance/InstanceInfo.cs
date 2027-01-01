@@ -1,12 +1,12 @@
 ﻿using System.Collections.Immutable;
-using MemoryPack;
+using MessagePack;
 
 namespace Phantom.Common.Data.Agent.Instance;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record InstanceInfo(
-	[property: MemoryPackOrder(0)] string InstanceName,
-	[property: MemoryPackOrder(1)] ushort ServerPort,
-	[property: MemoryPackOrder(2)] ImmutableSortedSet<ushort> AdditionalPorts,
-	[property: MemoryPackOrder(3)] RamAllocationUnits MemoryAllocation
+[MessagePackObject]
+public sealed record InstanceInfo(
+	[property: Key(0)] string InstanceName,
+	[property: Key(1)] ushort ServerPort,
+	[property: Key(2)] ImmutableSortedSet<ushort> AdditionalPorts,
+	[property: Key(3)] RamAllocationUnits MemoryAllocation
 );

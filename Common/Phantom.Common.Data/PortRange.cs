@@ -1,12 +1,12 @@
 ﻿using System.Text;
-using MemoryPack;
+using MessagePack;
 
 namespace Phantom.Common.Data;
 
-[MemoryPackable]
-readonly partial record struct PortRange(
-	[property: MemoryPackOrder(0)] ushort FirstPort,
-	[property: MemoryPackOrder(1)] ushort LastPort
+[MessagePackObject]
+readonly record struct PortRange(
+	[property: Key(0)] ushort FirstPort,
+	[property: Key(1)] ushort LastPort
 ) {
 	internal bool Contains(ushort port) {
 		return port >= FirstPort && port <= LastPort;

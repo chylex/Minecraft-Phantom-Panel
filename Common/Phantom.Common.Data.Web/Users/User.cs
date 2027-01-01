@@ -1,15 +1,15 @@
 ﻿using System.Collections.Immutable;
-using MemoryPack;
+using MessagePack;
 
 namespace Phantom.Common.Data.Web.Users;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record User(
-	[property: MemoryPackOrder(0)] Guid UserGuid,
-	[property: MemoryPackOrder(1)] string Name,
-	[property: MemoryPackOrder(2)] PermissionSet Permissions,
-	[property: MemoryPackOrder(3)] ImmutableHashSet<Guid> RoleGuids,
-	[property: MemoryPackOrder(4)] AgentAccessSet AgentAccess
+[MessagePackObject]
+public sealed record User(
+	[property: Key(0)] Guid UserGuid,
+	[property: Key(1)] string Name,
+	[property: Key(2)] PermissionSet Permissions,
+	[property: Key(3)] ImmutableHashSet<Guid> RoleGuids,
+	[property: Key(4)] AgentAccessSet AgentAccess
 ) {
 	public const int MaxUserNameLength = 40;
 	public const int MinimumPasswordLength = 16;

@@ -1,9 +1,9 @@
-﻿using MemoryPack;
+﻿using MessagePack;
 
 namespace Phantom.Common.Data.Web.Agent;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record AgentStats(
-	[property: MemoryPackOrder(0)] int RunningInstanceCount,
-	[property: MemoryPackOrder(1)] RamAllocationUnits RunningInstanceMemory
+[MessagePackObject]
+public sealed record AgentStats(
+	[property: Key(0)] int RunningInstanceCount,
+	[property: Key(1)] RamAllocationUnits RunningInstanceMemory
 );

@@ -1,10 +1,10 @@
-﻿using MemoryPack;
+﻿using MessagePack;
 using Phantom.Common.Data;
 
 namespace Phantom.Common.Messages.Agent.ToController;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record ReportAgentStatusMessage(
-	[property: MemoryPackOrder(0)] int RunningInstanceCount,
-	[property: MemoryPackOrder(1)] RamAllocationUnits RunningInstanceMemory
+[MessagePackObject]
+public sealed record ReportAgentStatusMessage(
+	[property: Key(0)] int RunningInstanceCount,
+	[property: Key(1)] RamAllocationUnits RunningInstanceMemory
 ) : IMessageToController;

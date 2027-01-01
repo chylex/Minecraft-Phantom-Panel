@@ -1,9 +1,9 @@
-﻿using MemoryPack;
+﻿using MessagePack;
 
 namespace Phantom.Common.Data.Java;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record TaggedJavaRuntime(
-	[property: MemoryPackOrder(0)] Guid Guid,
-	[property: MemoryPackOrder(1)] JavaRuntime Runtime
+[MessagePackObject]
+public sealed record TaggedJavaRuntime(
+	[property: Key(0)] Guid Guid,
+	[property: Key(1)] JavaRuntime Runtime
 );

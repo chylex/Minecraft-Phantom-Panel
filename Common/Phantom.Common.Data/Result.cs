@@ -1,27 +1,24 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using MemoryPack;
+using MessagePack;
 using Phantom.Utils.Result;
 
 namespace Phantom.Common.Data;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
+[MessagePackObject(AllowPrivate = true)]
 public sealed partial class Result<TValue, TError> {
-	[MemoryPackOrder(0)]
-	[MemoryPackInclude]
+	[Key(0)]
 	private readonly bool hasValue;
 	
-	[MemoryPackOrder(1)]
-	[MemoryPackInclude]
+	[Key(1)]
 	private readonly TValue? value;
 	
-	[MemoryPackOrder(2)]
-	[MemoryPackInclude]
+	[Key(2)]
 	private readonly TError? error;
 	
-	[MemoryPackIgnore]
+	[IgnoreMember]
 	public TValue Value => hasValue ? value! : throw new InvalidOperationException("Attempted to get value from an error result.");
 	
-	[MemoryPackIgnore]
+	[IgnoreMember]
 	public TError Error => !hasValue ? error! : throw new InvalidOperationException("Attempted to get error from a success result.");
 	
 	private Result(bool hasValue, TValue? value, TError? error) {
@@ -64,17 +61,15 @@ public sealed partial class Result<TValue, TError> {
 	}
 }
 
-[MemoryPackable(GenerateType.VersionTolerant)]
+[MessagePackObject(AllowPrivate = true)]
 public sealed partial class Result<TError> {
-	[MemoryPackOrder(0)]
-	[MemoryPackInclude]
+	[Key(0)]
 	private readonly bool hasValue;
 	
-	[MemoryPackOrder(1)]
-	[MemoryPackInclude]
+	[Key(1)]
 	private readonly TError? error;
 	
-	[MemoryPackIgnore]
+	[IgnoreMember]
 	public TError Error => !hasValue ? error! : throw new InvalidOperationException("Attempted to get error from a success result.");
 	
 	private Result(bool hasValue, TError? error) {

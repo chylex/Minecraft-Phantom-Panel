@@ -1,12 +1,12 @@
-﻿using MemoryPack;
+﻿using MessagePack;
 using Phantom.Common.Data.Instance;
 
 namespace Phantom.Common.Messages.Agent.ToController;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record ReportInstanceEventMessage(
-	[property: MemoryPackOrder(0)] Guid EventGuid,
-	[property: MemoryPackOrder(1)] DateTime UtcTime,
-	[property: MemoryPackOrder(2)] Guid InstanceGuid,
-	[property: MemoryPackOrder(3)] IInstanceEvent Event
+[MessagePackObject]
+public sealed record ReportInstanceEventMessage(
+	[property: Key(0)] Guid EventGuid,
+	[property: Key(1)] DateTime UtcTime,
+	[property: Key(2)] Guid InstanceGuid,
+	[property: Key(3)] IInstanceEvent Event
 ) : IMessageToController;

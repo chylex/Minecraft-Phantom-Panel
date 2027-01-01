@@ -1,28 +1,28 @@
-﻿using MemoryPack;
+﻿using MessagePack;
 
 namespace Phantom.Common.Data.Web.Users;
 
-[MemoryPackable]
-[MemoryPackUnion(tag: 0, typeof(Success))]
-[MemoryPackUnion(tag: 1, typeof(CreationFailed))]
-[MemoryPackUnion(tag: 2, typeof(UpdatingFailed))]
-[MemoryPackUnion(tag: 3, typeof(AddingToRoleFailed))]
-[MemoryPackUnion(tag: 4, typeof(UnknownError))]
-public abstract partial record CreateOrUpdateAdministratorUserResult {
+[MessagePackObject]
+[UnionTag<Success>(0)]
+[UnionTag<CreationFailed>(1)]
+[UnionTag<UpdatingFailed>(2)]
+[UnionTag<AddingToRoleFailed>(3)]
+[UnionTag<UnknownError>(4)]
+public abstract record CreateOrUpdateAdministratorUserResult {
 	private CreateOrUpdateAdministratorUserResult() {}
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record Success : CreateOrUpdateAdministratorUserResult;
+	[MessagePackObject]
+	public sealed record Success : CreateOrUpdateAdministratorUserResult;
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record CreationFailed([property: MemoryPackOrder(0)] UserValidationError Error) : CreateOrUpdateAdministratorUserResult;
+	[MessagePackObject]
+	public sealed record CreationFailed([property: Key(0)] UserValidationError Error) : CreateOrUpdateAdministratorUserResult;
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record UpdatingFailed([property: MemoryPackOrder(0)] SetUserPasswordError Error) : CreateOrUpdateAdministratorUserResult;
+	[MessagePackObject]
+	public sealed record UpdatingFailed([property: Key(0)] SetUserPasswordError Error) : CreateOrUpdateAdministratorUserResult;
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record AddingToRoleFailed : CreateOrUpdateAdministratorUserResult;
+	[MessagePackObject]
+	public sealed record AddingToRoleFailed : CreateOrUpdateAdministratorUserResult;
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record UnknownError : CreateOrUpdateAdministratorUserResult;
+	[MessagePackObject]
+	public sealed record UnknownError : CreateOrUpdateAdministratorUserResult;
 }

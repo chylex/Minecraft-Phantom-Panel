@@ -1,16 +1,16 @@
-﻿using MemoryPack;
+﻿using MessagePack;
 
 namespace Phantom.Common.Data.Web.Users;
 
-[MemoryPackable]
-[MemoryPackUnion(tag: 0, typeof(IsEmpty))]
-[MemoryPackUnion(tag: 1, typeof(TooLong))]
-public abstract partial record UsernameRequirementViolation {
+[MessagePackObject]
+[UnionTag<IsEmpty>(0)]
+[UnionTag<TooLong>(1)]
+public abstract record UsernameRequirementViolation {
 	private UsernameRequirementViolation() {}
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record IsEmpty : UsernameRequirementViolation;
+	[MessagePackObject]
+	public sealed record IsEmpty : UsernameRequirementViolation;
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record TooLong([property: MemoryPackOrder(0)] int MaxLength) : UsernameRequirementViolation;
+	[MessagePackObject]
+	public sealed record TooLong([property: Key(0)] int MaxLength) : UsernameRequirementViolation;
 }

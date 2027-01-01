@@ -1,23 +1,22 @@
-﻿using MemoryPack;
+﻿using MessagePack;
 using Phantom.Utils.Cryptography;
 
 namespace Phantom.Common.Data.Agent;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
+[MessagePackObject(AllowPrivate = true)]
 public sealed partial class FileDownloadInfo {
-	[MemoryPackOrder(0)]
+	[Key(0)]
 	public string Url { get; }
 	
-	[MemoryPackOrder(1)]
-	[MemoryPackInclude]
+	[Key(1)]
 	private readonly string? hash;
 	
-	[MemoryPackIgnore]
+	[IgnoreMember]
 	public Sha1String? Hash => hash == null ? null : Sha1String.FromString(hash);
 	
 	public FileDownloadInfo(string url, Sha1String? hash = null) : this(url, hash?.ToString()) {}
 	
-	[MemoryPackConstructor]
+	[SerializationConstructor]
 	private FileDownloadInfo(string url, string? hash) {
 		this.Url = url;
 		this.hash = hash;

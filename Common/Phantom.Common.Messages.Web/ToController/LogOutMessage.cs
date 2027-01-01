@@ -1,10 +1,10 @@
 ﻿using System.Collections.Immutable;
-using MemoryPack;
+using MessagePack;
 
 namespace Phantom.Common.Messages.Web.ToController;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record LogOutMessage(
-	[property: MemoryPackOrder(0)] Guid UserGuid,
-	[property: MemoryPackOrder(1)] ImmutableArray<byte> SessionToken
+[MessagePackObject]
+public sealed record LogOutMessage(
+	[property: Key(0)] Guid UserGuid,
+	[property: Key(1)] ImmutableArray<byte> SessionToken
 ) : IMessageToController;

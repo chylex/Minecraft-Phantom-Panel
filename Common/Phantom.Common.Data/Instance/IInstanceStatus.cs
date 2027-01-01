@@ -1,49 +1,49 @@
-﻿using MemoryPack;
+﻿using MessagePack;
 
 namespace Phantom.Common.Data.Instance;
 
-[MemoryPackable]
-[MemoryPackUnion(tag: 0, typeof(InstanceIsOffline))]
-[MemoryPackUnion(tag: 1, typeof(InstanceIsInvalid))]
-[MemoryPackUnion(tag: 2, typeof(InstanceIsNotRunning))]
-[MemoryPackUnion(tag: 3, typeof(InstanceIsDownloading))]
-[MemoryPackUnion(tag: 4, typeof(InstanceIsLaunching))]
-[MemoryPackUnion(tag: 5, typeof(InstanceIsRunning))]
-[MemoryPackUnion(tag: 6, typeof(InstanceIsBackingUp))]
-[MemoryPackUnion(tag: 7, typeof(InstanceIsRestarting))]
-[MemoryPackUnion(tag: 8, typeof(InstanceIsStopping))]
-[MemoryPackUnion(tag: 9, typeof(InstanceIsFailed))]
-public partial interface IInstanceStatus;
+[MessagePackObject]
+[UnionTag<InstanceIsOffline>(0)]
+[UnionTag<InstanceIsInvalid>(1)]
+[UnionTag<InstanceIsNotRunning>(2)]
+[UnionTag<InstanceIsDownloading>(3)]
+[UnionTag<InstanceIsLaunching>(4)]
+[UnionTag<InstanceIsRunning>(5)]
+[UnionTag<InstanceIsBackingUp>(6)]
+[UnionTag<InstanceIsRestarting>(7)]
+[UnionTag<InstanceIsStopping>(8)]
+[UnionTag<InstanceIsFailed>(9)]
+public interface IInstanceStatus;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record InstanceIsOffline : IInstanceStatus;
+[MessagePackObject]
+public sealed record InstanceIsOffline : IInstanceStatus;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record InstanceIsInvalid([property: MemoryPackOrder(0)] string Reason) : IInstanceStatus;
+[MessagePackObject]
+public sealed record InstanceIsInvalid([property: Key(0)] string Reason) : IInstanceStatus;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record InstanceIsNotRunning : IInstanceStatus;
+[MessagePackObject]
+public sealed record InstanceIsNotRunning : IInstanceStatus;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record InstanceIsDownloading([property: MemoryPackOrder(0)] byte? Progress) : IInstanceStatus;
+[MessagePackObject]
+public sealed record InstanceIsDownloading([property: Key(0)] byte? Progress) : IInstanceStatus;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record InstanceIsLaunching : IInstanceStatus;
+[MessagePackObject]
+public sealed record InstanceIsLaunching : IInstanceStatus;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record InstanceIsRunning([property: MemoryPackOrder(0)] RamAllocationUnits MemoryAllocation) : IInstanceStatus;
+[MessagePackObject]
+public sealed record InstanceIsRunning([property: Key(0)] RamAllocationUnits MemoryAllocation) : IInstanceStatus;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record InstanceIsBackingUp : IInstanceStatus;
+[MessagePackObject]
+public sealed record InstanceIsBackingUp : IInstanceStatus;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record InstanceIsRestarting : IInstanceStatus;
+[MessagePackObject]
+public sealed record InstanceIsRestarting : IInstanceStatus;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record InstanceIsStopping : IInstanceStatus;
+[MessagePackObject]
+public sealed record InstanceIsStopping : IInstanceStatus;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record InstanceIsFailed([property: MemoryPackOrder(0)] InstanceLaunchFailReason Reason) : IInstanceStatus;
+[MessagePackObject]
+public sealed record InstanceIsFailed([property: Key(0)] InstanceLaunchFailReason Reason) : IInstanceStatus;
 
 public static class InstanceStatus {
 	public static readonly IInstanceStatus Offline = new InstanceIsOffline();

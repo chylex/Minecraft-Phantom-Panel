@@ -1,24 +1,24 @@
-﻿using MemoryPack;
+﻿using MessagePack;
 
 namespace Phantom.Common.Data.Web.Users;
 
-[MemoryPackable]
-[MemoryPackUnion(tag: 0, typeof(TooShort))]
-[MemoryPackUnion(tag: 1, typeof(MustContainLowercaseLetter))]
-[MemoryPackUnion(tag: 2, typeof(MustContainUppercaseLetter))]
-[MemoryPackUnion(tag: 3, typeof(MustContainDigit))]
-public abstract partial record PasswordRequirementViolation {
+[MessagePackObject]
+[UnionTag<TooShort>(0)]
+[UnionTag<MustContainLowercaseLetter>(1)]
+[UnionTag<MustContainUppercaseLetter>(2)]
+[UnionTag<MustContainDigit>(3)]
+public abstract record PasswordRequirementViolation {
 	private PasswordRequirementViolation() {}
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record TooShort([property: MemoryPackOrder(0)] int MinimumLength) : PasswordRequirementViolation;
+	[MessagePackObject]
+	public sealed record TooShort([property: Key(0)] int MinimumLength) : PasswordRequirementViolation;
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record MustContainLowercaseLetter : PasswordRequirementViolation;
+	[MessagePackObject]
+	public sealed record MustContainLowercaseLetter : PasswordRequirementViolation;
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record MustContainUppercaseLetter : PasswordRequirementViolation;
+	[MessagePackObject]
+	public sealed record MustContainUppercaseLetter : PasswordRequirementViolation;
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record MustContainDigit : PasswordRequirementViolation;
+	[MessagePackObject]
+	public sealed record MustContainDigit : PasswordRequirementViolation;
 }

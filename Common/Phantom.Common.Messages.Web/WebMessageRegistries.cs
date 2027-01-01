@@ -21,9 +21,9 @@ public static class WebMessageRegistries {
 	public static MessageRegistries<IMessageToController, IMessageToWeb> Registries => new (ToWeb, ToController);
 	
 	static WebMessageRegistries() {
-		ToController.Add<LogInMessage, Optional<LogInSuccess>>();
+		ToController.Add<LogInMessage, LogInResult>();
 		ToController.Add<LogOutMessage>();
-		ToController.Add<GetAuthenticatedUser, Optional<User>>();
+		ToController.Add<GetAuthenticatedUserMessage, GetAuthenticatedUserResult>();
 		ToController.Add<CreateOrUpdateAdministratorUserMessage, CreateOrUpdateAdministratorUserResult>();
 		ToController.Add<CreateUserMessage, Result<CreateOrEditUserResult, UserActionFailure>>();
 		ToController.Add<EditUserInformationMessage, Result<CreateOrEditUserResult, UserActionFailure>>();

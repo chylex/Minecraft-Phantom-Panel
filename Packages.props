@@ -17,7 +17,7 @@
   
   <ItemGroup>
     <PackageReference Update="BCrypt.Net-Next.StrongName" Version="4.2.0" />
-    <PackageReference Update="MemoryPack"                 Version="1.22.0" />
+    <PackageReference Update="MessagePack"                Version="4.1.2" />
   </ItemGroup>
   
   <ItemGroup>

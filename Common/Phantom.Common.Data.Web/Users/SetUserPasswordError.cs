@@ -1,21 +1,21 @@
 ﻿using System.Collections.Immutable;
-using MemoryPack;
+using MessagePack;
 
 namespace Phantom.Common.Data.Web.Users;
 
-[MemoryPackable]
-[MemoryPackUnion(tag: 0, typeof(UserNotFound))]
-[MemoryPackUnion(tag: 1, typeof(PasswordIsInvalid))]
-[MemoryPackUnion(tag: 2, typeof(UnknownError))]
-public abstract partial record SetUserPasswordError {
+[MessagePackObject]
+[UnionTag<UserNotFound>(0)]
+[UnionTag<PasswordIsInvalid>(1)]
+[UnionTag<UnknownError>(2)]
+public abstract record SetUserPasswordError {
 	private SetUserPasswordError() {}
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record UserNotFound : SetUserPasswordError;
+	[MessagePackObject]
+	public sealed record UserNotFound : SetUserPasswordError;
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record PasswordIsInvalid([property: MemoryPackOrder(0)] ImmutableArray<PasswordRequirementViolation> Violations) : SetUserPasswordError;
+	[MessagePackObject]
+	public sealed record PasswordIsInvalid([property: Key(0)] ImmutableArray<PasswordRequirementViolation> Violations) : SetUserPasswordError;
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record UnknownError : SetUserPasswordError;
+	[MessagePackObject]
+	public sealed record UnknownError : SetUserPasswordError;
 }

@@ -7,7 +7,7 @@
   
   <ItemGroup>
     <PackageReference Include="BCrypt.Net-Next.StrongName" />
-    <PackageReference Include="MemoryPack" />
+    <PackageReference Include="MessagePack" />
   </ItemGroup>
   
   <ItemGroup>

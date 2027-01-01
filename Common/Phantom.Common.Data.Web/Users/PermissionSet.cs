@@ -1,14 +1,13 @@
 ﻿using System.Collections.Immutable;
-using MemoryPack;
+using MessagePack;
 
 namespace Phantom.Common.Data.Web.Users;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
+[MessagePackObject(AllowPrivate = true)]
 public sealed partial class PermissionSet(ImmutableHashSet<string> permissionIds) {
 	public static PermissionSet None { get; } = new (ImmutableHashSet<string>.Empty);
 	
-	[MemoryPackOrder(0)]
-	[MemoryPackInclude]
+	[Key(0)]
 	private readonly ImmutableHashSet<string> permissionIds = permissionIds;
 	
 	public bool Check(Permission? permission) {

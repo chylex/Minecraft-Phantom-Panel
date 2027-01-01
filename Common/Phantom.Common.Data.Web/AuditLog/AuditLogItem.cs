@@ -1,14 +1,14 @@
-﻿using MemoryPack;
+﻿using MessagePack;
 
 namespace Phantom.Common.Data.Web.AuditLog;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record AuditLogItem(
-	[property: MemoryPackOrder(0)] DateTime UtcTime,
-	[property: MemoryPackOrder(1)] Guid? UserGuid,
-	[property: MemoryPackOrder(2)] string? UserName,
-	[property: MemoryPackOrder(3)] AuditLogEventType EventType,
-	[property: MemoryPackOrder(4)] AuditLogSubjectType SubjectType,
-	[property: MemoryPackOrder(5)] string? SubjectId,
-	[property: MemoryPackOrder(6)] string? JsonData
+[MessagePackObject]
+public sealed record AuditLogItem(
+	[property: Key(0)] DateTime UtcTime,
+	[property: Key(1)] Guid? UserGuid,
+	[property: Key(2)] string? UserName,
+	[property: Key(3)] AuditLogEventType EventType,
+	[property: Key(4)] AuditLogSubjectType SubjectType,
+	[property: Key(5)] string? SubjectId,
+	[property: Key(6)] string? JsonData
 );

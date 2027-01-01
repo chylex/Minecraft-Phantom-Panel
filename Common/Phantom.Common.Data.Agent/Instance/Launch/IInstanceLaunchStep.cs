@@ -1,31 +1,31 @@
 ﻿using System.Collections.Immutable;
-using MemoryPack;
+using MessagePack;
 
 namespace Phantom.Common.Data.Agent.Instance.Launch;
 
-[MemoryPackable]
-[MemoryPackUnion(tag: 0, typeof(InstanceLaunchStep.DownloadFile))]
-[MemoryPackUnion(tag: 1, typeof(InstanceLaunchStep.EditPropertiesFile))]
-public partial interface IInstanceLaunchStep {
+[MessagePackObject]
+[UnionTag<InstanceLaunchStep.DownloadFile>(0)]
+[UnionTag<InstanceLaunchStep.EditPropertiesFile>(1)]
+public interface IInstanceLaunchStep {
 	Task<TResult> Run<TResult>(IInstanceLaunchStepExecutor<TResult> executor);
 }
 
-public static partial class InstanceLaunchStep {
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record DownloadFile(
-		[property: MemoryPackOrder(0)] FileDownloadInfo DownloadInfo,
-		[property: MemoryPackOrder(1)] IInstancePath Path
+public static class InstanceLaunchStep {
+	[MessagePackObject]
+	public sealed record DownloadFile(
+		[property: Key(0)] FileDownloadInfo DownloadInfo,
+		[property: Key(1)] IInstancePath Path
 	) : IInstanceLaunchStep {
 		public Task<TResult> Run<TResult>(IInstanceLaunchStepExecutor<TResult> executor) {
 			return executor.DownloadFile(DownloadInfo, Path);
 		}
 	}
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record EditPropertiesFile(
-		[property: MemoryPackOrder(0)] InstancePath.Local Path,
-		[property: MemoryPackOrder(1)] string Comment,
-		[property: MemoryPackOrder(2)] ImmutableDictionary<string, string> NewValues
+	[MessagePackObject]
+	public sealed record EditPropertiesFile(
+		[property: Key(0)] InstancePath.Local Path,
+		[property: Key(1)] string Comment,
+		[property: Key(2)] ImmutableDictionary<string, string> NewValues
 	) : IInstanceLaunchStep {
 		public Task<TResult> Run<TResult>(IInstanceLaunchStepExecutor<TResult> executor) {
 			return executor.EditPropertiesFile(Path, Comment, NewValues);

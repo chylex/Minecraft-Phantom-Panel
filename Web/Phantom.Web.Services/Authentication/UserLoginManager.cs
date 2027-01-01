@@ -1,5 +1,4 @@
-﻿using Phantom.Common.Data;
-using Phantom.Common.Data.Web.Users;
+﻿using Phantom.Common.Data.Web.Users;
 using Phantom.Common.Messages.Web.ToController;
 using Phantom.Utils.Logging;
 using Phantom.Web.Services.Rpc;
@@ -11,15 +10,15 @@ public sealed class UserLoginManager(Navigation navigation, UserSessionBrowserSt
 	private static readonly ILogger Logger = PhantomLogger.Create<UserLoginManager>();
 	
 	public async Task<bool> LogIn(string username, string password, string? returnUrl = null) {
-		Optional<LogInSuccess> result;
+		LogInResult result;
 		try {
-			result = await controllerConnection.Send<LogInMessage, Optional<LogInSuccess>>(new LogInMessage(username, password), TimeSpan.FromSeconds(30));
+			result = await controllerConnection.Send<LogInMessage, LogInResult>(new LogInMessage(username, password), TimeSpan.FromSeconds(30));
 		} catch (Exception e) {
 			Logger.Error(e, "Could not log in {Username}.", username);
 			return false;
 		}
 		
-		if (result.Value is not var (userInfo, authToken)) {
+		if (result is not LogInResult.Success(var userInfo, var authToken)) {
 			return false;
 		}
 		

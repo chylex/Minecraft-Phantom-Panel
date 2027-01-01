@@ -1,7 +1,6 @@
 ﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server;
-using Phantom.Common.Data;
 using Phantom.Common.Data.Web.Users;
 using Phantom.Common.Messages.Web.ToController;
 using Phantom.Utils.Logging;
@@ -84,13 +83,12 @@ public sealed class CustomAuthenticationStateProvider(
 			userRefreshEventHolder.UserNeedsRefresh += OnUserNeedsRefresh;
 		}
 		
-		var session = await controllerConnection.Send<GetAuthenticatedUser, Optional<User>>(new GetAuthenticatedUser(userGuid, authToken), TimeSpan.FromSeconds(30), cancellationToken);
-		if (session.Value is {} user) {
-			return new AuthenticatedUser(user, authToken);
-		}
-		else {
+		var session = await controllerConnection.Send<GetAuthenticatedUserMessage, GetAuthenticatedUserResult>(new GetAuthenticatedUserMessage(userGuid, authToken), TimeSpan.FromSeconds(30), cancellationToken);
+		if (session.User is not {} user) {
 			return null;
 		}
+		
+		return new AuthenticatedUser(user, authToken);
 	}
 	
 	private void SetLoadedSession(AuthenticatedUser authenticatedUser) {

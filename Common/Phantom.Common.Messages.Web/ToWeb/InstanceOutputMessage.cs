@@ -1,10 +1,10 @@
 using System.Collections.Immutable;
-using MemoryPack;
+using MessagePack;
 
 namespace Phantom.Common.Messages.Web.ToWeb;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record InstanceOutputMessage(
-	[property: MemoryPackOrder(0)] Guid InstanceGuid,
-	[property: MemoryPackOrder(1)] ImmutableArray<string> Lines
+[MessagePackObject]
+public sealed record InstanceOutputMessage(
+	[property: Key(0)] Guid InstanceGuid,
+	[property: Key(1)] ImmutableArray<string> Lines
 ) : IMessageToWeb;

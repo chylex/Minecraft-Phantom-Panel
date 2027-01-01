@@ -1,48 +1,48 @@
-﻿using MemoryPack;
+﻿using MessagePack;
 using Phantom.Common.Data.Backups;
 
 namespace Phantom.Common.Data.Instance;
 
-[MemoryPackable]
-[MemoryPackUnion(tag: 0, typeof(InstanceLaunchSucceededEvent))]
-[MemoryPackUnion(tag: 1, typeof(InstanceLaunchFailedEvent))]
-[MemoryPackUnion(tag: 2, typeof(InstanceCrashedEvent))]
-[MemoryPackUnion(tag: 3, typeof(InstanceStoppedEvent))]
-[MemoryPackUnion(tag: 4, typeof(InstanceBackupCompletedEvent))]
-public partial interface IInstanceEvent {
+[MessagePackObject]
+[UnionTag<InstanceLaunchSucceededEvent>(0)]
+[UnionTag<InstanceLaunchFailedEvent>(1)]
+[UnionTag<InstanceCrashedEvent>(2)]
+[UnionTag<InstanceStoppedEvent>(3)]
+[UnionTag<InstanceBackupCompletedEvent>(4)]
+public interface IInstanceEvent {
 	void Accept(IInstanceEventVisitor visitor);
 }
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record InstanceLaunchSucceededEvent : IInstanceEvent {
+[MessagePackObject]
+public sealed record InstanceLaunchSucceededEvent : IInstanceEvent {
 	public void Accept(IInstanceEventVisitor visitor) {
 		visitor.OnLaunchSucceeded(this);
 	}
 }
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record InstanceLaunchFailedEvent([property: MemoryPackOrder(0)] InstanceLaunchFailReason Reason) : IInstanceEvent {
+[MessagePackObject]
+public sealed record InstanceLaunchFailedEvent([property: Key(0)] InstanceLaunchFailReason Reason) : IInstanceEvent {
 	public void Accept(IInstanceEventVisitor visitor) {
 		visitor.OnLaunchFailed(this);
 	}
 }
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record InstanceCrashedEvent : IInstanceEvent {
+[MessagePackObject]
+public sealed record InstanceCrashedEvent : IInstanceEvent {
 	public void Accept(IInstanceEventVisitor visitor) {
 		visitor.OnCrashed(this);
 	}
 }
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record InstanceStoppedEvent : IInstanceEvent {
+[MessagePackObject]
+public sealed record InstanceStoppedEvent : IInstanceEvent {
 	public void Accept(IInstanceEventVisitor visitor) {
 		visitor.OnStopped(this);
 	}
 }
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record InstanceBackupCompletedEvent([property: MemoryPackOrder(0)] BackupCreationResultKind Kind, [property: MemoryPackOrder(1)] BackupCreationWarnings Warnings) : IInstanceEvent {
+[MessagePackObject]
+public sealed record InstanceBackupCompletedEvent([property: Key(0)] BackupCreationResultKind Kind, [property: Key(1)] BackupCreationWarnings Warnings) : IInstanceEvent {
 	public void Accept(IInstanceEventVisitor visitor) {
 		visitor.OnBackupCompleted(this);
 	}

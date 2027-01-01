@@ -1,20 +1,20 @@
 ﻿using System.Collections.Immutable;
 using System.Text;
-using MemoryPack;
+using MessagePack;
 
 namespace Phantom.Common.Data.Agent.Instance;
 
-[MemoryPackable]
-[MemoryPackUnion(tag: 0, typeof(InstanceValues.Concatenation))]
-[MemoryPackUnion(tag: 1, typeof(InstanceValues.Text))]
-[MemoryPackUnion(tag: 2, typeof(InstanceValues.Path))]
-public partial interface IInstanceValue {
+[MessagePackObject]
+[UnionTag<InstanceValues.Concatenation>(0)]
+[UnionTag<InstanceValues.Text>(1)]
+[UnionTag<InstanceValues.Path>(2)]
+public interface IInstanceValue {
 	string? Resolve(IInstanceValueResolver resolver);
 }
 
-public static partial class InstanceValues {
-	[MemoryPackable]
-	public sealed partial record Concatenation(ImmutableArray<IInstanceValue> Values) : IInstanceValue {
+public static class InstanceValues {
+	[MessagePackObject]
+	public sealed record Concatenation([property: Key(0)] ImmutableArray<IInstanceValue> Values) : IInstanceValue {
 		public string? Resolve(IInstanceValueResolver resolver) {
 			var result = new StringBuilder();
 			
@@ -35,8 +35,8 @@ public static partial class InstanceValues {
 		}
 	}
 	
-	[MemoryPackable]
-	public sealed partial record Text(string Value) : IInstanceValue {
+	[MessagePackObject]
+	public sealed record Text([property: Key(0)] string Value) : IInstanceValue {
 		public string Resolve(IInstanceValueResolver resolver) {
 			return Value;
 		}
@@ -46,8 +46,8 @@ public static partial class InstanceValues {
 		}
 	}
 	
-	[MemoryPackable]
-	public sealed partial record Path(IInstancePath Value) : IInstanceValue {
+	[MessagePackObject]
+	public sealed record Path([property: Key(0)] IInstancePath Value) : IInstanceValue {
 		public string? Resolve(IInstanceValueResolver resolver) {
 			return resolver.Path(Value);
 		}

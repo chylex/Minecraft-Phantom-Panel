@@ -1,6 +1,5 @@
 ﻿using System.Collections.Immutable;
 using System.Security.Cryptography;
-using Phantom.Common.Data;
 using Phantom.Common.Data.Web.Users;
 using Phantom.Controller.Database;
 using Phantom.Controller.Database.Extensions;
@@ -29,13 +28,13 @@ sealed class UserLoginManager {
 		return sessionBuckets[token[0]];
 	}
 	
-	public async Task<Optional<LogInSuccess>> LogIn(string username, string password) {
+	public async Task<LogInResult> LogIn(string username, string password) {
 		User? user;
 		
 		await using (var db = dbProvider.Get()) {
 			var userView = await db.Users.SelectUserViewByUsername(username);
 			if (userView == null || !UserPasswords.Verify(password, userView.PasswordHash)) {
-				return default;
+				return new LogInResult.Failure();
 			}
 			
 			user = userView.ToUser();
@@ -49,7 +48,7 @@ sealed class UserLoginManager {
 		var authToken = ImmutableArray.Create(RandomNumberGenerator.GetBytes(SessionIdBytes));
 		GetSessionBucket(authToken).Add(user.UserGuid, authToken);
 		
-		return new LogInSuccess(user, authToken);
+		return new LogInResult.Success(user, authToken);
 	}
 	
 	public async Task LogOut(Guid userGuid, ImmutableArray<byte> authToken) {

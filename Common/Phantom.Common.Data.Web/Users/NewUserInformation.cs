@@ -1,8 +1,8 @@
-﻿using MemoryPack;
+﻿using MessagePack;
 
 namespace Phantom.Common.Data.Web.Users;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public readonly partial record struct NewUserInformation(
-	[property: MemoryPackOrder(0)] string Name
+[MessagePackObject]
+public readonly record struct NewUserInformation(
+	[property: Key(0)] string Name
 );

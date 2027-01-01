@@ -1,12 +1,12 @@
 ﻿using System.Collections.Immutable;
-using MemoryPack;
+using MessagePack;
 
 namespace Phantom.Common.Data.Web.Users;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record AgentAccessSet(
-	[property: MemoryPackOrder(0)] bool IsInclusive,
-	[property: MemoryPackOrder(1)] ImmutableHashSet<Guid> AgentGuids
+[MessagePackObject]
+public sealed record AgentAccessSet(
+	[property: Key(0)] bool IsInclusive,
+	[property: Key(1)] ImmutableHashSet<Guid> AgentGuids
 ) {
 	public static AgentAccessSet NoAgents => new (IsInclusive: true, AgentGuids: []);
 	

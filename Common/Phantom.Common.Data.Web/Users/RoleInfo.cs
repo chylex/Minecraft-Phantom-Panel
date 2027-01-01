@@ -1,9 +1,9 @@
-﻿using MemoryPack;
+﻿using MessagePack;
 
 namespace Phantom.Common.Data.Web.Users;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record RoleInfo(
-	[property: MemoryPackOrder(0)] Guid Guid,
-	[property: MemoryPackOrder(1)] string Name
+[MessagePackObject]
+public sealed record RoleInfo(
+	[property: Key(0)] Guid Guid,
+	[property: Key(1)] string Name
 );

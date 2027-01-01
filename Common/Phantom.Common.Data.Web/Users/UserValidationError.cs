@@ -1,25 +1,25 @@
 ﻿using System.Collections.Immutable;
-using MemoryPack;
+using MessagePack;
 
 namespace Phantom.Common.Data.Web.Users;
 
-[MemoryPackable]
-[MemoryPackUnion(tag: 0, typeof(UserNotFound))]
-[MemoryPackUnion(tag: 1, typeof(NameAlreadyExists))]
-[MemoryPackUnion(tag: 2, typeof(NameIsInvalid))]
-[MemoryPackUnion(tag: 3, typeof(PasswordIsInvalid))]
-public closed partial record UserValidationError {
+[MessagePackObject]
+[UnionTag<UserNotFound>(0)]
+[UnionTag<NameAlreadyExists>(1)]
+[UnionTag<NameIsInvalid>(2)]
+[UnionTag<PasswordIsInvalid>(3)]
+public closed record UserValidationError {
 	private UserValidationError() {}
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record UserNotFound : UserValidationError;
+	[MessagePackObject]
+	public sealed record UserNotFound : UserValidationError;
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record NameAlreadyExists : UserValidationError;
+	[MessagePackObject]
+	public sealed record NameAlreadyExists : UserValidationError;
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record NameIsInvalid([property: MemoryPackOrder(0)] UsernameRequirementViolation Violation) : UserValidationError;
+	[MessagePackObject]
+	public sealed record NameIsInvalid([property: Key(0)] UsernameRequirementViolation Violation) : UserValidationError;
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record PasswordIsInvalid([property: MemoryPackOrder(0)] ImmutableArray<PasswordRequirementViolation> Violations) : UserValidationError;
+	[MessagePackObject]
+	public sealed record PasswordIsInvalid([property: Key(0)] ImmutableArray<PasswordRequirementViolation> Violations) : UserValidationError;
 }

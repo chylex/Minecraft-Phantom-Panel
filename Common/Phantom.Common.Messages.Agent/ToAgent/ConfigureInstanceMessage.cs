@@ -1,4 +1,4 @@
-﻿using MemoryPack;
+﻿using MessagePack;
 using Phantom.Common.Data;
 using Phantom.Common.Data.Agent.Instance;
 using Phantom.Common.Data.Agent.Instance.Launch;
@@ -8,11 +8,11 @@ using Phantom.Utils.Actor;
 
 namespace Phantom.Common.Messages.Agent.ToAgent;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record ConfigureInstanceMessage(
-	[property: MemoryPackOrder(0)] Guid InstanceGuid,
-	[property: MemoryPackOrder(1)] InstanceInfo Info,
-	[property: MemoryPackOrder(2)] InstanceLaunchRecipe? LaunchRecipe,
-	[property: MemoryPackOrder(3)] bool LaunchNow,
-	[property: MemoryPackOrder(4)] InstanceStopRecipe StopRecipe
+[MessagePackObject]
+public sealed record ConfigureInstanceMessage(
+	[property: Key(0)] Guid InstanceGuid,
+	[property: Key(1)] InstanceInfo Info,
+	[property: Key(2)] InstanceLaunchRecipe? LaunchRecipe,
+	[property: Key(3)] bool LaunchNow,
+	[property: Key(4)] InstanceStopRecipe StopRecipe
 ) : IMessageToAgent, ICanReply<Result<ConfigureInstanceResult, InstanceActionFailure>>;

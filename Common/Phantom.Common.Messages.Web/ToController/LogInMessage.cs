@@ -1,12 +1,11 @@
-﻿using MemoryPack;
-using Phantom.Common.Data;
+﻿using MessagePack;
 using Phantom.Common.Data.Web.Users;
 using Phantom.Utils.Actor;
 
 namespace Phantom.Common.Messages.Web.ToController;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record LogInMessage(
-	[property: MemoryPackOrder(0)] string Username,
-	[property: MemoryPackOrder(1)] string Password
-) : IMessageToController, ICanReply<Optional<LogInSuccess>>;
+[MessagePackObject]
+public sealed record LogInMessage(
+	[property: Key(0)] string Username,
+	[property: Key(1)] string Password
+) : IMessageToController, ICanReply<LogInResult>;

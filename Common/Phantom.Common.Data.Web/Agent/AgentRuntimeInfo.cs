@@ -1,12 +1,12 @@
-﻿using MemoryPack;
+﻿using MessagePack;
 
 namespace Phantom.Common.Data.Web.Agent;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record AgentRuntimeInfo(
-	[property: MemoryPackOrder(0)] AgentVersionInfo? VersionInfo = null,
-	[property: MemoryPackOrder(1)] ushort? MaxInstances = null,
-	[property: MemoryPackOrder(2)] RamAllocationUnits? MaxMemory = null,
-	[property: MemoryPackOrder(3)] AllowedPorts? AllowedServerPorts = null,
-	[property: MemoryPackOrder(4)] AllowedPorts? AllowedAdditionalPorts = null
+[MessagePackObject]
+public sealed record AgentRuntimeInfo(
+	[property: Key(0)] AgentVersionInfo? VersionInfo = null,
+	[property: Key(1)] ushort? MaxInstances = null,
+	[property: Key(2)] RamAllocationUnits? MaxMemory = null,
+	[property: Key(3)] AllowedPorts? AllowedServerPorts = null,
+	[property: Key(4)] AllowedPorts? AllowedAdditionalPorts = null
 );

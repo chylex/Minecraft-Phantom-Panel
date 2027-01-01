@@ -1,27 +1,27 @@
-﻿using MemoryPack;
+﻿using MessagePack;
 
 namespace Phantom.Common.Data.Agent.Instance.Stop;
 
-[MemoryPackable]
-[MemoryPackUnion(tag: 0, typeof(InstanceStopStep.Wait))]
-[MemoryPackUnion(tag: 1, typeof(InstanceStopStep.SendToStandardInput))]
-public partial interface IInstanceStopStep {
+[MessagePackObject]
+[UnionTag<InstanceStopStep.Wait>(0)]
+[UnionTag<InstanceStopStep.SendToStandardInput>(1)]
+public interface IInstanceStopStep {
 	Task<TResult> Run<TResult>(IInstanceStopStepExecutor<TResult> executor);
 }
 
-public static partial class InstanceStopStep {
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record Wait(
-		[property: MemoryPackOrder(0)] TimeSpan Duration
+public static class InstanceStopStep {
+	[MessagePackObject]
+	public sealed record Wait(
+		[property: Key(0)] TimeSpan Duration
 	) : IInstanceStopStep {
 		public Task<TResult> Run<TResult>(IInstanceStopStepExecutor<TResult> executor) {
 			return executor.Wait(Duration);
 		}
 	}
 	
-	[MemoryPackable(GenerateType.VersionTolerant)]
-	public sealed partial record SendToStandardInput(
-		[property: MemoryPackOrder(0)] IInstanceValue Line
+	[MessagePackObject]
+	public sealed record SendToStandardInput(
+		[property: Key(0)] IInstanceValue Line
 	) : IInstanceStopStep {
 		public Task<TResult> Run<TResult>(IInstanceStopStepExecutor<TResult> executor) {
 			return executor.SendToStandardInput(Line);

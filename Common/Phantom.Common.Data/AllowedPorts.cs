@@ -1,13 +1,12 @@
 ﻿using System.Collections.Immutable;
 using System.Text;
-using MemoryPack;
+using MessagePack;
 
 namespace Phantom.Common.Data;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
+[MessagePackObject(AllowPrivate = true)]
 public sealed partial class AllowedPorts {
-	[MemoryPackOrder(0)]
-	[MemoryPackInclude]
+	[Key(0)]
 	private readonly ImmutableArray<PortRange> allDefinitions;
 	
 	private AllowedPorts(ImmutableArray<PortRange> allDefinitions) {

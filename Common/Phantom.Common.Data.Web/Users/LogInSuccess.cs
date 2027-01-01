@@ -1,10 +1,20 @@
 ﻿using System.Collections.Immutable;
-using MemoryPack;
+using MessagePack;
 
 namespace Phantom.Common.Data.Web.Users;
 
-[MemoryPackable(GenerateType.VersionTolerant)]
-public sealed partial record LogInSuccess(
-	[property: MemoryPackOrder(0)] User User,
-	[property: MemoryPackOrder(1)] ImmutableArray<byte> AuthToken
-);
+[MessagePackObject]
+[UnionTag<Success>(0)]
+[UnionTag<Failure>(1)]
+public closed record LogInResult {
+	private LogInResult() {}
+	
+	[MessagePackObject]
+	public sealed record Success(
+		[property: Key(0)] User User,
+		[property: Key(1)] ImmutableArray<byte> AuthToken
+	) : LogInResult;
+	
+	[MessagePackObject]
+	public sealed record Failure : LogInResult;
+}

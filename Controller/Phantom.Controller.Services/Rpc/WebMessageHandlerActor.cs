@@ -60,9 +60,9 @@ sealed class WebMessageHandlerActor : ReceiveActor<IMessageToController> {
 		var senderActorInit = new WebMessageDataUpdateSenderActor.Init(init.Connection.MessageSender, controllerState, init.InstanceLogManager);
 		Context.ActorOf(WebMessageDataUpdateSenderActor.Factory(senderActorInit), "DataUpdateSender");
 		
-		ReceiveAndReplyLater<LogInMessage, Optional<LogInSuccess>>(LogIn);
+		ReceiveAndReplyLater<LogInMessage, LogInResult>(LogIn);
 		Receive<LogOutMessage>(LogOut);
-		ReceiveAndReply<GetAuthenticatedUser, Optional<User>>(GetAuthenticatedUser);
+		ReceiveAndReply<GetAuthenticatedUserMessage, GetAuthenticatedUserResult>(GetAuthenticatedUser);
 		ReceiveAndReplyLater<CreateOrUpdateAdministratorUserMessage, CreateOrUpdateAdministratorUserResult>(CreateOrUpdateAdministratorUser);
 		ReceiveAndReplyLater<CreateUserMessage, Result<CreateOrEditUserResult, UserActionFailure>>(CreateUser);
 		ReceiveAndReplyLater<EditUserInformationMessage, Result<CreateOrEditUserResult, UserActionFailure>>(EditUser);
@@ -84,7 +84,7 @@ sealed class WebMessageHandlerActor : ReceiveActor<IMessageToController> {
 		return roleManager.GetAll();
 	}
 	
-	private Task<Optional<LogInSuccess>> LogIn(LogInMessage message) {
+	private Task<LogInResult> LogIn(LogInMessage message) {
 		return userLoginManager.LogIn(message.Username, message.Password);
 	}
 	
@@ -92,8 +92,8 @@ sealed class WebMessageHandlerActor : ReceiveActor<IMessageToController> {
 		_ = userLoginManager.LogOut(message.UserGuid, message.SessionToken);
 	}
 	
-	private Optional<User> GetAuthenticatedUser(GetAuthenticatedUser message) {
-		return userLoginManager.GetAuthenticatedUser(message.UserGuid, message.AuthToken);
+	private GetAuthenticatedUserResult GetAuthenticatedUser(GetAuthenticatedUserMessage message) {
+		return new GetAuthenticatedUserResult(userLoginManager.GetAuthenticatedUser(message.UserGuid, message.AuthToken));
 	}
 	
 	private Task<CreateOrUpdateAdministratorUserResult> CreateOrUpdateAdministratorUser(CreateOrUpdateAdministratorUserMessage message) {
