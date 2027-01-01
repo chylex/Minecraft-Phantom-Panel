@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229222643_UserAgentAccessRefactor";
+    public override string LastMigrationId => "20270101042103_StringLengthLimits";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -49,7 +49,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid");
 
                 b.Property<string>("PermissionId")
-                    .HasColumnType("text");
+                    .HasColumnType("character varying(64)");
 
                 b.HasKey("UserGuid", "PermissionId");
 
@@ -70,7 +70,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("bytea");
 
                 b.Property<string>("BuildVersion")
-                    .HasColumnType("text");
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)");
 
                 b.Property<int?>("MaxInstances")
                     .HasColumnType("integer");
@@ -80,7 +81,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Name")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
 
                 b.Property<int?>("ProtocolVersion")
                     .HasColumnType("integer");
@@ -107,7 +109,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("SubjectId")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
 
                 b.Property<string>("SubjectType")
                     .IsRequired()
@@ -144,7 +147,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("SubjectId")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
 
                 b.Property<string>("SubjectType")
                     .IsRequired()
@@ -169,14 +173,16 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("InstanceName")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
 
                 b.Property<Guid>("JavaRuntimeGuid")
                     .HasColumnType("uuid");
 
                 b.Property<string>("JvmArguments")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasMaxLength(15000)
+                    .HasColumnType("character varying(15000)");
 
                 b.Property<bool>("LaunchAutomatically")
                     .HasColumnType("boolean");
@@ -190,7 +196,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("MinecraftVersion")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
 
                 b.Property<int>("RconPort")
                     .HasColumnType("integer");
@@ -206,7 +213,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Phantom.Controller.Database.Entities.PermissionEntity", b =>
             {
                 b.Property<string>("Id")
-                    .HasColumnType("text");
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
 
                 b.HasKey("Id");
 
@@ -277,7 +285,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid");
 
                 b.Property<string>("PermissionId")
-                    .HasColumnType("text");
+                    .HasColumnType("character varying(64)");
 
                 b.HasKey("RoleGuid", "PermissionId");
 

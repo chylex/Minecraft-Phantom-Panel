@@ -29,7 +29,7 @@
     public EditAgentFormModel() {
       Field(() => AgentName)
         .NotBlank("Agent Name is required.")
-        .MaxLength(maxLength: 100, "Agent Name must be at most 100 characters.");
+        .MaxLength(maxLength: AgentConfiguration.MaxAgentNameLength, $"Agent Name must be at most {AgentConfiguration.MaxAgentNameLength} characters.");
     }
   }
 

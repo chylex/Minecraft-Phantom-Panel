@@ -212,7 +212,7 @@
 
       Field(() => InstanceName)
         .NotBlank("Instance Name is required.")
-        .MaxLength(maxLength: 100, "Instance Name must be at most 100 characters.");
+        .MaxLength(maxLength: InstanceConfiguration.MaxInstanceNameLength, $"Instance Name must be at most {InstanceConfiguration.MaxInstanceNameLength} characters.");
 
       Field(() => ServerPort)
         .DependsOn(nameof(SelectedAgentGuid))
@@ -236,6 +236,7 @@
         .Between(min: (ushort) 0, max: RamAllocationUnits.MaximumUnits, "Memory is out of range.");
 
       Field(() => JvmArguments)
+	      .MaxLength(InstanceConfiguration.MaxJvmArgumentsLength, $"JVM Arguments must be at most {InstanceConfiguration.MaxJvmArgumentsLength} characters.")
         .ValidatedBy(static validator => {
           var error = JvmArgumentsHelper.Validate(validator.Value);
           if (error != null) {

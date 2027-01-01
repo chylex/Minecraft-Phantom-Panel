@@ -1,14 +1,13 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Phantom.Controller.Database.Entities;
 
 [Table("Permissions", Schema = "identity")]
-public sealed class PermissionEntity {
+public sealed class PermissionEntity(string id) {
 	[Key]
-	public string Id { get; init; }
-	
-	public PermissionEntity(string id) {
-		Id = id;
-	}
+	[MaxLength(64)]
+	[SuppressMessage("ReSharper", "AutoPropertyCanBeMadeGetOnly.Global")]
+	public string Id { get; init; } = id;
 }

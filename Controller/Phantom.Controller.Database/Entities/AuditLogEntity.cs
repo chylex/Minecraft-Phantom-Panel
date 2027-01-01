@@ -19,7 +19,10 @@ public class AuditLogEntity : IDisposable {
 	public DateTime UtcTime { get; init; } // Note: Converting to UTC is not best practice, but for historical records it's good enough.
 	public AuditLogEventType EventType { get; init; }
 	public AuditLogSubjectType SubjectType { get; init; }
+	
+	[MaxLength(64)]
 	public string SubjectId { get; init; }
+	
 	public JsonDocument? Data { get; init; }
 	
 	public virtual UserEntity? User { get; init; }

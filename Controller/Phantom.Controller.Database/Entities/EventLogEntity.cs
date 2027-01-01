@@ -17,7 +17,10 @@ public sealed class EventLogEntity : IDisposable {
 	public Guid? AgentGuid { get; init; }
 	public EventLogEventType EventType { get; init; }
 	public EventLogSubjectType SubjectType { get; init; }
+	
+	[MaxLength(64)]
 	public string SubjectId { get; init; }
+	
 	public JsonDocument? Data { get; init; }
 	
 	[SuppressMessage("ReSharper", "UnusedMember.Global")]

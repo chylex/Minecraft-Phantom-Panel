@@ -9,7 +9,7 @@ public sealed class RoleEntity(Guid roleGuid, string name) {
 	public Guid RoleGuid { get; init; } = roleGuid;
 	
 	[MaxLength(255)]
-	public string Name { get; set; } = name;
+	public string Name { get; init; } = name;
 	
 	public ICollection<PermissionEntity> Permissions { get; } = [];
 }

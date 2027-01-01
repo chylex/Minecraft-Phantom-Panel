@@ -13,9 +13,14 @@ public sealed class AgentEntity {
 	[Key]
 	public Guid AgentGuid { get; init; }
 	
+	[MaxLength(AgentConfiguration.MaxAgentNameLength)]
 	public string Name { get; set; }
+	
 	public ushort? ProtocolVersion { get; set; }
+	
+	[MaxLength(255)]
 	public string? BuildVersion { get; set; }
+	
 	public ushort? MaxInstances { get; set; }
 	public RamAllocationUnits? MaxMemory { get; set; }
 	
